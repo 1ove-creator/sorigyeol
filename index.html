@@ -145,13 +145,13 @@ body.mving main.free>section.card.mvSrc{transition:none;z-index:30;opacity:.85;b
 .rszNWc{position:absolute;left:0;top:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;z-index:4;
  background:linear-gradient(135deg,transparent 21%,var(--mute) 21% 28%,transparent 28% 38%,var(--mute) 38% 45%,transparent 45%);opacity:.55;border-top-left-radius:14px}
 .rszNWc:hover{opacity:1}
-.rszN{position:absolute;left:22px;right:22px;top:-4px;height:8px;cursor:ns-resize;touch-action:none;z-index:3}
+.rszN{position:absolute;left:22px;right:22px;top:-4px;height:8px;cursor:ns-resize;touch-action:pan-y;z-index:3}
 .rszN::after{content:"";position:absolute;left:50%;top:2px;width:40px;margin-left:-20px;height:4px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .15s}
 section.card:hover .rszN::after{opacity:1}.rszN:hover::after{opacity:1;background:#4a8cff}
-.rszW{position:absolute;top:22px;bottom:22px;left:-4px;width:10px;cursor:ew-resize;touch-action:none;z-index:3}
+.rszW{position:absolute;top:22px;bottom:22px;left:-4px;width:10px;cursor:ew-resize;touch-action:pan-y;z-index:3}
 .rszW::after{content:"";position:absolute;top:50%;left:3px;height:40px;margin-top:-20px;width:4px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .15s}
 section.card:hover .rszW::after{opacity:1}.rszW:hover::after{opacity:1;background:#4a8cff}
-.rszE{position:absolute;top:14px;bottom:22px;right:-4px;width:10px;cursor:ew-resize;touch-action:none;z-index:3}
+.rszE{position:absolute;top:14px;bottom:22px;right:-4px;width:10px;cursor:ew-resize;touch-action:pan-y;z-index:3}
 .rszE::after{content:"";position:absolute;top:50%;left:3px;height:40px;margin-top:-20px;width:4px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .15s}
 section.card:hover .rszE::after{opacity:1}.rszE:hover::after{opacity:1;background:#4a8cff}
 .ctools .mvB{cursor:grab;touch-action:none}
@@ -164,7 +164,7 @@ section.card.mvSrc{opacity:.45;outline:2px dashed #4a8cff;outline-offset:2px}
 #mvInd::after{content:attr(data-tip);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#4a8cff;color:#fff;font:700 13px Inter,"Noto Sans KR",sans-serif;padding:5px 10px;border-radius:8px}
 #mvGhost{position:fixed;z-index:60;pointer-events:none;background:var(--panel);color:var(--ink);border:2px solid #4a8cff;border-radius:10px;padding:6px 12px;font:700 13px Inter,"Noto Sans KR",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 main:not(.hasBig) #sp.dsplit{height:440px}main.hasBig section:not(.isBig) #sp.dsplit{height:360px}
-.rsz{position:absolute;left:14px;right:22px;bottom:-4px;height:10px;cursor:ns-resize;touch-action:none;z-index:3}
+.rsz{position:absolute;left:14px;right:22px;bottom:-4px;height:10px;cursor:ns-resize;touch-action:pan-y;z-index:3}
 .rsz::after{content:"";position:absolute;left:50%;top:3px;width:40px;margin-left:-20px;height:4px;border-radius:2px;background:var(--line);opacity:.0;transition:opacity .15s}
 section.card:hover .rsz::after{opacity:1}
 .rszC{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;z-index:4;
@@ -180,7 +180,10 @@ body.rszEW,body.rszEW *{cursor:ew-resize!important;user-select:none}
 .ctools button{min-height:34px;padding:0 10px;font-size:13px;border-width:1px}
 #sgCard .ctools button{background:#000;color:#eee;border-color:#666}
 #readCard .ctools button{background:transparent;color:inherit;border-color:currentColor}
-section.card h2{padding-right:240px}
+section.card h2{padding-right:270px}
+section.card{container-type:inline-size}
+@container (max-width:560px){.ctools button{font-size:0;padding:0 10px;min-width:36px}.ctools button::before{content:attr(data-s);font-size:16px}section.card h2{padding-right:180px}}
+@container (max-width:330px){section.card h2{padding-right:0;margin-top:42px}}
 #lay{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 10px;font-size:14px;color:var(--mute)}
 #pick{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;margin:0 0 10px}
 #pick[hidden]{display:none}
@@ -210,7 +213,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-21 12:23</span>
+  <span id="ver">버전 2026-12-21 12:50</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -2740,6 +2743,9 @@ function applyHeights() {
 // ---------- resize: bottom edge = height, right edge = width, corner = both ----------
 let rszDrag = null;
 function rszStart(e, k, how) {
+  // on a touch screen the thin edge strips are left to scrolling: a finger brushing a panel's edge while scrolling used to resize it
+  // (the top edge then kept an empty gap above the panel). The two corner handles still resize by touch.
+  if (e.pointerType === 'touch' && how !== 'c' && how !== 'nw') return;
   e.preventDefault(); e.stopPropagation();
   const el = $(RSZ[k]), g = gOf(), me = LP[k];
   // neighbours to the right on the same rows move along with this panel's right edge
@@ -2819,6 +2825,7 @@ function mvEnd(cancel) {
   if (!m.on) return;
   if (!cancel && m.prop) {
     const g = gOf(); if (freeOK()) g[m.k].x = m.prop.x;
+    g[m.k].dy = 0; // a moved panel sits where it was dropped, with no reserved gap above it
     const ord = { ...m.oo, [m.k]: m.prop.o };
     PKEYS.filter(k => ord[k] !== undefined).sort((a, b) => ord[a] - ord[b]).forEach((k, i) => { g[k].o = i; });
     status(`${josa(PNAME(m.k), '을', '를')} 옮겼어요.`);
@@ -2834,15 +2841,15 @@ function resetSizes() {
 }
 for (const [k, id, name] of PANELS) {
   const el = $(id), t = document.createElement('div'); t.className = 'ctools';
-  const b = document.createElement('button'); b.className = 'bigB'; b.textContent = '크게'; b.title = name + ' 크게 보기';
+  const b = document.createElement('button'); b.className = 'bigB'; b.textContent = '크게'; b.dataset.s = '⤢'; b.title = name + ' 크게 보기';
   b.onclick = () => { LY.big = LY.big === k ? null : k; layout(); if (LY.big) el.scrollIntoView({ block: 'nearest' }); };
-  const h = document.createElement('button'); h.textContent = '숨기기'; h.title = name + ' 숨기기';
+  const h = document.createElement('button'); h.textContent = '숨기기'; h.dataset.s = '✕'; h.title = name + ' 숨기기';
   h.onclick = () => { if (!LY.hide.includes(k)) LY.hide.push(k); layout(); status(`${name} 패널을 숨겼어요. "패널 고르기"에서 다시 켤 수 있어요.`); };
-  const mv = document.createElement('button'); mv.className = 'mvB'; mv.textContent = '⠿ 옮기기'; mv.title = name + ' 끌어서 위치 옮기기';
+  const mv = document.createElement('button'); mv.className = 'mvB'; mv.textContent = '⠿ 옮기기'; mv.dataset.s = '⠿'; mv.title = name + ' 끌어서 위치 옮기기';
   mv.onpointerdown = e => mvStart(e, k); mv.onclick = e => e.preventDefault();
   const h2 = el.querySelector('h2'); if (h2) { h2.classList.add('mvH'); h2.title = '제목줄을 끌어서 위치를 옮길 수 있어요'; h2.onpointerdown = e => mvStart(e, k); }
   const sec = [...document.querySelectorAll('#setPanel section[data-p]')].find(x => x.dataset.p.split(',').includes(k));
-  if (sec) { const gs = document.createElement('button'); gs.textContent = '⚙'; gs.title = name + ' 설정'; gs.onclick = () => { setPanel(true); requestAnimationFrame(() => sec.scrollIntoView({ block: 'start' })); }; t.append(mv, gs, b, h); } else t.append(mv, b, h);
+  if (sec) { const gs = document.createElement('button'); gs.textContent = '⚙'; gs.dataset.s = '⚙'; gs.title = name + ' 설정'; gs.onclick = () => { setPanel(true); requestAnimationFrame(() => sec.scrollIntoView({ block: 'start' })); }; t.append(mv, gs, b, h); } else t.append(mv, b, h);
   el.prepend(t);
   const g = document.createElement('div'); g.className = 'rsz'; g.title = '끌어서 높이 조절 (두 번 누르면 원래대로)';
   const gc = document.createElement('div'); gc.className = 'rszC'; gc.title = '끌어서 너비·높이 조절';

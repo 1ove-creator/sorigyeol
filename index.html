@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소리결 발성 분석기</title>
+<meta name="claude:search" content="노래하는 목소리를 분석하는 도구. 마이크나 녹음 파일로 스펙트로그램, 음정과 센트, 배음 H1~H4, 2~4kHz 고배음 에너지, LPC 포먼트(F1~F4)를 보고, 한국어 모음 차트에서 내 모음 위치를 확인하며, 두 녹음을 나란히 비교한다. 검은 스펙트로그램 화면과 민트색 음정선이 있는 발성 실험실 같은 모습. 보컬 분석기, 음성 스펙트럼 분석, 포먼트 튜닝 연습 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5b5b5b,#a3a3a3);--line:light-dark(#e6e6e6,#262626);--panel:light-dark(#f6f6f6,#0f0f0f);--mint:#b8f5d0;--mintInk:light-dark(#0b0b0b,#b8f5d0);--field:light-dark(#b8f5d0,#0d1f16);--acc2:light-dark(#e0457b,#ff7aa8);--harm:light-dark(#1450e6,#4fc3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:17px;margin-bottom:8px}
+header{padding:18px 16px 8px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+header p{margin:0;color:var(--mute);font-size:15px}
+.wrap{margin:auto;padding:0 12px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,.btn,select{font:600 15px Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+select{font-size:16px;max-width:260px}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid #1aa865;outline-offset:2px}
+.primary{background:var(--ink);color:var(--bg)}
+#micBtn.on{background:#1aa865;border-color:#1aa865;color:#fff}
+#recBtn.rec{background:#e0302f;border-color:#e0302f;color:#fff}
+#recBtn.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){#recBtn.rec::before{animation:none}}
+.btn input{display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:110px;max-width:260px;padding:4px 12px;line-height:1.2}
+.tabs button small{font-weight:400;font-size:12px;color:inherit;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tabs button.sel{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 11px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label.sl{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+input[type=range]{width:110px;accent-color:#1aa865}
+input[type=checkbox]{width:20px;height:20px;accent-color:#1aa865}
+#status{font-size:14px;color:var(--mute);height:21px;line-height:21px;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+#micNote{background:var(--panel);border-left:4px solid var(--acc2);padding:10px 12px;font-size:14px;margin:6px 0}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"sg" "read" "pitch" "spec" "vowel" "cmp"}
+section.card{background:var(--panel);border-radius:14px;padding:12px;border:1px solid var(--line)}
+#sgCard{grid-area:sg;background:#000;color:#eee;border-color:#000}
+#sgCard h2{color:#fff}
+#sgScroll{overflow-x:auto;height:clamp(260px,46vh,560px);border-radius:8px;background:#000;scrollbar-color:#555 #000}
+#sgInner{height:100%;position:relative}
+#sg{position:sticky;left:0;display:block;height:100%;width:var(--vw,100%);touch-action:pan-x}
+.sgbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:13px;color:#bbb}
+.sgbar button{background:#000;color:#eee;border-color:#666;min-height:40px;font-size:14px}
+.key{display:inline-flex;align-items:center;gap:5px}.key i{width:14px;height:4px;border-radius:2px;display:inline-block}
+#readCard{grid-area:read;background:var(--field);border:0;color:var(--mintInk)}
+#readCard .top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.big{font-size:clamp(56px,9vw,88px)}
+#cents{font:700 22px "Space Grotesk",Inter,sans-serif}#hz{font-size:15px;opacity:.8}
+.meter{position:relative;height:14px;border-radius:7px;background:light-dark(rgba(0,0,0,.12),rgba(184,245,208,.15));margin:10px 0 4px}
+.meter::after{content:"";position:absolute;left:40%;width:20%;top:0;bottom:0;background:light-dark(rgba(0,0,0,.12),rgba(184,245,208,.18));border-radius:7px}
+#needle{position:absolute;top:-4px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--acc2);transition:left .08s;z-index:1}
+#needle.good{background:light-dark(#0b0b0b,#b8f5d0)}
+@media (prefers-reduced-motion:reduce){#needle{transition:none}}
+.ml{display:flex;justify-content:space-between;font-size:12px;opacity:.7}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;margin-top:12px}
+.nums div{font-size:13px;opacity:.85}.nums b{display:block;font:700 20px "Space Grotesk",Inter,sans-serif;opacity:1}
+.bandm{height:8px;background:light-dark(rgba(0,0,0,.12),rgba(184,245,208,.15));border-radius:4px;margin-top:4px;overflow:hidden}#bandBar{height:100%;background:light-dark(#0b0b0b,#b8f5d0);width:0}
+#hiNote{font-size:13px;margin:10px 0 0}
+#readCard.hold .big,#readCard.hold #cents{opacity:.45}
+.sw2{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+#pitchCard{grid-area:pitch}#pg{width:100%;height:160px;display:block}
+#specCard{grid-area:spec}#sp{width:100%;height:260px;display:block}
+#vowelCard{grid-area:vowel}#vw{width:100%;height:300px;display:block}
+#pn{width:100%;height:150px;display:block;touch-action:none;cursor:pointer;border-radius:6px}
+#vt{width:100%;height:300px;display:block}
+.tractList{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.5;color:var(--ink)}.tractList li{margin:2px 0}.tractList b{margin-right:4px}
+#cmpCard{grid-area:cmp}#lt{width:100%;height:220px;display:block}
+.cmpgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.bars{display:block;height:6px;margin-top:4px}.bars i{display:block;height:100%;border-radius:3px}.bars i.a{background:var(--ink)}.bars i.b{background:var(--acc2)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+footer{max-width:1100px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+footer h2{color:var(--ink);font-size:15px}
+footer ul{padding-left:18px;margin:6px 0 14px}
+#player{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#seek{flex:1 1 260px;width:auto;accent-color:#1aa865;height:28px}
+#tpos{font:600 15px "Space Grotesk",Inter,sans-serif;min-width:130px}
+#recDone{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-left:4px solid #1aa865;background:var(--panel);font-size:15px;position:fixed;left:16px;bottom:16px;z-index:35;max-width:calc(100vw - 32px);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#recDone[hidden]{display:none}
+.spbar,.eqhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.spbar input[type=range]{width:130px}
+.spbar b,.eqhead b{color:var(--ink)}
+.hint{font-size:12.5px;color:var(--mute)}
+#sp{cursor:crosshair;touch-action:pan-y}
+#eq{width:100%;height:150px;display:block;touch-action:none;cursor:grab;margin-top:6px}
+#vw{cursor:pointer;touch-action:none}#pg{cursor:ns-resize;touch-action:none}
+main.hasBig section:not(.isBig) .spbar,main.hasBig section:not(.isBig) .eqhead .hint,main.hasBig section:not(.isBig) .spbar .hint{display:none}
+main.hasBig section:not(.isBig) #eq{height:110px}
+#ver{font-size:13px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+kbd{font:600 11px Inter,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.7}
+#frzBtn{border-width:2px;min-width:11.5em}
+#frzBtn.on{background:#1450e6;border-color:#1450e6;color:#fff}
+#frzBanner{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#1450e6;color:#fff;padding:10px 14px;border-radius:12px;margin:0 0 10px;font-size:15px}
+#frzBanner[hidden]{display:none}
+#frzBanner b{font-size:17px}
+#frzBanner button{background:#fff;color:#1450e6;border-color:#fff}
+#spBar{position:relative;height:18px;margin:6px 6px 0 30px;border-radius:9px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));cursor:pointer;touch-action:none}
+#spThumb{position:absolute;top:2px;bottom:2px;border-radius:7px;background:light-dark(rgba(20,80,230,.55),rgba(79,195,255,.6));cursor:grab;min-width:14px}
+#spThumb i{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize}
+#spThumb i.l{left:0}#spThumb i.r{right:0}
+main.hasBig section:not(.isBig) #spBar{display:none}
+#duetNote{font-size:14px;color:var(--mute);border-left:4px solid #ff8a00;padding:6px 10px;margin:0 0 10px;background:var(--panel)}
+#duetNote[hidden],#duetLine[hidden]{display:none}
+#duetLine{margin-top:6px;font:700 15px Inter,"Noto Sans KR",sans-serif;color:light-dark(#a35400,#ffb366)}
+#rate{width:120px}#rateN{width:64px;font:600 15px Inter,sans-serif;min-height:36px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px}
+[hidden]{display:none!important}
+#gearBtn{margin-left:auto}
+#setPanel .seg{flex-wrap:wrap}#setPanel .seg button{white-space:nowrap;padding:0 9px;font-size:13.5px}
+#setPanel .infoB{min-height:28px;min-width:28px;padding:0 6px;border-width:1px;font-size:15px;line-height:1;border-radius:14px;vertical-align:middle;margin-left:2px}
+#setPanel .infoB[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#setPanel .infoTxt{flex-basis:100%;width:100%;margin:2px 0 6px;font-size:13px;line-height:1.5;color:var(--mute);background:var(--panel);border-radius:8px;padding:6px 9px}
+#setPanel{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:40;padding:12px 14px 30px}
+#setPanel[hidden]{display:none}
+#setPanel .sphead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-12px;background:var(--bg);padding:6px 0;z-index:1}
+#setPanel .sphead b{font-size:18px}
+#setPanel section{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#setPanel h3{width:100%;margin:0 0 2px;font-size:14px;color:var(--mute)}
+#setPanel .hint{width:100%;margin:0}
+#setPanel #pick{width:100%;margin:0}
+#setPanel .seg button{min-height:38px}
+#setPanel #eq{height:150px}
+section.card{position:relative}
+main{position:relative}
+main.free{display:block}
+main.free>section.card{position:absolute;box-sizing:border-box;margin:0}
+body.mving main.free>section.card{transition:left .15s,top .15s}
+body.mving main.free>section.card.mvSrc{transition:none;z-index:30;opacity:.85;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.rszNWc{position:absolute;left:0;top:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;z-index:4;
+ background:linear-gradient(135deg,transparent 21%,var(--mute) 21% 28%,transparent 28% 38%,var(--mute) 38% 45%,transparent 45%);opacity:.55;border-top-left-radius:14px}
+.rszNWc:hover{opacity:1}
+.rszN{position:absolute;left:22px;right:22px;top:-4px;height:8px;cursor:ns-resize;touch-action:none;z-index:3}
+.rszN::after{content:"";position:absolute;left:50%;top:2px;width:40px;margin-left:-20px;height:4px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .15s}
+section.card:hover .rszN::after{opacity:1}.rszN:hover::after{opacity:1;background:#4a8cff}
+.rszW{position:absolute;top:22px;bottom:22px;left:-4px;width:10px;cursor:ew-resize;touch-action:none;z-index:3}
+.rszW::after{content:"";position:absolute;top:50%;left:3px;height:40px;margin-top:-20px;width:4px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .15s}
+section.card:hover .rszW::after{opacity:1}.rszW:hover::after{opacity:1;background:#4a8cff}
+.rszE{position:absolute;top:14px;bottom:22px;right:-4px;width:10px;cursor:ew-resize;touch-action:none;z-index:3}
+.rszE::after{content:"";position:absolute;top:50%;left:3px;height:40px;margin-top:-20px;width:4px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .15s}
+section.card:hover .rszE::after{opacity:1}.rszE:hover::after{opacity:1;background:#4a8cff}
+.ctools .mvB{cursor:grab;touch-action:none}
+h2.mvH{cursor:grab;touch-action:none;user-select:none}
+body.mving,body.mving *{cursor:grabbing!important;user-select:none}
+section.card.mvSrc{opacity:.45;outline:2px dashed #4a8cff;outline-offset:2px}
+#mvInd{position:absolute;z-index:20;pointer-events:none;border-radius:8px}
+#mvInd.swap{background:rgba(74,140,255,.12);border:3px dashed #4a8cff;box-sizing:border-box;border-radius:14px}
+#mvInd.bar{background:#4a8cff}
+#mvInd::after{content:attr(data-tip);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#4a8cff;color:#fff;font:700 13px Inter,"Noto Sans KR",sans-serif;padding:5px 10px;border-radius:8px}
+#mvGhost{position:fixed;z-index:60;pointer-events:none;background:var(--panel);color:var(--ink);border:2px solid #4a8cff;border-radius:10px;padding:6px 12px;font:700 13px Inter,"Noto Sans KR",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+main:not(.hasBig) #sp.dsplit{height:440px}main.hasBig section:not(.isBig) #sp.dsplit{height:360px}
+.rsz{position:absolute;left:14px;right:22px;bottom:-4px;height:10px;cursor:ns-resize;touch-action:none;z-index:3}
+.rsz::after{content:"";position:absolute;left:50%;top:3px;width:40px;margin-left:-20px;height:4px;border-radius:2px;background:var(--line);opacity:.0;transition:opacity .15s}
+section.card:hover .rsz::after{opacity:1}
+.rszC{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;z-index:4;
+ background:linear-gradient(135deg,transparent 0 55%,var(--mute) 55% 62%,transparent 62% 72%,var(--mute) 72% 79%,transparent 79%);opacity:.55;border-bottom-right-radius:14px}
+.rszC:hover,.rsz:hover::after{opacity:1}
+#colSplit{position:absolute;top:0;bottom:0;width:12px;cursor:ew-resize;touch-action:none;z-index:3}
+#colSplit::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:1px;background:var(--line);opacity:0;transition:opacity .15s}
+#colSplit:hover::after,body.rszEW #colSplit::after{opacity:1;background:#4a8cff}
+body.rszNS,body.rszNS *{cursor:ns-resize!important;user-select:none}
+body.rszNW,body.rszNW *{cursor:nwse-resize!important;user-select:none}
+body.rszEW,body.rszEW *{cursor:ew-resize!important;user-select:none}
+.ctools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:2}
+.ctools button{min-height:34px;padding:0 10px;font-size:13px;border-width:1px}
+#sgCard .ctools button{background:#000;color:#eee;border-color:#666}
+#readCard .ctools button{background:transparent;color:inherit;border-color:currentColor}
+section.card h2{padding-right:240px}
+#lay{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 10px;font-size:14px;color:var(--mute)}
+#pick{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;margin:0 0 10px}
+#pick[hidden]{display:none}
+#pick label{display:inline-flex;gap:6px;align-items:center;min-height:36px}
+main.hasBig section.isBig #pg,main.hasBig section.isBig #vw{height:max(380px,calc(100vh - 300px))}
+main.hasBig section.isBig #sp{height:max(340px,calc(100vh - 500px))}
+main.hasBig section.isBig #sgScroll{height:max(380px,calc(100vh - 290px))}
+main.hasBig section.isBig #lt{height:max(320px,calc(100vh - 420px))}
+main.hasBig #readCard.isBig .big{font-size:clamp(90px,14vw,200px)}
+main.hasBig #readCard.isBig #cents{font-size:34px}
+main.hasBig #readCard.isBig .nums b{font-size:30px}
+main.hasBig section:not(.isBig) #sgScroll{height:230px}
+main.hasBig section:not(.isBig) #pg,main.hasBig section:not(.isBig) #sp,main.hasBig section:not(.isBig) #vw{height:210px}
+main.hasBig section:not(.isBig) .note{display:none}
+main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
+@media(min-width:1100px){
+ main{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:"sg read" "sg spec" "pitch vowel" "cmp cmp"}
+ #sgScroll{height:560px}#pg{height:250px}#vw{height:250px}
+ .cmpgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:600px){table{font-size:13px}.seg button{padding:0 9px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>소리결</h1>
+  <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
+  <span id="ver">버전 2026-12-21 11:10</span>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <button id="micBtn" class="primary">마이크 켜기</button>
+    <button id="frzBtn" title="실시간 화면을 그 순간 그대로 멈춰요. 마이크는 계속 들어요.">⏸ 화면 멈춤 <kbd>Space</kbd></button>
+    <select id="dev" hidden aria-label="마이크 선택"><option value="">기본 마이크</option></select>
+    <button id="recBtn" disabled>녹음</button>
+    <button id="saveToBtn" title="다음 녹음을 저장할 칸">저장 칸: <span id="saveTo">A</span></button>
+    <label class="btn">파일 열기<input id="file" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.aac,.mp4"></label>
+    <label class="btn" id="capWrap">폰 녹음앱으로 녹음<input id="cap" type="file" accept="audio/*" capture></label>
+    <button id="gearBtn" aria-expanded="false" aria-controls="setPanel" title="설정 열기·닫기">⚙ 설정</button>
+  </div>
+  <div id="micNote" hidden>이 화면(claude.ai)에서는 보안 정책 때문에 마이크를 쓸 수 없어요. 녹음 파일 열기와 분석은 그대로 됩니다. 실시간 마이크와 녹음은 함께 받은 HTML 파일을 PC 크롬에서 열면 돼요.</div>
+  <div class="bar" id="player">
+    <div class="tabs">
+      <button id="tabLive" hidden>실시간<small></small></button>
+      <button id="tabA">A<small>비어 있음</small></button>
+      <button id="tabB">B<small>비어 있음</small></button>
+    </div>
+    <button id="playBtn" class="primary">재생</button>
+    <button id="back5" title="5초 뒤로 (←)">−5초</button>
+    <button id="fwd5" title="5초 앞으로 (→)">+5초</button>
+    <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="재생 위치">
+    <span id="tpos">0:00.0 / 0:00.0</span>
+    <label class="sl" title="0이면 멈춤, 음높이는 그대로예요. 두 번 누르면 1배로 돌아가요">배속 <input id="rate" type="range" min="0" max="3" step="0.05" aria-label="재생 속도"><input id="rateN" type="number" min="0" max="3" step="0.05" aria-label="재생 속도 숫자"><span>배</span></label>
+    <label class="sl"><input type="checkbox" id="loop">반복</label>
+    <button id="origBtn" hidden>원음 파일 저장</button>
+    <button id="dlBtn">WAV 저장</button>
+  </div>
+  <div id="recDone" hidden>
+    <span id="recDoneT"></span>
+    <button id="rdPlay" class="primary">재생하며 분석</button>
+    <button id="rdSave">파일로 받기</button>
+    <button id="rdClose" title="닫기" aria-label="닫기">✕</button>
+  </div>
+  <div id="status" role="status"></div>
+  <div id="duetNote" hidden>🟠 주황색이 지금 마이크로 들어오는 내 목소리예요. 스피커로 틀면 재생 소리도 마이크에 섞이니, 이어폰을 쓰면 내 목소리만 깨끗하게 보여요.</div>
+  <div id="frzBanner" hidden>
+    <b>⏸ 화면 멈춤 중</b>
+    <span>마이크는 계속 듣고 있어요. ←→나 재생 막대로 최근 소리를 되돌려 볼 수 있어요.</span>
+    <button id="frzBack">▶ 다시 실시간 <kbd>Space</kbd></button>
+  </div>
+  <main>
+    <section class="card" id="sgCard">
+      <h2>스펙트로그램 · 음정선</h2>
+      <div id="sgScroll"><div id="sgInner"><canvas id="sg"></canvas></div></div>
+      <div class="sgbar">
+        <span class="key"><i style="background:#b8f5d0"></i>음정</span>
+        <span class="key"><i style="background:#fff"></i>F1</span>
+        <span class="key"><i style="background:#ffd666"></i>F2</span>
+        <span class="key"><i style="background:#82c8ff"></i>F3</span>
+        <label class="sl" style="color:#bbb"><input id="showF" type="checkbox">포먼트 점</label>
+        <span id="posT"></span>
+        <button id="rangeVis">보이는 부분을 비교 구간으로</button>
+        <button id="rangeAll">구간 해제</button>
+      </div>
+    </section>
+    <section class="card" id="readCard" aria-live="off">
+      <div class="top"><div class="big" id="note">–</div><div><div id="cents"></div><div id="hz"></div></div></div>
+      <div id="duetLine" hidden></div>
+      <div class="meter"><div id="needle" style="left:50%"></div></div>
+      <div class="ml"><span>−50 센트</span><span>정확</span><span>+50 센트</span></div>
+      <div class="nums">
+        <div>H1–H2<b id="vH12">–</b></div>
+        <div>2–4 kHz 에너지<b id="vBand">–</b><div class="bandm"><div id="bandBar"></div></div></div>
+        <div>고음역 강조 위치<b id="vEmph">–</b></div>
+        <div>F1<b id="vF1">–</b></div>
+        <div>F2<b id="vF2">–</b></div>
+        <div>크기<b id="vLoud">–</b></div>
+        <div>H1 / H2 / H3 / H4 (dBFS)<b id="vH" style="font-size:16px">–</b></div>
+      </div>
+      <p id="hiNote" style="visibility:hidden">높은 음이라 배음 사이가 넓어서 포먼트 값이 배음 쪽으로 끌려갈 수 있어요. 이럴 땐 스펙트럼에서 어느 배음이 솟아 있는지를 함께 보세요.</p>
+    </section>
+    <section class="card" id="pitchCard"><h2>음정 그래프</h2><canvas id="pg"></canvas></section>
+    <section class="card" id="specCard">
+      <h2>스펙트럼 · 배음과 포먼트</h2>
+      <canvas id="sp"></canvas>
+      <div id="spBar" title="막대를 끌면 보는 범위가 옆으로 움직이고, 양쪽 끝을 끌면 넓어지거나 좁아져요"><div id="spThumb"><i class="l"></i><i class="r"></i></div></div>
+      <div class="spbar">
+        <span>보는 범위</span>
+        <b id="spRng"></b>
+        <button id="spReset">전체 보기</button>
+        <span class="hint">Ctrl+휠 확대·축소, Shift+휠 옆으로, 막대 두 번 누르면 전체</span>
+      </div>
+      <p class="note"><span class="sw2" style="background:var(--harm)"></span>파란 점은 배음(H1, H2…)이고 그 아래 회색 막대가 높이를 짚어 줘요. 진한 선은 소리 스펙트럼(0.14초 평균)이고 선 아래는 옅은 회색으로 채웠어요, <span class="sw2" style="background:var(--acc2)"></span>분홍 점선은 성도 공명(LPC) 모양이고 분홍 꼭짓점이 F1~F4예요. 노란 막대와 동그라미는 배음 중 가장 강한 것(dB가 가장 큰 것)이에요. 회색 점선(설정에서 켜면)은 잡음 바닥, 분홍 삼각형은 1.5 kHz 위에서 가장 강조된 곳이에요. 파일을 재생하며 마이크를 켜면 <span class="sw2" style="background:#ff8a00"></span>주황이 지금 내 목소리(배음·포먼트)예요. 설정 ‘재생’에서 겹쳐 보기와 위아래 두 칸을 고를 수 있어요.</p>
+    </section>
+    <section class="card" id="vowelCard">
+      <h2>모음 차트 (F1 × F2)</h2>
+      <canvas id="vw"></canvas>
+      <div class="bar">
+        <select id="vSel" aria-label="모음"><option>아</option><option>에</option><option>이</option><option>오</option><option>우</option><option>으</option><option>어</option></select>
+        <button id="markBtn">지금 소리를 점으로 남기기</button>
+        <button id="clearDots">점 지우기</button>
+        <span class="seg" aria-label="목소리"><button id="vsM" title="남성 모음 기준점과 남자 목소리로 소리 내기">남자 목소리</button><button id="vsF" title="여성 모음 기준점과 여자 목소리로 소리 내기">여자 목소리</button></span>
+      </div>
+      <p class="note">회색 글자는 한국 성인 평균 모음 위치예요. 민트 점이 지금 내 소리이고, 남긴 점은 보라(A·실시간)와 분홍(B)으로 표시돼요. 차트 아무 곳이나 누르면 그 F1·F2로 만든 모음 소리가 들려요. 남자·여자 목소리를 바꾸면 기준점과 소리(음높이, 성도 길이)가 함께 바뀌어요.</p>
+    </section>
+    <section class="card" id="pianoCard">
+      <h2>피아노 건반</h2>
+      <canvas id="pn"></canvas>
+      <div class="bar">
+        <button id="pnL" title="한 옥타브 낮은 쪽 보기">◀ 낮게</button><button id="pnR" title="한 옥타브 높은 쪽 보기">높게 ▶</button>
+        <span class="seg" aria-label="건반 소리"><button id="pnP">피아노 소리</button><button id="pnV" title="모음 차트에서 마지막으로 고른 모음(기본 아)으로 소리 내요">모음 소리</button></span>
+      </div>
+      <p class="note">건반을 누르고 있는 동안 그 음이 나고, 마이크나 녹음보다 먼저 분석 화면(스펙트럼·음정 그래프 등)에 보여요. 누른 채 옆 건반으로 밀면 음이 바뀌어요. 민트색 건반은 지금 부르는 음이에요.</p>
+    </section>
+    <section class="card" id="tractCard">
+      <h2>성도 그림 · 어디가 어떤 포먼트를 정하나</h2>
+      <canvas id="vt"></canvas>
+      <ol class="tractList">
+        <li><b>입술·혀끝 앞 공간</b> 입술을 둥글게 내밀면 포먼트가 전체적으로 내려가고(특히 F2), 옆으로 벌리면 올라가요. F3는 혀끝과 입술 앞쪽 공간에 민감해요.</li>
+        <li><b>혀 앞뒤 → F2</b> 혀가 앞으로 오면 F2가 올라가고(이·에), 뒤로 가면 내려가요(우·오).</li>
+        <li><b>턱·혀 높이 → F1</b> 입을 벌리고 혀가 내려가면 F1이 올라가요(아). 닫으면 내려가요(이·우). 고음에서 F1을 H1에 맞출 때 쓰는 손잡이예요.</li>
+        <li><b>인두(목 안쪽)</b> 좁아지면 F1은 올라가고 F2는 내려가는 쪽이에요(아 계열). 넓히면 반대예요.</li>
+        <li><b>후두 바로 위 좁은 공간</b> 좁게 모이면 2.5~3.5 kHz 근처 가수 포먼트가 강해져요.</li>
+        <li><b>후두 높이</b> 후두를 내리면 성도가 길어져 포먼트가 전부 조금씩 내려가고, 올리면 올라가요.</li>
+      </ol>
+      <p class="note">옆에서 본 단순화한 그림이에요. 혀·턱 위치는 지금 F1·F2로, 입술 둥글림은 낮은 F2로 짐작한 대략의 모양이고, 잘 보이도록 움직임을 크게 그려요(⚙ 성도 그림 과장). 인두 너비와 후두 높이는 소리로 정확히 알 수 없어 그림에 반영하지 않아요. 지금 움직이는 부분은 테두리로 표시돼요.</p>
+    </section>
+    <section class="card" id="cmpCard">
+      <h2>A와 B 비교</h2>
+      <div class="cmpgrid">
+        <div>
+          <canvas id="lt"></canvas>
+          <p class="note"><span class="sw" style="background:var(--ink)"></span>A 평균 스펙트럼 <span class="sw" style="background:var(--acc2);margin-left:10px"></span>B 평균 스펙트럼 · 소리 난 구간만 평균</p>
+        </div>
+        <table><thead><tr><th></th><th id="cmpA">A</th><th id="cmpB">B</th><th>B−A</th></tr></thead><tbody id="cmpBody"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>
+  <h2>이 도구가 재는 것과 한계</h2>
+  <ul>
+    <li>음정: YIN 방식(de Cheveigné &amp; Kawahara, 2002), 62–1650 Hz(그 아래는 전기 험 소리라 빼요). 잠깐 한 옥타브 튀는 값은 앞뒤를 보고 바로잡고, 0.07초보다 짧게 튀는 값은 지워요. 음이름은 지금 음에서 62센트 넘게 벗어나야 바뀌어요.</li>
+    <li>잡음 줄이기: 음정이 없는 조용한 순간들로 잡음 바닥을 배워서 화면에서만 빼요(스펙트럼 차감). 녹음 파일과 저장하는 WAV는 원음 그대로예요. 너무 조용한 소리는 음정·포먼트를 표시하지 않아요.</li>
+    <li>부드럽게: 스펙트럼·포먼트·배음 수치를 최근 0.14초(빠르게는 0.05초) 평균으로 보여줘요. 음정선은 세 칸 중간값이라 비브라토는 그대로 보여요.</li>
+    <li>포먼트: Praat와 같은 방식의 LPC(최대 5,000 Hz 남성 · 5,500 Hz 여성, 포먼트 5개). 높은 음(대략 350 Hz 이상)에선 근사치예요.</li>
+    <li>2–4 kHz 에너지: 80–8,000 Hz 전체 대비 2–4 kHz 대역의 세기(dB). 싱어스 포먼트(Sundberg)와 트왕이 이 대역을 키워요.</li>
+    <li>폰·PC 마이크마다 소리 색이 달라서 절대값보다 같은 기기로 녹음한 두 테이크를 비교하는 게 정확해요. 성대 접촉(EGG, CQ)은 전극 장비가 있어야 해서 넣지 않았어요.</li>
+  </ul>
+  <h2>모음 기준 자료</h2>
+  <ul>
+    <li>박지혜·성철재 (2019). 성인 포먼트 측정에서의 최적 세팅 구현: Praat software와 관련하여. 말소리와 음성과학 11(4), 97–108. 남성 16명, 여성 28명 평균.</li>
+  </ul>
+</footer>
+<aside id="setPanel" hidden aria-label="설정">
+  <div class="sphead"><b>⚙ 설정</b><button id="gearClose" title="닫기">✕</button></div>
+  <section><h3>화면 배치</h3>
+<div id="lay">
+
+<span class="seg" aria-label="화면 배치"><button id="pAll">전체</button><button id="pSpec">스펙트럼 중심</button><button id="pPitch">음정 중심</button><button id="pSg">스펙트로그램 중심</button></span>
+<button id="pickBtn" aria-expanded="false">패널 고르기</button>
+<span class="seg" aria-label="배치 방식"><button id="colA" title="창이 넓으면 자유 배치, 아주 좁으면 한 열로 쌓기">자동</button><button id="col1" title="패널을 한 줄로 위아래로 쌓아요">한 열로 쌓기</button><button id="col2" title="창이 좁아도 패널을 나란히 놓아요">자유 배치</button></span>
+<button id="lyReset">배치 초기화</button>
+<p class="hint">패널 오른쪽 위 "크게"로 그 패널만 크게 볼 수 있어요. 패널 위·아래 가장자리는 높이, 왼쪽·오른쪽 가장자리는 너비, 왼쪽 위·오른쪽 아래 모서리는 둘 다 바꿔요. 이웃 패널은 크기 그대로 자리만 옮겨가요. 제목줄이나 "⠿ 옮기기"를 끌면 원하는 곳으로 옮길 수 있고, 끄는 동안 다른 패널이 비켜 줘요.</p>
+</div>
+<div id="pick" hidden></div>
+  </section>
+  <section><h3>표시</h3>
+
+<span class="seg" aria-label="주파수 축"><button id="axLog">로그 축</button><button id="axLin">선형 축</button></span>
+<span class="seg" aria-label="최대 주파수"><button id="f5">5 kHz</button><button id="f8">8 kHz</button></span>
+<span class="seg" aria-label="분석 창"><button id="wN">배음 잘 보기</button><button id="wW">포먼트 띠 보기</button></span>
+<span class="seg" aria-label="모음 기준"><button id="sM">남성 기준</button><button id="sF">여성 기준</button></span>
+<span class="seg" aria-label="음이름"><button id="nnK" title="도 레 미로 보여요">음이름 한글</button><button id="nnE" title="C D E로 보여요">영어</button></span>
+<span class="seg" aria-label="움직임"><button id="mvS">부드럽게</button><button id="mvF">빠르게</button></span>
+
+<label class="sl">명암<input id="rng" type="range" min="40" max="100" step="5"></label>
+<label class="sl">확대<input id="zm" type="range" min="0.5" max="8" step="0.5"></label>
+
+<label class="sl"><input type="checkbox" id="noteAx">음이름 눈금</label>
+<label class="sl"><input type="checkbox" id="fmChk">스펙트럼 포먼트 강조</label>
+<label class="sl"><input type="checkbox" id="sfChk">가수 포먼트 띠 (2–4 kHz)</label>
+<label class="sl">성도 그림 과장 <input id="trEx" type="range" min="1" max="3" step="0.5"> <b id="trExV"></b></label>
+<label class="sl" title="음정 그래프를 눌러 소리를 낼 때 반음 단위로 맞춰요"><input type="checkbox" id="snapChk">음정 그래프 누르기: 반음에 맞추기</label>
+<label class="sl" title="선을 얼마나 매끄럽게 펼지 정해요. 0이면 분석한 그대로, 높을수록 잔가시가 줄어요. 배음 봉우리 높이는 그대로예요.">선 부드럽게 <input id="spSm" type="range" min="0" max="100" step="5"> <b id="spSmV"></b></label>
+  </section>
+  <section><h3>잡음</h3>
+<span class="seg" aria-label="잡음"><button id="nrOn">잡음 줄이기</button><button id="nrOff">원음 그대로</button></span>
+<button id="nCap" title="소리 내지 않고 가만히 있을 때 누르면, 그때 들리는 배경 잡음을 기억해서 화면에서 지워요">잡음 셋팅</button>
+<label class="sl" title="스펙트럼에 배경 잡음 높이를 회색 점선으로 보여요"><input type="checkbox" id="floorChk">스펙트럼에 잡음 바닥 점선 보기</label>
+<button id="nAuto" hidden title="셋팅한 잡음을 버리고 자동으로 잡음을 배우는 방식으로 돌아가요">잡음 자동으로</button>
+<p class="hint">잡음 셋팅: 소리 내지 않고 가만히 있을 때 누르면 그 배경 잡음을 화면에서 지워요.</p>
+  </section>
+  <section><h3>녹음</h3>
+<label class="sl"><input type="checkbox" id="autoSave">녹음 멈추면 바로 파일로 받기</label>
+<button id="dirBtn">저장 폴더: 다운로드</button>
+<button id="dirReset" hidden title="고른 폴더를 지우고 다운로드 폴더로 돌아가요">✕</button>
+<button id="keyBtn" title="녹음 시작·정지 단축키를 바꿔요">녹음 단축키: R</button>
+  </section>
+  <section><h3>재생</h3>
+<span class="seg" aria-label="재생 화면"><button id="flY" title="재생할 때 실시간 마이크처럼 오른쪽에서 흘러 들어와요">실시간처럼 흐르기</button><button id="flN" title="전체를 펼쳐 놓고 커서가 움직여요">전체 펼쳐 보기</button></span>
+<label class="sl" title="녹음이나 파일을 보는 동안 마이크가 켜져 있으면 지금 내 목소리를 주황색으로 겹쳐 보여요"><input type="checkbox" id="duetChk">내 목소리 겹쳐 보기</label>
+<span class="seg" aria-label="스펙트럼에서 내 목소리"><button id="dsOver" title="파일 스펙트럼 위에 내 목소리를 주황색으로 겹쳐 그려요">스펙트럼 겹쳐 보기</button><button id="dsSplit" title="위 칸은 파일, 아래 칸은 내 목소리로 나눠 그려요">위아래 두 칸</button></span>
+  </section>
+  <section><h3>필터</h3>
+<div class="eqhead">
+
+<span class="seg" aria-label="필터"><button id="eqOn">켜기</button><button id="eqOff">끄기</button></span>
+<button id="eqFlat">평평하게</button>
+<span class="hint">점을 위아래로 끌면 그 Hz가 커지거나 작아지고, 옆으로 끌면 Hz가 바뀌어요. 점을 두 번 누르면 0 dB. 녹음 재생 소리와 모음 미리듣기에 걸리고, 재생 중에는 스펙트럼에도 같이 반영돼요.</span>
+</div>
+<canvas id="eq"></canvas>
+  </section>
+</aside>
+<script>const DSP = (() => {
+  const SR = 22050, N = 2048, HOP = 512, NB = 744, YW = 1024, TMAX = 400, TMIN = 13;
+  const REF = 20 * Math.log10(N / 4);
+  const tw = {};
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let b = n >> 1;
+      for (; j & b; b >>= 1) j ^= b;
+      j ^= b;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    let T = tw[n];
+    if (!T) {
+      T = tw[n] = { c: new Float64Array(n / 2), s: new Float64Array(n / 2) };
+      for (let k = 0; k < n / 2; k++) { T.c[k] = Math.cos(-2 * Math.PI * k / n); T.s[k] = Math.sin(-2 * Math.PI * k / n); }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const h = len >> 1, st = n / len;
+      for (let i = 0; i < n; i += len) {
+        for (let k = 0; k < h; k++) {
+          const a = i + k, b = a + h, wr = T.c[k * st], wi = T.s[k * st];
+          const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+  }
+  const win = (n, type) => { const w = new Float64Array(n); for (let i = 0; i < n; i++) w[i] = type === 'hamming' ? 0.54 - 0.46 * Math.cos(2 * Math.PI * i / (n - 1)) : 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)); return w; };
+  const HANN = win(N), HANNW = win(512);
+  const bufs = { re: new Float64Array(N), im: new Float64Array(N), re2: new Float64Array(N), im2: new Float64Array(N), P: new Float64Array(N / 2 + 1), Pw: new Float64Array(N / 2 + 1), d: new Float64Array(TMAX + 2), e: new Float64Array(YW + TMAX + 1) };
+  const at = (x, i) => (i >= 0 && i < x.length ? x[i] : 0);
+
+  function power(x, c, wide, out) {
+    const { re, im } = bufs;
+    re.fill(0); im.fill(0);
+    if (wide) { const s = c - 256; for (let i = 0; i < 512; i++) re[i] = at(x, s + i) * HANNW[i] * 4; }
+    else { const s = c - N / 2; for (let i = 0; i < N; i++) re[i] = at(x, s + i) * HANN[i]; }
+    fft(re, im);
+    for (let k = 0; k <= N / 2; k++) out[k] = re[k] * re[k] + im[k] * im[k];
+    return out;
+  }
+
+  function yin(x, c) {
+    const { re, im, re2, im2, d, e } = bufs, s = c - YW / 2, L = YW + TMAX;
+    re.fill(0); im.fill(0); re2.fill(0); im2.fill(0);
+    let e1 = 0;
+    for (let i = 0; i < L; i++) { const v = at(x, s + i); re2[i] = v; if (i < YW) { re[i] = v; e1 += v * v; } }
+    e[0] = 0;
+    for (let i = 0; i < L; i++) e[i + 1] = e[i] + re2[i] * re2[i];
+    if (e1 < 1e-9) return { f0: 0, ap: 1 };
+    fft(re, im); fft(re2, im2);
+    for (let k = 0; k < N; k++) {
+      const ar = re[k], ai = -im[k], br = re2[k], bi = im2[k];
+      re[k] = ar * br - ai * bi; im[k] = -(ar * bi + ai * br);
+    }
+    fft(re, im);
+    let cum = 0; d[0] = 1;
+    for (let t = 1; t <= TMAX; t++) {
+      const r = re[t] / N, dt = Math.max(0, e1 + (e[t + YW] - e[t]) - 2 * r);
+      cum += dt; d[t] = cum > 0 ? dt * t / cum : 1;
+    }
+    let tau = -1;
+    for (let t = TMIN; t < TMAX; t++) {
+      if (d[t] < 0.15) { while (t + 1 < TMAX && d[t + 1] < d[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) { let m = 9; for (let t = TMIN; t < TMAX; t++) if (d[t] < m) { m = d[t]; tau = t; } }
+    let tp = tau;
+    if (tau > TMIN && tau < TMAX - 1) {
+      const a = d[tau - 1], b = d[tau], cc = d[tau + 1], den = a - 2 * b + cc;
+      if (den > 0) tp = tau + 0.5 * (a - cc) / den;
+    }
+    return { f0: SR / tp, ap: d[tau] };
+  }
+
+  function harmonics(P, f0, count) {
+    const out = [], bw = SR / N;
+    for (let k = 1; k <= count; k++) {
+      const b = k * f0 / bw, r = Math.max(2, b * 0.03), lo = Math.max(1, Math.floor(b - r)), hi = Math.min(N / 2 - 1, Math.ceil(b + r));
+      if (lo >= hi) { out.push(-140); continue; }
+      let m = lo;
+      for (let i = lo; i <= hi; i++) if (P[i] > P[m]) m = i;
+      const y0 = 10 * Math.log10(P[m] + 1e-20), ym = 10 * Math.log10(P[m - 1] + 1e-20), yp = 10 * Math.log10(P[m + 1] + 1e-20);
+      const den = ym - 2 * y0 + yp, p = den < 0 ? 0.5 * (ym - yp) / den : 0;
+      out.push(y0 - 0.25 * (ym - yp) * p - REF);
+    }
+    return out;
+  }
+
+  function bandDb(P, f1, f2, g1, g2) {
+    const bw = SR / N; let a = 0, b = 0;
+    for (let k = 1; k <= N / 2; k++) { const f = k * bw; if (f >= f1 && f < f2) a += P[k]; if (f >= g1 && f < g2) b += P[k]; }
+    return 10 * Math.log10((a + 1e-20) / (b + 1e-20));
+  }
+
+  // LPC formants, Praat-like: ceiling Fc, resample to 2*Fc, order 10
+  const firC = {};
+  function fir(fc) {
+    if (firC[fc]) return firC[fc];
+    const M = 63, h = new Float64Array(M), w = win(M, 'hamming'), wc = fc / SR; let s = 0;
+    for (let i = 0; i < M; i++) { const n = i - (M - 1) / 2; h[i] = (n === 0 ? 2 * wc : Math.sin(2 * Math.PI * wc * n) / (Math.PI * n)) * w[i]; s += h[i]; }
+    for (let i = 0; i < M; i++) h[i] /= s;
+    return (firC[fc] = h);
+  }
+  function lpc(x, c, Fc) {
+    const sr2 = 2 * Fc, dur = 0.03, L2 = Math.round(dur * sr2), h = fir(Fc), M = h.length;
+    const t0 = c / SR - dur / 2, y = new Float64Array(L2);
+    const s0 = Math.floor(t0 * SR) - 2, s1 = Math.ceil((t0 + dur) * SR) + 2, len = s1 - s0 + 1;
+    const f = new Float64Array(len);
+    for (let i = 0; i < len; i++) { let a = 0; const n = s0 + i; for (let j = 0; j < M; j++) a += h[j] * at(x, n - j + (M - 1) / 2); f[i] = a; }
+    for (let i = 0; i < L2; i++) { const p = (t0 + i / sr2) * SR - s0, k = Math.floor(p), fr = p - k; y[i] = (f[k] || 0) * (1 - fr) + (f[k + 1] || 0) * fr; }
+    const al = Math.exp(-2 * Math.PI * 50 / sr2), w = win(L2, 'hamming'), z = new Float64Array(L2);
+    for (let i = L2 - 1; i >= 0; i--) z[i] = (y[i] - (i ? al * y[i - 1] : 0)) * w[i];
+    const p = 10, r = new Float64Array(p + 1);
+    for (let k = 0; k <= p; k++) { let a = 0; for (let i = k; i < L2; i++) a += z[i] * z[i - k]; r[k] = a; }
+    if (r[0] <= 1e-12) return null;
+    r[0] *= 1 + 1e-6;
+    for (let k = 1; k <= p; k++) r[k] *= Math.exp(-0.5 * (2 * Math.PI * 30 * k / sr2) ** 2);
+    let a = new Float64Array(p + 1), E = r[0]; a[0] = 1;
+    for (let i = 1; i <= p; i++) {
+      let acc = r[i]; for (let j = 1; j < i; j++) acc += a[j] * r[i - j];
+      const k = -acc / E, na = a.slice();
+      for (let j = 1; j < i; j++) na[j] = a[j] + k * a[i - j];
+      na[i] = k; a = na; E *= 1 - k * k;
+    }
+    const rr = roots(a), F = [];
+    for (const [zr, zi] of rr) {
+      if (zi <= 0.001) continue;
+      const fq = Math.atan2(zi, zr) * sr2 / (2 * Math.PI), bwd = -Math.log(Math.hypot(zr, zi)) * sr2 / Math.PI;
+      if (fq > 90 && fq < Fc - 50 && bwd < 700) F.push(fq);
+    }
+    F.sort((u, v) => u - v);
+    return { a, sr2, gain: Math.sqrt(Math.max(E, 1e-30)), F };
+  }
+  function roots(a) {
+    const p = a.length - 1, R = [];
+    for (let k = 0; k < p; k++) { const ang = 2 * Math.PI * k / p + 0.4; R.push([0.9 * Math.cos(ang), 0.9 * Math.sin(ang)]); }
+    for (let it = 0; it < 300; it++) {
+      let mv = 0;
+      for (let i = 0; i < p; i++) {
+        const [zr, zi] = R[i];
+        let vr = 1, vi = 0;
+        for (let k = 1; k <= p; k++) { const tr = vr * zr - vi * zi + a[k]; vi = vr * zi + vi * zr; vr = tr; }
+        let dr = 1, di = 0;
+        for (let j = 0; j < p; j++) if (j !== i) { const xr = zr - R[j][0], xi = zi - R[j][1], tr = dr * xr - di * xi; di = dr * xi + di * xr; dr = tr; }
+        const dd = dr * dr + di * di || 1e-30, qr = (vr * dr + vi * di) / dd, qi = (vi * dr - vr * di) / dd;
+        R[i] = [zr - qr, zi - qi]; mv = Math.max(mv, Math.abs(qr) + Math.abs(qi));
+      }
+      if (mv < 1e-10) break;
+    }
+    return R;
+  }
+  function envelope(L, freqs) {
+    const { a, sr2, gain } = L, p = a.length - 1;
+    return freqs.map(f => {
+      if (f >= sr2 / 2) return NaN;
+      const w = 2 * Math.PI * f / sr2; let re = 0, im = 0;
+      for (let k = 0; k <= p; k++) { re += a[k] * Math.cos(w * k); im -= a[k] * Math.sin(w * k); }
+      return 20 * Math.log10(gain / Math.hypot(re, im));
+    });
+  }
+
+  // Analyse one frame centred at sample c. Writes into take arrays at index i.
+  function frame(T, i, opt) {
+    const x = T.x, c = i * HOP;
+    const P = power(x, c, false, bufs.P);
+    let s = 0; for (let k = -512; k < 512; k++) { const v = at(x, c + k); s += v * v; }
+    const rms = 10 * Math.log10(s / 1024 + 1e-20) + 3.01;
+    T.rms[i] = rms;
+    const y = yin(x, c);
+    const ok = rms > -60 && y.ap < 0.3 && y.f0 > 62 && y.f0 < 1650; // below 62 Hz is almost always mains hum
+    T.f0[i] = ok ? y.f0 : 0; T.ap[i] = y.ap;
+    T.band[i] = bandDb(P, 2000, 4000, 80, 8000);
+    if (ok) { const h = harmonics(P, y.f0, 4); for (let k = 0; k < 4; k++) T.h[i * 4 + k] = h[k]; }
+    else for (let k = 0; k < 4; k++) T.h[i * 4 + k] = NaN;
+    for (let k = 0; k < 4; k++) T.F[i * 4 + k] = NaN;
+    if (rms > -55) { const L = lpc(x, c, opt.Fc); if (L) for (let k = 0; k < 4 && k < L.F.length; k++) T.F[i * 4 + k] = L.F[k]; }
+    const D = opt.wide ? power(x, c, true, bufs.Pw) : P, row = T.spec, o = i * NB;
+    for (let k = 0; k < NB; k++) {
+      const db = 10 * Math.log10(D[k] + 1e-20) - REF;
+      row[o + k] = Math.max(0, Math.min(255, Math.round((db + 120) * 2)));
+    }
+  }
+  function respec(T, i, wide) {
+    const D = power(T.x, i * HOP, wide, bufs.Pw), o = i * NB;
+    for (let k = 0; k < NB; k++) T.spec[o + k] = Math.max(0, Math.min(255, Math.round((10 * Math.log10(D[k] + 1e-20) - REF + 120) * 2)));
+  }
+
+  function makeTake(cap) {
+    return { cap, n: 0, f0: new Float32Array(cap), ap: new Float32Array(cap), rms: new Float32Array(cap), band: new Float32Array(cap), h: new Float32Array(cap * 4), F: new Float32Array(cap * 4), spec: new Uint8Array(cap * NB) };
+  }
+
+  // fix isolated octave jumps (runs of <=6 frames an octave off from both sides)
+  function fixOctaves(T, from, to) {
+    const f = T.f0, cents = (a, b) => 1200 * Math.log2(a / b);
+    for (let i = Math.max(1, from); i < to; i++) {
+      if (!f[i] || !f[i - 1]) continue;
+      const c = cents(f[i], f[i - 1]);
+      if (Math.abs(Math.abs(c) - 1200) > 250) continue;
+      let j = i; while (j < to && f[j] && Math.abs(cents(f[j], f[i])) < 300) j++;
+      if (j - i > 6) continue;
+      const after = j < to && f[j] ? f[j] : 0;
+      if (!after || Math.abs(cents(after, f[i - 1])) > 300) continue;
+      const fac = c > 0 ? 0.5 : 2;
+      for (let k = i; k < j; k++) f[k] *= fac;
+    }
+  }
+
+  const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function note(f) {
+    const m = 69 + 12 * Math.log2(f / 440), r = Math.round(m);
+    return { name: NOTES[(r % 12 + 12) % 12] + (Math.floor(r / 12) - 1), cents: Math.round((m - r) * 100), midi: m };
+  }
+
+  function vibrato(f0, fr) {
+    let best = [0, 0], s = -1;
+    for (let i = 0; i <= f0.length; i++) {
+      if (i < f0.length && f0[i] > 0) { if (s < 0) s = i; }
+      else if (s >= 0) { if (i - s > best[1] - best[0]) best = [s, i]; s = -1; }
+    }
+    const n = best[1] - best[0];
+    if (n < fr * 0.6) return null;
+    const c = []; for (let i = best[0]; i < best[1]; i++) c.push(1200 * Math.log2(f0[i] / 440));
+    const W = Math.round(fr * 0.4) | 1, H = W >> 1, dt = [];
+    for (let i = H; i < c.length - H; i++) { const w = c.slice(i - H, i + H + 1).sort((p, q) => p - q); dt.push(c[i] - w[H]); }
+    if (dt.length < fr * 0.4) return null;
+    let sq = 0; for (const v of dt) sq += v * v;
+    const ac = L => { let a = 0; for (let i = L; i < dt.length; i++) a += dt[i] * dt[i - L]; return a / (dt.length - L); };
+    const l0 = Math.max(2, Math.floor(fr / 9)), l1 = Math.ceil(fr / 3); let bl = 0, bv = -1e9; const av = [];
+    for (let L = l0 - 1; L <= l1 + 1; L++) av[L] = ac(L);
+    const pk = []; for (let L = l0; L <= l1; L++) if (av[L] >= av[L - 1] && av[L] >= av[L + 1]) pk.push(L);
+    const mx = Math.max(...pk.map(L => av[L]), -1e9);
+    for (const L of pk) if (av[L] >= 0.8 * mx) { bv = av[L]; bl = L; break; }
+    let lag = bl; if (bl) { const a = av[bl - 1], b = av[bl], c = av[bl + 1], den = a - 2 * b + c; if (den < 0) lag = bl + 0.5 * (a - c) / den; }
+    const rate = bl && bv > 0.3 * (sq / dt.length) ? fr / lag : 0;
+    let ext = Math.sqrt(2 * sq / dt.length);
+    if (rate) {
+      const P = Math.max(3, Math.round(fr / rate)), ex = [];
+      for (let i = 0; i + P < c.length; i += Math.max(1, P >> 1)) { let lo = 1e9, hi = -1e9; for (let j = i; j <= i + P; j++) { lo = Math.min(lo, c[j]); hi = Math.max(hi, c[j]); } ex.push((hi - lo) / 2); }
+      ex.sort((p, q) => p - q); ext = ex[ex.length >> 1];
+    }
+    return rate >= 3 && rate <= 9 && ext > 8 ? { rate, ext } : { rate: 0, ext };
+  }
+
+  return { SR, N, HOP, NB, REF, fft, power, yin, harmonics, bandDb, lpc, envelope, frame, respec, makeTake, fixOctaves, note, vibrato, bufs };
+})();
+if (typeof module !== 'undefined') module.exports = DSP;
+</script>
+<script>{
+const { SR, HOP, NB, N } = DSP, FR = SR / HOP, BW = SR / N;
+const $ = id => document.getElementById(id);
+const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+const ls = { get(k, d) { try { const v = localStorage.getItem('sorigyeol.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('sorigyeol.' + k, JSON.stringify(v)); } catch {} } };
+
+// Korean vowel reference: Park & Seong (2019), Phonetics and Speech Sciences 11(4):97-108, linear script means
+const REF = {
+  m: { 이: [280, 2294], 에: [455, 1987], 아: [741, 1159], 오: [370, 698], 우: [330, 814], 으: [362, 1356], 어: [548, 905] },
+  f: { 이: [354, 2965], 에: [593, 2473], 아: [926, 1385], 오: [438, 774], 우: [417, 912], 으: [443, 1613], 어: [706, 1003] }
+};
+// easing that moves the same amount per second whatever the redraw rate (tau in ms); FT.dt is the time since the last panel redraw
+const FT = { dt: 16 };
+function ease(tau) { return 1 - Math.exp(-FT.dt / tau); }
+const S = Object.assign({ axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2 }, ls.get('set', {}));
+const EQF = [150, 300, 600, 1200, 2400, 3300, 4800];
+if (!Array.isArray(S.eq) || S.eq.length !== 7) S.eq = EQF.map(f => ({ f, g: 0 }));
+const saveSet = () => ls.set('set', S);
+let dots = ls.get('dots', []);
+
+// ---------- note names (Korean + English) ----------
+const KO = ['도', '도#', '레', '레#', '미', '파', '파#', '솔', '솔#', '라', '라#', '시'], EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+// a = the name in the user's chosen system (한글/영어), b = the other one
+const nm = r => { const pc = ((r % 12) + 12) % 12, o = Math.floor(r / 12) - 1, ko = KO[pc] + o, en = EN[pc] + o, k = S.nn !== 'en'; return { ko, en, pc, a: k ? ko : en, b: k ? en : ko }; };
+const midiOf = f => 69 + 12 * Math.log2(f / 440);
+const noteOf = f => nm(Math.round(midiOf(f)));
+
+// ---------- tables ----------
+const PW = Float64Array.from({ length: 256 }, (_, v) => 10 ** ((v / 2 - 120) / 10)); // spec byte -> power
+const NRL = new Float32Array(511); // spectral subtraction gain (in spec byte units) by signal-minus-floor (byte units)
+for (let d = -255; d <= 255; d++) NRL[d + 255] = 20 * Math.log10(Math.max(1 - 2 * 10 ** (-(d / 2) / 10), 0.01));
+// after "잡음 셋팅" the floor is known exactly, so it is taken out harder: 4x over-subtraction, down to silence
+const NRS = new Float32Array(511);
+for (let d = -255; d <= 255; d++) NRS[d + 255] = 20 * Math.log10(Math.max(1 - 4 * 10 ** (-(d / 2) / 10), 1e-4));
+const med = a => { if (!a.length) return 0; const q = a.slice().sort((x, y) => x - y); return q[q.length >> 1]; };
+const med3 = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+
+// ---------- colour map (magma-like) ----------
+const LUT = (() => {
+  const st = [[0, 0, 0, 4], [0.15, 28, 16, 68], [0.3, 79, 18, 123], [0.45, 129, 37, 129], [0.6, 181, 54, 122], [0.75, 229, 89, 100], [0.88, 251, 155, 106], [1, 252, 253, 191]];
+  const L = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255; let j = 0; while (j < st.length - 2 && t > st[j + 1][0]) j++;
+    const a = st[j], b = st[j + 1], u = (t - a[0]) / (b[0] - a[0]);
+    for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * u;
+  }
+  return L;
+})();
+
+const FMIN = 50;
+const yOf = f => S.axis === 'log' ? 1 - Math.log(Math.max(f, FMIN) / FMIN) / Math.log(S.fmax / FMIN) : 1 - f / S.fmax;
+const fOf = y => S.axis === 'log' ? FMIN * Math.pow(S.fmax / FMIN, 1 - y) : S.fmax * (1 - y);
+const IH = 256;
+let rows = null;
+function buildRows() {
+  rows = [];
+  for (let y = 0; y < IH; y++) {
+    const fa = fOf((y + 1) / IH), fb = fOf(y / IH);
+    let b0 = Math.round(fa / BW), b1 = Math.round(fb / BW);
+    b0 = Math.min(NB - 1, Math.max(0, b0)); b1 = Math.min(NB - 1, Math.max(b0, b1));
+    rows.push([b0, b1]);
+  }
+}
+
+// ---------- takes ----------
+const slots = { A: null, B: null };
+let live = null, rec = null, view = 'A', saveTo = 'A';
+function newTake(name, nSamples, cap) {
+  const T = DSP.makeTake(cap);
+  Object.assign(T, { name, x: new Float32Array(nSamples), len: 0, top: -30, r0: 0, r1: 0, img: null, painted: 0, cur: 0, url: null, Fs: new Float32Array(cap * 4), noise: null, ec: new Map() });
+  return T;
+}
+function ensureImg(T) {
+  if (!T.img) { T.img = document.createElement('canvas'); T.img.width = Math.max(1, T.cap); T.img.height = IH; T.painted = 0; }
+}
+function paint(T, from, to) {
+  ensureImg(T); if (to <= from) return;
+  const w = to - from, ctx = T.img.getContext('2d'), id = ctx.createImageData(w, IH), d = id.data, top = T.top, rg = S.range;
+  const z = T.noise, nf = S.nr && z && z.has ? z.nf : null, col = new Float32Array(NB), TB = z && z.locked ? NRS : NRL;
+  for (let i = 0; i < w; i++) {
+    const o = (from + i) * NB;
+    for (let k = 0; k < NB; k++) {
+      let v = T.spec[o + k];
+      if (nf) { const q = Math.round(v - nf[k]); v += TB[q < -255 ? 0 : q > 255 ? 510 : q + 255]; }
+      col[k] = v;
+    }
+    for (let y = 0; y < IH; y++) {
+      const [b0, b1] = rows[y]; let m = 0;
+      for (let b = b0; b <= b1; b++) { const v = col[b]; if (v > m) m = v; }
+      const db = m / 2 - 120; let t = (db - (top - rg)) / rg; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const c = Math.round(t * 255) * 3, p = (y * w + i) * 4;
+      d[p] = LUT[c]; d[p + 1] = LUT[c + 1]; d[p + 2] = LUT[c + 2]; d[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(id, from, 0);
+}
+function topOf(T, from, to) {
+  let m = 0; for (let i = from * NB; i < to * NB; i++) if (T.spec[i] > m) m = T.spec[i];
+  return m / 2 - 120;
+}
+function repaint(T) { if (!T) return; T.top = Math.max(-60, topOf(T, 0, T.n)); paint(T, 0, T.n); T.painted = T.n; }
+const opt = () => ({ Fc: S.sex === 'f' ? 5500 : 5000, wide: S.wide });
+
+// ---------- noise floor & cleaning ----------
+// The floor is learned only from quiet frames with no pitch, so a held note is never taken for noise.
+function mkNoise() { return { P: new Float64Array(NB), nf: new Float32Array(NB), has: false, nR: -70, cnt: 0, pk: -100 }; }
+function nfUpdate(z) { for (let k = 0; k < NB; k++) z.nf[k] = Math.max(0, Math.min(255, (10 * Math.log10(z.P[k] + 1e-30) + 120) * 2)); }
+function noiseStep(T, i) {
+  const z = T.noise, r = T.rms[i], o = i * NB;
+  if (z.locked) return;
+  z.pk = Math.max(r, z.pk - 3 / FR); // loudest recent level, falls 3 dB per second
+  // learn from quiet unpitched frames, or from anything 30 dB under recent singing (hum, fans)
+  const quiet = T.f0[i] > 0 ? r < z.pk - 30 : z.has ? r < z.nR + 10 || r < -45 : r < -40;
+  if (!(quiet && r < -35)) return;
+  if (!z.has) { for (let k = 0; k < NB; k++) z.P[k] = PW[T.spec[o + k]]; z.nR = r; z.has = true; }
+  else { for (let k = 0; k < NB; k++) z.P[k] += (PW[T.spec[o + k]] - z.P[k]) * 0.08; z.nR += (r - z.nR) * 0.08; }
+  if (++z.cnt < 6 || z.cnt % 3 === 0) nfUpdate(z);
+}
+function noiseFile(T) {
+  const z = mkNoise(); if (!T.n) return z;
+  const rs = Array.from(T.rms.subarray(0, T.n)).sort((a, b) => a - b), r10 = rs[Math.floor(rs.length * 0.1)];
+  const acc = new Float64Array(NB); let c = 0, rr = 0;
+  const r95 = rs[Math.floor(rs.length * 0.95)];
+  for (let i = 0; i < T.n; i++) if ((!(T.f0[i] > 0) || T.rms[i] < r95 - 30) && T.rms[i] < Math.min(r10 + 10, -30)) { const o = i * NB; for (let k = 0; k < NB; k++) acc[k] += PW[T.spec[o + k]]; rr += T.rms[i]; c++; }
+  if (c >= 10) { for (let k = 0; k < NB; k++) z.P[k] = acc[k] / c; z.nR = rr / c; z.has = true; nfUpdate(z); }
+  return z;
+}
+const gateTh = z => Math.min((z && z.has ? z.nR : -70) + 8, -42);
+function gate(T, a, b) {
+  const th = gateTh(T.noise);
+  for (let i = a; i < b; i++) if (T.f0[i] > 0 && T.rms[i] < th) { T.f0[i] = 0; for (let k = 0; k < 4; k++) T.h[i * 4 + k] = NaN; }
+}
+// ---------- 잡음 셋팅: take the background noise as it is right now and remove exactly that ----------
+let capN = null;
+function capStep(T, i) {
+  capN.seen++;
+  // a sung or spoken frame is never taken as noise, even if you press the button mid-phrase
+  if (!(T.f0[i] > 0)) { const o = i * NB; for (let k = 0; k < NB; k++) capN.P[k] += PW[T.spec[o + k]]; capN.rr += 10 ** (T.rms[i] / 10); capN.c++; }
+  if (capN.c >= capN.need || capN.seen >= capN.need * 4) {
+    const c = capN; capN = null;
+    if (c.c >= 12) applyNoise(T, c.P, c.c, c.rr);
+    else { updNoiseUI(); status('계속 소리가 들려서 잡음을 잡지 못했어요. 소리 내지 않고 가만히 있을 때 다시 눌러 주세요.'); }
+  }
+}
+function applyNoise(T, P, c, rr) {
+  const z = mkNoise();
+  for (let k = 0; k < NB; k++) z.P[k] = P[k] / c;
+  z.nR = 10 * Math.log10(rr / c + 1e-20); z.has = true; z.locked = true; z.cnt = 99; nfUpdate(z);
+  T.noise = z; if (T === live && rec) rec.noise = z;
+  if (!S.nr) { S.nr = true; saveSet(); applySettings(); }
+  repaint(T); updNoiseUI(); dirty = true;
+  status(`잡음을 셋팅했어요 (평균 ${Math.round(z.nR)} dBFS). 이 소리는 화면에서 지워지고, 녹음 파일 자체는 그대로예요.`);
+}
+function noiseCapture() {
+  const T = take();
+  if (view === 'live') {
+    if (!ac || !live) { status('마이크를 켠 뒤, 소리 내지 않고 가만히 있을 때 눌러 주세요.'); return; }
+    capN = { T: live, need: Math.round(FR * 1.5), P: new Float64Array(NB), c: 0, rr: 0, seen: 0 };
+    $('nCap').textContent = '잡음 듣는 중…'; $('nCap').disabled = true;
+    status('1.5초 동안 소리 내지 말고 가만히 있어 주세요. 지금 들리는 배경 잡음을 기억하는 중이에요.');
+    return;
+  }
+  if (!T || !T.n) { status('먼저 녹음을 열거나 마이크를 켜 주세요.'); return; }
+  // in a recording: the 1.5 s around the playback position (put it on a quiet part first)
+  const a = Math.max(0, T.cur - Math.round(FR * 0.75)), b = Math.min(T.n, a + Math.round(FR * 1.5));
+  const P = new Float64Array(NB); let rr = 0;
+  let c = 0;
+  for (let i = a; i < b; i++) { if (T.f0[i] > 0) continue; const o = i * NB; for (let k = 0; k < NB; k++) P[k] += PW[T.spec[o + k]]; rr += 10 ** (T.rms[i] / 10); c++; }
+  if (c < 12) { status('재생 위치 근처에 조용한 부분이 없어요. 소리가 없는 곳으로 옮긴 뒤 눌러 주세요.'); return; }
+  applyNoise(T, P, c, rr);
+}
+function noiseAuto() {
+  const T = take(); if (!T) return;
+  capN = null;
+  if (T === live) { live.noise = mkNoise(); if (rec) rec.noise = live.noise; } else T.noise = noiseFile(T);
+  repaint(T); updNoiseUI(); dirty = true;
+  status('잡음을 다시 자동으로 배우는 방식으로 돌아갔어요.');
+}
+let duetT = 0;
+function duetLine() {
+  const el = $('duetLine'); const on = duetOn();
+  $('duetNote').hidden = true; el.hidden = true; return; // these lines used to appear and vanish above the panels and push them around; the same values are on the spectrum and pitch graph
+  // eslint-disable-next-line no-unreachable
+  if (!on || !DU) { el.hidden = true; return; }
+  const now = performance.now(); if (now - duetT < 120) return; duetT = now;
+  el.hidden = false;
+  if (!(DU.f0 > 0)) { el.textContent = '내 목소리: 소리 없음'; return; }
+  const m = midiOf(DU.f0), n = nm(Math.round(m)), c = Math.round((m - Math.round(m)) * 100), F = DU.det.F;
+  const fd = lastDet && lastDet.F, df = k => fd && fd[k] > 0 && F[k] > 0 ? `${F[k] - fd[k] >= 0 ? '+' : '−'}${Math.abs(Math.round(F[k] - fd[k]))}` : null;
+  const cmp = df(0) || df(1) ? ` (${view === 'live' ? '기준 소리' : '파일'}보다 F1 ${df(0) ?? '–'}, F2 ${df(1) ?? '–'})` : '';
+  el.textContent = `내 목소리: ${n.a} ${c > 0 ? '+' : ''}${c}센트 · ${Math.round(DU.f0)} Hz${F[0] > 0 ? ` · F1 ${Math.round(F[0])} · F2 ${Math.round(F[1])}${cmp}` : ''}`;
+}
+function updNoiseUI() {
+  const T = take(), lk = !!(T && T.noise && T.noise.locked);
+  if (!capN) { $('nCap').disabled = false; $('nCap').textContent = lk ? '잡음 다시 셋팅' : '잡음 셋팅'; }
+  $('nAuto').hidden = !lk;
+}
+// drop pitch blips shorter than 3 frames (~70 ms) and median-smooth formant tracks
+function tidy(T, a, b, causal) {
+  const f = T.f0;
+  for (let i = a; i < b; i++) {
+    if (!(f[i] > 0) || (i > 0 && f[i - 1] > 0)) continue;
+    let j = i; while (j < b && f[j] > 0) j++;
+    if ((j < b || !causal) && j - i < 3) for (let k = i; k < j; k++) { f[k] = 0; for (let q = 0; q < 4; q++) T.h[k * 4 + q] = NaN; }
+    i = j - 1;
+  }
+  for (let i = a; i < b; i++) for (let q = 0; q < 4; q++) {
+    let v = 0;
+    if (f[i] > 0) {
+      const s = [], lo = causal ? i - 4 : i - 2, hi = causal ? i : i + 2;
+      for (let k = Math.max(0, lo); k <= Math.min(T.n - 1, hi); k++) { const F = T.F[k * 4 + q]; if (f[k] > 0 && F > 0) s.push(F); }
+      if (s.length >= 2) v = med(s);
+    }
+    T.Fs[i * 4 + q] = v;
+  }
+}
+
+// incremental analysis for streaming takes
+let liveClock = { t: 0, n: 0 };
+function pump(T) {
+  const o = opt(); let did = 0, first = T.n;
+  while (T.n * HOP + 1100 <= T.len) {
+    if (T.n >= T.cap) { if (T === live) first -= shiftLive(); else break; }
+    DSP.frame(T, T.n, o);
+    if (T === live) noiseStep(T, T.n);
+    if (capN && capN.T === T) capStep(T, T.n);
+    T.n++; did++;
+  }
+  if (did) {
+    first = Math.max(0, first);
+    gate(T, first, T.n);
+    DSP.fixOctaves(T, Math.max(1, T.n - 40), T.n);
+    tidy(T, Math.max(0, T.n - 40), T.n, true);
+    did = Math.min(did, T.n);
+    const t = topOf(T, T.n - did, T.n);
+    if (t > T.top + 3) { T.top = t; paint(T, Math.max(0, T.n - 1200), T.n); } else paint(T, T.n - did, T.n);
+    T.painted = T.n;
+    if (T === live) liveClock = { t: performance.now(), n: T.n };
+  }
+  return did;
+}
+function append(T, chunk) {
+  if (T.len + chunk.length > T.x.length) {
+    if (T === live) { shiftLive(); }
+    else { const nx = new Float32Array(Math.min(T.x.length * 2, (T.cap + 4) * HOP)); nx.set(T.x.subarray(0, T.len)); T.x = nx; }
+  }
+  const room = T.x.length - T.len, c = chunk.length > room ? chunk.subarray(0, room) : chunk;
+  T.x.set(c, T.len); T.len += c.length;
+}
+function shiftLive() {
+  const T = live, keepF = Math.floor(T.n / 2), keepS = keepF * HOP;
+  T.x.copyWithin(0, keepS, T.len); T.len -= keepS; T.x.fill(0, T.len);
+  const sh = (a, k) => { a.copyWithin(0, keepF * k, T.n * k); };
+  sh(T.f0, 1); sh(T.ap, 1); sh(T.rms, 1); sh(T.band, 1); sh(T.h, 4); sh(T.F, 4); sh(T.Fs, 4); sh(T.spec, NB);
+  T.n -= keepF; T.t0 = (T.t0 || 0) + keepS / SR; T.ec.clear();
+  liveClock.n -= keepF;
+  paint(T, 0, T.n);
+  return keepF;
+}
+
+async function analyzeAll(T, label) {
+  const o = opt(), total = T.cap;
+  for (let i = 0; i < total; i++) {
+    DSP.frame(T, i, o); T.n = i + 1;
+    if (i % 200 === 199) { status(`${label} 분석 중… ${Math.round(100 * i / total)}%`); await new Promise(r => setTimeout(r)); }
+  }
+  T.noise = noiseFile(T); gate(T, 0, T.n);
+  DSP.fixOctaves(T, 1, T.n); tidy(T, 0, T.n, false);
+  T.r0 = 0; T.r1 = T.n;
+  repaint(T);
+}
+
+// ---------- WAV ----------
+function wav(x, sr) {
+  const n = x.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+  return new Blob([b], { type: 'audio/wav' });
+}
+
+// ---------- example takes (synthesised) ----------
+function synth(twang) {
+  const notes = [220, 246.9, 261.6], dur = 3.3, n = Math.round(dur * SR), x = new Float32Array(n);
+  const forms = [[741, 90], [1159, 100], [2500, 160], [3500, 220]];
+  if (twang) forms.push([3000, 120]);
+  const res = (f, F, B) => (F * F) / Math.sqrt((F * F - f * f) ** 2 + (f * B) ** 2);
+  let ph = 0, seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const amps = new Map();
+  for (let i = 0; i < n; i++) {
+    const t = i / SR, k0 = Math.min(2, Math.floor(t / 1.1)), tn = t - k0 * 1.1;
+    const env = Math.min(1, tn / 0.06, (1.1 - tn) / 0.08, t / 0.05) * (t < 3.25 ? 1 : 0);
+    const f = notes[k0] * 2 ** ((Math.min(1, tn / 0.4) * 32 * Math.sin(2 * Math.PI * 5.6 * t)) / 1200);
+    ph += 2 * Math.PI * f / SR;
+    const key = Math.round(f);
+    let A = amps.get(key);
+    if (!A) {
+      A = []; for (let h = 1; h * f < 9000; h++) { let a = 10 ** ((-7 * Math.log2(h)) / 20); for (const [F, B] of forms) a *= res(h * f, F, B); if (twang && h * f > 1800 && h * f < 4200) a *= 1.6; A.push(a); }
+      amps.set(key, A);
+    }
+    let v = 0; for (let h = 0; h < A.length; h++) v += A[h] * Math.sin((h + 1) * ph);
+    x[i] = v * Math.max(0, env) + rnd() * 0.0005;
+  }
+  let m = 0; for (const v of x) m = Math.max(m, Math.abs(v));
+  for (let i = 0; i < n; i++) x[i] = x[i] / m * 0.45;
+  return x;
+}
+async function loadSamples(slot, name, x, url) {
+  const cap = Math.max(1, Math.floor(x.length / HOP));
+  const T = newTake(name, 0, cap); T.x = x; T.len = x.length; T.url = url || URL.createObjectURL(wav(x, SR));
+  slots[slot] = T;
+  await analyzeAll(T, name);
+  computeStats(T);
+  return T;
+}
+
+// ---------- file import ----------
+async function importFile(file, slot) {
+  try {
+    status(`${file.name} 여는 중…`);
+    const buf = await file.arrayBuffer();
+    const oc = new OfflineAudioContext(1, 1, SR);
+    const ab = await oc.decodeAudioData(buf);
+    let x = ab.getChannelData(0);
+    if (ab.numberOfChannels > 1) { const y = new Float32Array(x.length); for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < y.length; i++) y[i] += d[i] / ab.numberOfChannels; } x = y; }
+    const max = 16000 * HOP; let cut = false;
+    if (x.length > max) { x = x.slice(0, max); cut = true; }
+    if (slots[slot]?.url) URL.revokeObjectURL(slots[slot].url);
+    await loadSamples(slot, file.name, new Float32Array(x), URL.createObjectURL(file));
+    setView(slot);
+    status(cut ? `앞쪽 ${Math.round(max / SR / 60)}분까지만 분석했어요.` : `${file.name}을 ${slot}에 넣었어요.`);
+  } catch (e) { status('이 파일은 열 수 없어요. m4a, mp3, wav, ogg, mp4 파일을 넣어 주세요.'); }
+}
+
+// ---------- live mic ----------
+let ac = null, stream = null, proc = null, rsState = { pos: 0, prev: 0 };
+const micBlocked = () => !navigator.mediaDevices?.getUserMedia || (document.featurePolicy && !document.featurePolicy.allowsFeature('microphone'));
+async function micOn() {
+  if (micBlocked()) { status('이 화면에서는 마이크가 막혀 있어요. 받은 HTML 파일을 PC 크롬에서 열면 실시간으로 됩니다. 녹음 파일 분석은 여기서도 돼요.'); return; }
+  try {
+    const dev = $('dev').value;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: dev ? { exact: dev } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    try { ac = new AudioContext({ sampleRate: SR }); } catch { ac = new AudioContext(); }
+    await ac.resume();
+    const src = ac.createMediaStreamSource(stream);
+    let node = src;
+    if (Math.abs(ac.sampleRate - SR) > 1) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = 0.7; src.connect(lp); const lp2 = ac.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 9500; lp2.Q.value = 0.7; lp.connect(lp2); node = lp2; }
+    proc = ac.createScriptProcessor(ac.sampleRate > 30000 ? 1024 : 512, 1, 1); // ~1 analysis frame per callback, so the screen moves evenly
+    node.connect(proc); const g = ac.createGain(); g.gain.value = 0; proc.connect(g); g.connect(ac.destination);
+    const ratio = ac.sampleRate / SR; rsState = { pos: 0, prev: 0 };
+    live = newTake('실시간', SR * 70, Math.floor(SR * 60 / HOP)); live.t0 = 0; live.noise = mkNoise();
+    proc.onaudioprocess = e => {
+      let inp = e.inputBuffer.getChannelData(0);
+      if (ratio !== 1) {
+        const out = []; let p = rsState.pos;
+        while (p < inp.length - 1) { const k = Math.floor(p), fr = p - k; out.push((k < 0 ? rsState.prev : inp[k]) * (1 - fr) + inp[k + 1] * fr); p += ratio; }
+        rsState.pos = p - inp.length; rsState.prev = inp[inp.length - 1]; inp = Float32Array.from(out);
+      } else inp = Float32Array.from(inp);
+      if (!VS) { append(live, inp); pump(live); } // while the vowel chart, piano or pitch graph sounds, that sound is analysed instead of the mic
+      else if (micT) { if (micT.n >= micT.cap - 2) micT = newMicT(); append(micT, inp); pump(micT); } // ...and your voice goes to its own take, drawn over it in orange
+      if (rec) { append(rec, inp); pump(rec); if (rec.n >= rec.cap) recStop(); }
+      if (view === 'live' || duetOn()) dirty = true; // a frozen screen stays still while the mic keeps listening
+    };
+    $('micBtn').textContent = '마이크 끄기'; $('micBtn').classList.add('on'); $('recBtn').disabled = false;
+    setView('live'); status('마이크가 켜졌어요. 소리를 내면 바로 보여요.');
+    listDevices();
+  } catch (e) {
+    status(e && e.name === 'NotAllowedError' ? '마이크 사용이 허락되지 않았어요. 브라우저 주소창의 마이크 권한을 확인해 주세요.' : '마이크를 켤 수 없어요. 이 화면에서 막혀 있으면 받은 HTML 파일을 PC 크롬에서 열어 주세요.');
+  }
+}
+function micOff() {
+  if (rec) recStop();
+  try { proc && (proc.onaudioprocess = null); stream?.getTracks().forEach(t => t.stop()); ac?.close(); } catch {}
+  ac = stream = proc = null;
+  $('micBtn').textContent = '마이크 켜기'; $('micBtn').classList.remove('on'); $('recBtn').disabled = true;
+  status('마이크를 껐어요.');
+}
+async function listDevices() {
+  try {
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const sel = $('dev'), cur = sel.value;
+    sel.innerHTML = '<option value="">기본 마이크</option>';
+    ds.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `마이크 ${i + 1}`; sel.appendChild(o); });
+    sel.value = cur; sel.hidden = ds.length < 2;
+  } catch {}
+}
+function recStart() {
+  if (!live) return;
+  rec = newTake('녹음', SR * 30, 16000); rec.noise = live.noise; rec.slot = saveTo;
+  rec.mr = null; rec.chunks = [];
+  try {
+    if (window.MediaRecorder && stream) {
+      const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+      const mr = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 192000 } : undefined);
+      const R = rec; mr.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
+      mr.start(1000); rec.mr = mr;
+    }
+  } catch { rec.mr = null; }
+  $('recBtn').textContent = '녹음 멈춤'; $('recBtn').classList.add('rec');
+  status(`녹음 중이에요. 멈추면 ${saveTo}에 저장돼요.`);
+}
+function recStop() {
+  const T = rec; rec = null;
+  $('recBtn').textContent = '녹음'; $('recBtn').classList.remove('rec');
+  if (!T || T.n < 5) { status('녹음이 너무 짧아요.'); return; }
+  const d = new Date(), p = v => String(v).padStart(2, '0');
+  T.name = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  T.x = T.x.slice(0, T.len); T.cap = T.n; T.r0 = 0; T.r1 = T.n;
+  const z = live && live.noise; T.noise = z ? { nf: Float32Array.from(z.nf), has: z.has, nR: z.nR } : mkNoise();
+  DSP.fixOctaves(T, 1, T.n); tidy(T, 0, T.n, false);
+  const img = document.createElement('canvas'); img.width = T.n; img.height = IH; img.getContext('2d').drawImage(T.img, 0, 0); T.img = img;
+  T.url = URL.createObjectURL(wav(T.x, SR));
+  if (slots[saveTo]?.url) URL.revokeObjectURL(slots[saveTo].url);
+  const slot = T.slot || saveTo;
+  slots[slot] = T; computeStats(T); renderTabs(); renderCompare();
+  lastRec = slot;
+  const done = () => {
+    $('recDoneT').textContent = `방금 녹음을 ${slot}에 담았어요 (${fmtT(T.len / SR)}).`;
+    $('recDone').hidden = false;
+    status(`${slot}에 저장했어요. "재생하며 분석"을 누르면 처음부터 다시 들으면서 포먼트와 배음을 볼 수 있어요.`);
+    if (S.autoSave) saveTake(T);
+  };
+  if (T.mr && T.mr.state !== 'inactive') {
+    T.mr.onstop = () => { if (T.chunks.length) { T.orig = new Blob(T.chunks, { type: T.mr.mimeType || 'audio/webm' }); } T.chunks = []; done(); renderTabs(); };
+    try { T.mr.stop(); } catch { done(); }
+  } else done();
+  saveTo = slot === 'A' ? 'B' : 'A'; renderTabs();
+}
+
+let lastRec = null, seeking = false;
+const fmtT = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), sec = t - m * 60; return `${m}:${sec < 10 ? '0' : ''}${sec.toFixed(1)}`; };
+const extOf = b => /mp4|m4a|aac/.test(b.type) ? 'm4a' : /ogg/.test(b.type) ? 'ogg' : 'webm';
+// ---------- recording folder (Chrome File System Access): pick once, later recordings are written straight into it ----------
+let saveDir = null, saveDirOK = false;
+const idb = (mode, fn) => new Promise((res, rej) => { const r = indexedDB.open('sorigyeol', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => rej(r.error); r.onsuccess = () => { const tx = r.result.transaction('kv', mode), st = tx.objectStore('kv'), q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; });
+const canPickDir = () => typeof window.showDirectoryPicker === 'function';
+async function dirLoad() {
+  if (!canPickDir()) { $('dirBtn').hidden = true; return; }
+  try { saveDir = await idb('readonly', st => st.get('saveDir')) || null; } catch { saveDir = null; }
+  if (saveDir) { try { saveDirOK = (await saveDir.queryPermission({ mode: 'readwrite' })) === 'granted'; } catch { saveDirOK = false; } }
+  dirUI();
+}
+function dirUI() {
+  const b = $('dirBtn');
+  if (!saveDir) { b.textContent = '저장 폴더: 다운로드'; b.title = '녹음을 바로 넣을 폴더를 골라요. 안 고르면 브라우저 다운로드 폴더에 저장돼요.'; $('dirReset').hidden = true; return; }
+  b.textContent = saveDirOK ? `저장 폴더: ${saveDir.name}` : `저장 폴더: ${saveDir.name} (허용 필요)`;
+  b.title = saveDirOK ? '누르면 다른 폴더를 고를 수 있어요.' : '브라우저를 다시 열면 한 번 더 허용해야 해요. 누르면 허용 창이 떠요.';
+  $('dirReset').hidden = false;
+}
+async function dirPick() {
+  if (!canPickDir()) return;
+  if (saveDir && !saveDirOK) { try { saveDirOK = (await saveDir.requestPermission({ mode: 'readwrite' })) === 'granted'; } catch { saveDirOK = false; } dirUI(); if (saveDirOK) { status(`"${saveDir.name}" 폴더에 저장할 수 있게 됐어요.`); return; } }
+  try {
+    const h = await window.showDirectoryPicker({ id: 'sorigyeol-rec', mode: 'readwrite' });
+    saveDir = h; saveDirOK = true; try { await idb('readwrite', st => st.put(h, 'saveDir')); } catch { }
+    dirUI(); status(`앞으로 녹음은 "${h.name}" 폴더에 바로 저장돼요.`);
+  } catch (e) { if (e && e.name === 'SecurityError') status('이 화면에서는 폴더를 고를 수 없어요. 받은 HTML 파일을 PC 크롬에서 열면 돼요. 그동안은 다운로드 폴더에 저장돼요.'); }
+}
+async function dirReset() { saveDir = null; saveDirOK = false; try { await idb('readwrite', st => st.delete('saveDir')); } catch { } dirUI(); status('녹음은 다시 브라우저 다운로드 폴더에 저장돼요.'); }
+async function saveBlob(blob, name) {
+  if (saveDir) {
+    try {
+      if (!saveDirOK) saveDirOK = (await saveDir.requestPermission({ mode: 'readwrite' })) === 'granted';
+      if (saveDirOK) { const fh = await saveDir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close(); dirUI(); status(`${name}을 "${saveDir.name}" 폴더에 저장했어요.`); return; }
+    } catch { saveDirOK = false; }
+    dirUI(); status(`"${saveDir.name}" 폴더에 쓸 권한이 없어서 다운로드 폴더로 저장해요. 위의 저장 폴더 버튼을 눌러 허용하면 다음부터 그 폴더로 가요.`);
+  }
+  if (dlApi) { try { await dlApi.save({ filename: name, data: blob }); status(`${name} 저장을 요청했어요.`); return; } catch { } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  status(`${name}을 내려받았어요. 브라우저의 다운로드 폴더에 있어요.`);
+}
+function saveTake(T, kind) {
+  if (!T) return;
+  const base = T.name.replace(/\.[^.]+$/, '');
+  if (kind !== 'wav' && T.orig) return saveBlob(T.orig, `${base}.${extOf(T.orig)}`);
+  return saveBlob(wav(T.x.subarray(0, T.len), SR), base + '.wav');
+}
+
+// ---------- view & playback ----------
+const audio = new Audio(); audio.preload = 'auto';
+let dirty = true, follow = true;
+let frozen = null; // a still copy of the live screen (화면 멈춤); the mic keeps listening behind it
+const take = () => view === 'live' ? live : view === 'freeze' ? frozen : slots[view];
+function snapLive() {
+  const L = live, n = L.n, T = DSP.makeTake(Math.max(1, n));
+  T.n = n; T.f0.set(L.f0.subarray(0, n)); T.ap.set(L.ap.subarray(0, n)); T.rms.set(L.rms.subarray(0, n)); T.band.set(L.band.subarray(0, n));
+  T.h.set(L.h.subarray(0, n * 4)); T.F.set(L.F.subarray(0, n * 4)); T.spec.set(L.spec.subarray(0, n * NB));
+  const d = new Date(), p = v => String(v).padStart(2, '0');
+  Object.assign(T, { name: `멈춘 화면 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, x: L.x.slice(0, Math.min(L.len, (n + 4) * HOP)), top: L.top, r0: 0, r1: n, cur: Math.max(0, n - 1), url: null,
+    Fs: L.Fs.slice(0, n * 4), noise: L.noise ? { ...L.noise, nf: Float32Array.from(L.noise.nf), P: Float64Array.from(L.noise.P) } : mkNoise(), ec: new Map(), painted: n, t0: 0 });
+  T.len = T.x.length; T.cap = n;
+  T.img = document.createElement('canvas'); T.img.width = Math.max(1, n); T.img.height = IH; if (L.img && n) T.img.getContext('2d').drawImage(L.img, 0, 0, n, IH, 0, 0, n, IH);
+  return T;
+}
+function freezeToggle() {
+  if (view === 'freeze') { audio.pause(); setView('live'); status('다시 실시간으로 보여요.'); return; }
+  if (!ac || !live) { status('먼저 "마이크 켜기"를 누르세요. 그다음 이 버튼이나 스페이스바를 누르면 그 순간 화면이 멈춰요.'); return; }
+  if (view !== 'live') setView('live');
+  if (!live.n) { status('소리가 들어오기 시작하면 다시 눌러 주세요.'); return; }
+  if (frozen?.url) URL.revokeObjectURL(frozen.url);
+  frozen = snapLive();
+  setView('freeze');
+  const sc = $('sgScroll'); sc.scrollLeft = Math.max(0, frozen.n * S.zoom - sc.clientWidth);
+  status(`화면을 멈췄어요 (최근 ${fmtT(frozen.n / FR)}). 재생 막대나 ←→, 화면 클릭으로 되돌려 보고, 재생을 누르면 그 소리도 들려요. 마이크는 계속 듣고 있어요.`);
+}
+// while a recording plays, every panel behaves exactly as with the live mic: the picture flows in from the right
+const flowing = () => view === 'live' || (!audio.paused && S.flow);
+let playPos = 0;
+// while a recording or file is on screen and the mic is on, your live voice is drawn over it in orange
+const duetOn = () => S.duet && !!ac && ((view === 'A' || view === 'B') && !!live || (view === 'live' && !!VS && !!micT));
+// your voice while a reference sound (vowel chart, piano, pitch graph) is playing: a short take of its own
+let micT = null;
+function newMicT() { const T = newTake('내 목소리', SR * 32, Math.floor(SR * 30 / HOP)); T.t0 = 0; T.noise = live ? live.noise : mkNoise(); return T; }
+const duT = () => (view === 'live' && VS && micT) ? micT : live;
+const ORG = '#ff8a00';
+let DU = null; // { det, f0 } of the live voice for this frame
+function setView(v) {
+  view = v; audio.pause();
+  const T = take();
+  if (T && v !== 'live' && T.url && audio.src !== T.url) audio.src = T.url;
+  follow = v === 'live'; RD.midi = null; EM = null; ST.top = null; PR.lo = null; VP = null;
+  sizeInner(); if (v !== 'live' && T) $('sgScroll').scrollLeft = 0;
+  renderTabs(); dirty = true;
+}
+function renderTabs() {
+  const b = (id, T, label) => { const el = $(id); el.classList.toggle('sel', view === id.slice(3)); el.querySelector('small').textContent = T ? (T === live ? '' : T.name) : label; };
+  b('tabA', slots.A, '비어 있음'); b('tabB', slots.B, '비어 있음');
+  $('tabLive').classList.toggle('sel', view === 'live' || view === 'freeze'); $('tabLive').hidden = !live;
+  $('frzBtn').innerHTML = view === 'freeze' ? '▶ 다시 실시간 <kbd>Space</kbd>' : '⏸ 화면 멈춤 <kbd>Space</kbd>'; $('frzBtn').classList.toggle('on', view === 'freeze');
+  $('frzBanner').hidden = true; // only the button shows the frozen state, so the page never shifts
+  $('tabLive').querySelector('small').textContent = view === 'freeze' ? '멈춤' : '';
+  $('saveTo').textContent = saveTo;
+  const T = take(), off = !T || view === 'live';
+  $('playBtn').disabled = off && !(view === 'live' && lastRec && slots[lastRec]);
+  $('playBtn').textContent = view === 'live' && lastRec && slots[lastRec] ? `${lastRec} 재생` : (audio.paused ? '재생' : '일시정지');
+  for (const id of ['dlBtn', 'back5', 'fwd5', 'seek', 'loop']) $(id).disabled = off;
+  $('origBtn').hidden = off || !T.orig;
+  $('seek').max = off ? 1 : Math.max(1, T.n - 1);
+  updSeek(); updNoiseUI();
+}
+function sizeInner() {
+  const T = take(), sc = $('sgScroll'), w = sc.clientWidth;
+  const a = (view === 'live' ? w : Math.max(w, (T ? T.n : 0) * S.zoom)) + 'px', b = w + 'px';
+  if ($('sgInner').style.width !== a) $('sgInner').style.width = a;
+  if ($('sg').style.width !== b) $('sg').style.width = b;
+}
+
+// ---------- canvases ----------
+function fit(c) {
+  const r = dpr(), w = Math.max(10, Math.round(c.clientWidth * r)), h = Math.max(10, Math.round(c.clientHeight * r));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return [g, c.clientWidth, c.clientHeight];
+}
+const cssC = new Map();
+// canvas can't read light-dark() tokens, so resolve each colour through a hidden element
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = v => { let c = cssC.get(v); if (c === undefined) { probe.style.color = `var(${v})`; c = getComputedStyle(probe).color || '#888'; cssC.set(v, c); } return c; };
+const MINT = '#b8f5d0';
+function windowOf(T, fbW) {
+  const sc = $('sgScroll'), cw = sc.clientWidth, noSG = !cw;
+  const vis = (noSG ? (fbW || 900) : cw) / S.zoom;
+  let s0;
+  if (view === 'live') { const e = Math.min(T.n, Math.max(T.n - 2, liveClock.n - 1 + (performance.now() - liveClock.t) * FR / 1000)); s0 = Math.max(0, e - vis); }
+  else if (flowing()) s0 = playPos - vis;
+  else if (noSG) s0 = Math.max(0, Math.min(T.n - vis, T.cur - vis * 0.3));
+  else s0 = sc.scrollLeft / S.zoom;
+  return [s0, vis];
+}
+function fmtF(f) { return f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 0 : 1) + 'k' : String(Math.round(f)); }
+function drawSG() {
+  const c = $('sg'), [g, W, H] = fit(c), T = take();
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  if (!T || !T.img) { g.fillStyle = '#888'; g.font = '14px Inter, sans-serif'; g.fillText(view === 'live' ? '마이크를 켜면 여기에 바로 보여요.' : '이 칸은 비어 있어요. 파일을 넣거나 녹음해 주세요.', 16, 30); return; }
+  const [s0, vis] = windowOf(T);
+  g.imageSmoothingEnabled = true;
+  const lim = view !== 'live' && flowing() ? Math.min(T.n, Math.ceil(playPos)) : T.n; // while replaying, nothing after "now" is shown
+  const a0 = Math.max(0, Math.floor(s0)), sw = Math.min(Math.ceil(s0 + vis) + 1, lim) - a0, r = dpr();
+  if (sw > 0) g.drawImage(T.img, a0, 0, sw, IH, Math.round((a0 - s0) * S.zoom * r) / r, 0, sw * S.zoom, H);
+  const X = i => (i - s0) * S.zoom, Y = f => yOf(f) * H;
+  // range shade
+  if (view !== 'live' && (T.r0 > 0 || T.r1 < T.n)) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, Math.max(0, X(T.r0)), H); g.fillRect(Math.max(0, X(T.r1)), 0, W, H); }
+  // 2-4k band lines
+  g.setLineDash([4, 5]); g.strokeStyle = 'rgba(184,245,208,.45)'; g.lineWidth = 1;
+  for (const f of [2000, 4000]) { if (f < S.fmax) { g.beginPath(); g.moveTo(0, Y(f)); g.lineTo(W, Y(f)); g.stroke(); } }
+  g.setLineDash([]);
+  const a = Math.max(0, Math.floor(s0) - 1), b = Math.min(lim, Math.ceil(s0 + vis) + 1);
+  // formant dots
+  if (S.showF) {
+    const col = ['rgba(255,255,255,.85)', 'rgba(255,214,102,.9)', 'rgba(130,200,255,.75)', 'rgba(255,140,170,.6)'];
+    for (let k = 0; k < 4; k++) { g.fillStyle = col[k]; g.beginPath(); for (let i = a; i < b; i++) { const f = T.Fs[i * 4 + k]; if (f > 0 && f < S.fmax) g.rect(X(i) - 1.2, Y(f) - 1.2, 2.4, 2.4); } g.fill(); }
+  }
+  // pitch trace
+  g.strokeStyle = MINT; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); let pen = false;
+  for (let i = a; i < b; i++) { const f = fz(T, i); if (f > 0) { const x = X(i), y = Y(f); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } else pen = false; }
+  g.stroke();
+  // cursor
+  if (!flowing()) { const x = X(T.cur); g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); }
+  // axis labels
+  const ticks = S.axis === 'log' ? [100, 200, 300, 500, 1000, 2000, 3000, 4000, 5000, 8000] : (S.fmax > 5000 ? [500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000] : [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000]);
+  g.font = '11px Inter, sans-serif'; g.textBaseline = 'middle';
+  for (const f of ticks) { if (f > S.fmax) continue; const y = Y(f); if (y < 8 || y > H - 6) continue; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, y - 7, 34, 14); g.fillStyle = '#ddd'; g.fillText(fmtF(f), 4, y); }
+  // time labels
+  const t0 = (T.t0 || 0), step = vis / FR > 20 ? 5 : vis / FR > 6 ? 1 : 0.5;
+  g.textBaseline = 'bottom';
+  for (let t = Math.max(0, Math.ceil((s0 / FR + t0) / step) * step); t < Math.min(s0 + vis, lim) / FR + t0; t += step) { const x = X((t - t0) * FR); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, H - 5, 1, 5); g.fillStyle = '#bbb'; g.fillText(t.toFixed(step < 1 ? 1 : 0) + 's', x + 3, H - 3); }
+}
+function curIndex(T) { return view === 'live' ? Math.max(0, T.n - 1) : Math.min(T.n - 1, Math.max(0, T.cur)); }
+// pitch for drawing: 3-frame median in smooth mode (keeps vibrato, removes single-frame jitter)
+function fz(T, i) {
+  const v = T.f0[i]; if (!S.smooth || !(v > 0)) return v;
+  const p = T.f0[i - 1], q = T.f0[i + 1];
+  return p > 0 && q > 0 ? med3(p, v, q) : v;
+}
+const PR = { lo: null, hi: null }; // pitch-graph range, eased so the axis doesn't jump
+let PW_ = null;
+function drawPitch() {
+  const c = $('pg'), [g, W, H] = fit(c), T = take();
+  g.clearRect(0, 0, W, H);
+  if (!T || !T.n) return;
+  const lim = view !== 'live' && flowing() ? Math.min(T.n, Math.ceil(playPos)) : T.n;
+  const [s0, vis] = windowOf(T, W - 44), a = Math.max(0, Math.floor(s0)), b = Math.min(lim, Math.ceil(s0 + vis));
+  PW_ = { s0, vis, W, H, lo: 0, hi: 0 };
+  let lo = 1e9, hi = -1e9;
+  for (let i = a; i < b; i++) { const f = T.f0[i]; if (f > 0) { const m = 69 + 12 * Math.log2(f / 440); lo = Math.min(lo, m); hi = Math.max(hi, m); } }
+  const LV = duT(), dN = DU && LV ? Math.min(LV.n, Math.ceil(vis)) : 0;
+  for (let j = LV && DU ? LV.n - dN : 0; DU && j < LV.n; j++) { const f = LV.f0[j]; if (f > 0) { const m = 69 + 12 * Math.log2(f / 440); lo = Math.min(lo, m); hi = Math.max(hi, m); } }
+  if (lo > hi) { if (PR.lo !== null) { lo = PR.lo + 2; hi = PR.hi - 2; } else { lo = 55; hi = 67; } }
+  let wl = Math.floor((lo - 2) / 3) * 3, wh = Math.ceil((hi + 2) / 3) * 3;
+  if (wh - wl < 12) { const c = Math.round((wl + wh) / 2); wl = c - 6; wh = c + 6; }
+  if (PH && PR.lo !== null) { /* keep the axis still while you drag on it */ } else if (PR.lo === null || !flowing()) { PR.lo = wl; PR.hi = wh; } else { PR.lo += (wl - PR.lo) * 0.1; PR.hi += (wh - PR.hi) * 0.1; }
+  lo = PR.lo; hi = PR.hi; const span = hi - lo; PW_.lo = lo; PW_.hi = hi;
+  const Y = m => H - 6 - (m - lo) / (hi - lo) * (H - 12), X = i => 36 + (i - s0) / vis * (W - 44);
+  const ink = css('--ink'), mute = css('--mute');
+  g.font = '11px Inter, sans-serif'; g.textBaseline = 'middle';
+  for (let m = Math.ceil(lo); m <= hi; m++) {
+    const y = Y(m), n = nm(m), isC = n.pc === 0;
+    g.fillStyle = isC ? mute : css('--line'); g.fillRect(36, y, W - 36, isC ? 1 : 0.6);
+    if ((span < 20 && !n.a.includes('#')) || isC || n.pc === 7) { g.fillStyle = mute; g.fillText(n.a, 2, y); }
+  }
+  g.strokeStyle = ink; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); let pen = false;
+  for (let i = a; i < b; i++) { const f = fz(T, i); if (f > 0) { const x = X(i), y = Y(69 + 12 * Math.log2(f / 440)); if (x < 36) { pen = false; continue; } pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } else pen = false; }
+  g.stroke();
+  if (!flowing()) { g.fillStyle = css('--acc2'); g.fillRect(X(T.cur) - 1, 0, 2, H); }
+  if (PH) { const y = Y(PH.midi), n = nm(Math.round(PH.midi)), c = Math.round((PH.midi - Math.round(PH.midi)) * 100), hc = css('--harm');
+    g.fillStyle = hc; g.globalAlpha = 0.25; g.fillRect(36, y - 3, W - 36, 6); g.globalAlpha = 1; g.fillRect(36, y - 1, W - 36, 2);
+    const t = `▶ ${n.a}${c ? ` ${c > 0 ? '+' : ''}${c}` : ''} · ${Math.round(mf(PH.midi))}Hz`; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
+    g.beginPath(); g.roundRect ? g.roundRect(40, y - 26, tw + 14, 22, 6) : g.rect(40, y - 26, tw + 14, 22); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 47, y - 15); }
+  if (DU) { // live voice, ending at the playback position so you can sing along and compare
+    const ax = view === 'live' ? X(Math.min(T.n, s0 + vis)) : flowing() ? X(playPos) : X(T.cur), ppf = (W - 44) / vis;
+    g.strokeStyle = ORG; g.lineWidth = 2.4; g.beginPath(); let pn = false;
+    for (let j = LV.n - dN; j < LV.n; j++) { const f = fz(LV, j), x = ax - (LV.n - 1 - j) * ppf; if (f > 0 && x >= 36) { const y = Y(69 + 12 * Math.log2(f / 440)); pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; } else pn = false; }
+    g.stroke();
+    if (DU.f0 > 0) { const m = midiOf(DU.f0), y = Math.max(8, Math.min(H - 8, Y(m))), x = Math.max(44, Math.min(W - 8, ax)), n = nm(Math.round(m)), c = Math.round((m - Math.round(m)) * 100);
+      g.fillStyle = ORG; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = css('--panel'); g.lineWidth = 2; g.stroke();
+      const t = `나 ${n.a} ${c > 0 ? '+' : ''}${c}`; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
+      const bx = Math.max(40, Math.min(W - tw - 16, x - tw - 20)), by = Math.min(H - 24, y + 10);
+      g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + 12, 22, 6) : g.rect(bx, by, tw + 12, 22); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, bx + 6, by + 11); }
+  }
+  // current pitch, right on the graph: the note it is near and how many cents off
+  if (RD.midi !== null) {
+    const acc = css('--acc2'), held = $('readCard').classList.contains('hold');
+    const m = RD.midi + RD.c / 100, yT = Y(RD.midi), y = Math.max(8, Math.min(H - 8, Y(m)));
+    const x = Math.max(44, Math.min(W - 8, view === 'live' ? X(T.n - 1) : X(T.cur)));
+    g.globalAlpha = held ? 0.45 : 1;
+    g.fillStyle = acc; g.globalAlpha *= 0.18; g.fillRect(36, Y(RD.midi + 0.1), W - 36, Math.max(2, Y(RD.midi - 0.1) - Y(RD.midi + 0.1))); g.globalAlpha = held ? 0.45 : 1;
+    g.fillRect(36, yT - 0.75, W - 36, 1.5);
+    g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 2; g.strokeStyle = css('--panel'); g.stroke();
+    const big = H > 300, n = nm(RD.midi), c = Math.round(RD.c);
+    const t1 = n.a, t2 = `${c > 0 ? '+' : ''}${c}센트 · ${RD.f.toFixed(0)}Hz`;
+    const f1 = `700 ${big ? 26 : 17}px "Space Grotesk", Inter, "Noto Sans KR", sans-serif`, f2 = `600 ${big ? 15 : 12}px Inter, "Noto Sans KR", sans-serif`;
+    g.font = f1; const w1 = g.measureText(t1).width; g.font = f2; const w2 = g.measureText(t2).width;
+    const pw = w1 + w2 + (big ? 28 : 20), ph = big ? 38 : 28;
+    const bx = Math.max(40, Math.min(W - pw - 4, x - pw + 10));
+    let by = y - ph - 12; if (by < 2) by = y + 12;
+    g.fillStyle = acc; g.beginPath(); g.roundRect ? g.roundRect(bx, by, pw, ph, 8) : g.rect(bx, by, pw, ph); g.fill();
+    g.fillStyle = '#fff'; g.textBaseline = 'middle';
+    g.font = f1; g.fillText(t1, bx + 8, by + ph / 2 + 1);
+    g.font = f2; g.fillText(t2, bx + 8 + w1 + (big ? 12 : 8), by + ph / 2 + 1);
+    g.globalAlpha = 1;
+  }
+}
+
+// ---------- current-moment detail, averaged over a short window ----------
+const EG = []; for (let f = 60; f <= 5490; f += 10) EG.push(f);
+function envAt(T, i) {
+  let e = T.ec.get(i); if (e !== undefined) return e;
+  e = null;
+  if (T.f0[i] > 0) { const L = DSP.lpc(T.x, i * HOP, opt().Fc); if (L) e = Float32Array.from(DSP.envelope(L, EG)); }
+  T.ec.set(i, e); if (T.ec.size > 500) T.ec.delete(T.ec.keys().next().value);
+  return e;
+}
+function detail(T, i, causal) {
+  const K = S.smooth ? 6 : 2, lv = causal ?? flowing();
+  let a = lv ? i - K + 1 : i - (K >> 1), b = a + K - 1; a = Math.max(0, a); b = Math.min(T.n - 1, b);
+  const m = b - a + 1, acc = new Float64Array(NB);
+  for (let j = a; j <= b; j++) { const o = j * NB; for (let k = 0; k < NB; k++) acc[k] += PW[T.spec[o + k]]; }
+  const z = T.noise, nr = S.nr && z && z.has, db = new Float32Array(NB), fl = nr ? new Float32Array(NB) : null;
+  for (let k = 0; k < NB; k++) {
+    let d = 10 * Math.log10(acc[k] / m + 1e-20);
+    if (nr) { const n = z.nf[k] / 2 - 120; fl[k] = n; d += z.locked ? 10 * Math.log10(Math.max(1 - 4 * 10 ** ((n - d) / 10), 1e-4)) : 10 * Math.log10(Math.max(1 - 2 * 10 ** ((n - d) / 10), 0.01)); }
+    db[k] = d;
+  }
+  const fv = [], vf = [];
+  for (let j = a; j <= b; j++) if (T.f0[j] > 0) { fv.push(T.f0[j]); vf.push(j); }
+  const f0 = fv.length * 2 >= m && (T.f0[i] > 0 || (i > 0 && T.f0[i - 1] > 0)) ? med(fv) : 0;
+  const hs = [];
+  if (f0) {
+    const w = Math.max(1, Math.round(0.25 * f0 / BW));
+    for (let h = 1; h <= 40 && h * f0 <= Math.min(S.fmax, 7900); h++) {
+      const c = Math.round(h * f0 / BW); let best = -1e9;
+      for (let k = Math.max(1, c - w); k <= Math.min(NB - 1, c + w); k++) if (db[k] > best) best = db[k];
+      hs.push(best);
+    }
+  }
+  const avg = v => v.length ? v.reduce((p, q) => p + q, 0) / v.length : NaN;
+  const H = [0, 1, 2, 3].map(k => avg(vf.map(j => T.h[j * 4 + k]).filter(isFinite)));
+  const F = [0, 1, 2, 3].map(k => f0 ? med(vf.map(j => T.Fs[j * 4 + k]).filter(v => v > 0)) : 0);
+  let env = null, ne = 0;
+  if (f0) for (const j of vf) { const e = envAt(T, j); if (!e) continue; if (!env) env = new Float32Array(e.length); for (let q = 0; q < e.length; q++) env[q] += e[q]; ne++; }
+  if (env) for (let q = 0; q < env.length; q++) env[q] /= ne;
+  let pr = 0; for (let j = a; j <= b; j++) pr += 10 ** (T.rms[j] / 10);
+  return { db, fl, f0, hs, H, F, env, band: f0 ? avg(vf.map(j => T.band[j])) : NaN, rms: 10 * Math.log10(pr / m + 1e-20), i };
+}
+// stable y-scale for the spectrum: goes up at once, comes down 10 dB at a time after 1.2 s
+const ST = { top: null, low: 0 }, ST2 = { top: null, low: 0 };
+function specTop(mx, st = ST) {
+  const want = Math.ceil((mx + 6) / 10) * 10, now = performance.now();
+  if (st.top === null || want > st.top) { st.top = want; st.low = 0; }
+  else if (want < st.top - 10) { if (!st.low) st.low = now; else if (now - st.low > 1200) { st.top -= 10; st.low = now; } }
+  else st.low = 0;
+  return st.top;
+}
+// emphasis peak with hysteresis: stays on the same peak unless another is clearly (2 dB) stronger
+let EM = null;
+function pickEmph(env, mxF) {
+  const pk = [];
+  for (let q = 1; q < env.length - 1; q++) { const f = EG[q]; if (f >= 1500 && f <= mxF && env[q] >= env[q - 1] && env[q] >= env[q + 1]) pk.push([f, env[q]]); }
+  if (!pk.length) { EM = null; return null; }
+  let best = pk.reduce((p, c) => c[1] > p[1] ? c : p);
+  if (EM) { const near = pk.filter(p => Math.abs(p[0] - EM.f) <= 250).sort((p, q) => q[1] - p[1])[0]; if (near && near[1] >= best[1] - 2) best = near; }
+  const f = EM && flowing() && Math.abs(best[0] - EM.f) <= 250 ? EM.f * 0.6 + best[0] * 0.4 : best[0];
+  EM = { f }; return f;
+}
+let EML = null; // the live voice keeps its own emphasis-peak memory
+const STRONG = { file: { k: null }, live: { k: null } };
+function pickEmphLive(env, mxF) { const keep = EM; EM = EML; const f = pickEmph(env, mxF); EML = EM; EM = keep; return f; }
+
+// ---------- high-resolution, smooth spectrum for the spectrum panel ----------
+// Each frame is re-analysed with 4x zero padding (8192-point FFT), averaged over the same frames as the numbers,
+// cleaned of the noise floor, then smoothed along frequency by the 선 부드럽게 amount. Harmonic peaks keep their height.
+const ZP = 4, NZ = N * ZP, NBZ = NB * ZP, ZBW = BW / ZP;
+const HW2 = (() => { const w = new Float64Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); return w; })();
+const HW5 = (() => { const w = new Float64Array(512); for (let i = 0; i < 512; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 511); return w; })();
+const ZRE = new Float64Array(NZ), ZIM = new Float64Array(NZ), REFdb = 20 * Math.log10(N / 4);
+const hiCache = new WeakMap();
+function hiDb(T, i, causal) {
+  if (!T || !T.x || !T.n) return null;
+  const K = S.smooth ? 6 : 2;
+  let a = causal ? i - K + 1 : i - (K >> 1), b = a + K - 1; a = Math.max(0, a); b = Math.min(T.n - 1, b);
+  const key = `${a}|${b}|${S.wide}|${S.nr}|${S.spSm}|${T.noise && T.noise.locked}|${T.noise && T.noise.cnt}|${eqView ? JSON.stringify(S.eq) : ''}`;
+  const c0 = hiCache.get(T); if (c0 && c0.key === key) return c0.v;
+  const P = new Float64Array(NBZ), L = S.wide ? 512 : N;
+  for (let j = a; j <= b; j++) hiWin(T, j * HOP + L / 2, P);
+  const v = hiPost(T, P, b - a + 1);
+  hiCache.set(T, { key, v });
+  return v;
+}
+// add one analysis window (ending at sample `end`) to the power sum P
+function hiWin(T, end, P) {
+  const wide = S.wide, L = wide ? 512 : N, Wn = wide ? HW5 : HW2, g = wide ? 4 : 1, x = T.x, len = T.len || x.length;
+  ZRE.fill(0); ZIM.fill(0);
+  const st = Math.round(end) - L;
+  for (let q = 0; q < L; q++) { const t = st + q; ZRE[q] = (t >= 0 && t < len ? x[t] : 0) * Wn[q] * g; }
+  DSP.fft(ZRE, ZIM);
+  for (let m = 0; m < NBZ; m++) P[m] += ZRE[m] * ZRE[m] + ZIM[m] * ZIM[m];
+}
+// spectrum of "right now", recomputed on every screen refresh from the newest samples (not only every 23 ms frame)
+let hiNowSt = null;
+function hiNow(T, end) {
+  const P = new Float64Array(NBZ);
+  for (const o of [0, 256, 512]) hiWin(T, end - o, P);
+  for (let m = 0; m < NBZ; m++) P[m] /= 3;
+  const now = performance.now(), keep = hiNowSt && hiNowSt.T === T && now - hiNowSt.t < 200 && Math.abs(end - hiNowSt.end) < SR * 0.3;
+  if (keep) { const al = S.smooth ? 0.3 : 0.75, Q = hiNowSt.P; for (let m = 0; m < NBZ; m++) Q[m] += (P[m] - Q[m]) * al; } else hiNowSt = { T, P: Float64Array.from(P) };
+  hiNowSt.t = now; hiNowSt.end = end;
+  return hiPost(T, Float64Array.from(hiNowSt.P), 1);
+}
+function hiPost(T, P, cnt) {
+  const z = T.noise, nr = S.nr && z && z.has, os = z && z.locked ? 4 : 2, fl = z && z.locked ? 1e-4 : 0.01;
+  for (let m = 0; m < NBZ; m++) {
+    let d = 10 * Math.log10(P[m] / cnt + 1e-20) - REFdb;
+    if (nr) { const kf = m / ZP, k0 = Math.min(NB - 2, Math.floor(kf)), t = kf - k0, n = ((1 - t) * z.nf[k0] + t * z.nf[k0 + 1]) / 2 - 120; d += 10 * Math.log10(Math.max(1 - os * 10 ** ((n - d) / 10), fl)); }
+    P[m] = 10 ** (d / 10);
+  }
+  // smoothing along frequency: two box passes whose width grows with frequency (a fixed fraction of a semitone)
+  const sig = S.spSm / 100 * 0.6, rat = Math.pow(2, sig / 12) - 1;
+  if (sig > 0.01) for (let pass = 0; pass < 2; pass++) {
+    const C = new Float64Array(NBZ + 1); for (let m = 0; m < NBZ; m++) C[m + 1] = C[m] + P[m];
+    const Q = new Float64Array(NBZ);
+    for (let m = 0; m < NBZ; m++) { const hw = Math.max(0, Math.round(m * rat * 0.5)), lo = Math.max(0, m - hw), hi = Math.min(NBZ - 1, m + hw); Q[m] = (C[hi + 1] - C[lo]) / (hi - lo + 1); }
+    P.set(Q);
+  }
+  const v = new Float32Array(NBZ);
+  for (let m = 0; m < NBZ; m++) v[m] = 10 * Math.log10(P[m] + 1e-20);
+  if (eqView) { if (!eqHi || eqHi.key !== JSON.stringify(S.eq)) { const fr = new Float32Array(NBZ); for (let m = 0; m < NBZ; m++) fr[m] = Math.max(1, m * ZBW); eqHi = { key: JSON.stringify(S.eq), g: eqResp(fr) }; } for (let m = 0; m < NBZ; m++) v[m] += eqHi.g[m]; }
+  return v;
+}
+let eqHi = null;
+// value of the high-resolution spectrum at frequency f (Catmull-Rom between bins)
+function hiAt(v, f) {
+  const m = f / ZBW, m0 = Math.floor(m), t = m - m0, q = i => v[Math.max(0, Math.min(NBZ - 1, i))];
+  const p0 = q(m0 - 1), p1 = q(m0), p2 = q(m0 + 1), p3 = q(m0 + 2);
+  return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+}
+function hiMax(v, f1, f2) { let r = -1e9; for (let m = Math.max(0, Math.ceil(f1 / ZBW)); m <= Math.min(NBZ - 1, Math.floor(f2 / ZBW)); m++) if (v[m] > r) r = v[m]; return r > -1e8 ? r : hiAt(v, (f1 + f2) / 2); }
+// ---------- spectrum frequency range (the user can zoom the horizontal axis) ----------
+function spRange() {
+  let hi = Math.min(S.spHi || S.fmax, S.fmax), lo = Math.max(S.spLo || 0, S.axis === 'log' ? FMIN : 0);
+  if (hi - lo < 100) hi = lo + 100;
+  return [lo, hi];
+}
+const spX = (f, lo, hi, pad, w) => pad + (S.axis === 'log' ? Math.log(Math.max(f, lo) / lo) / Math.log(hi / lo) : (f - lo) / (hi - lo)) * w;
+const spF = (x, lo, hi, pad, w) => { const t = Math.max(0, Math.min(1, (x - pad) / w)); return S.axis === 'log' ? lo * Math.pow(hi / lo, t) : lo + t * (hi - lo); };
+let spSel = null, spGeo = null, eqView = false;
+// The formant curve (LPC envelope) comes from one analysis frame every ~23 ms and only when a pitch is found, so drawn raw it steps and blinks.
+// While the display flows, each source keeps a display copy that glides toward the newest envelope every screen refresh, and is held briefly through short pitch dropouts.
+const ENVS = { F: null, L: null };
+function envSmooth(src, mx) {
+  const key = src.live ? 'L' : 'F', now = performance.now(), fl = flowing(), has = src.env && src.f0 > 0;
+  if (!src.live) window.__perf.rawF1 = has ? src.F[0] : null;
+  let z = ENVS[key]; const r = envSm2(key, src, mx, now, fl, has, z); if (!src.live) window.__perf.smF1 = r ? r.F[0] : null; return r;
+}
+function envSm2(key, src, mx, now, fl, has, z) {
+  if (has) {
+    const E = src.env; if (!src.live && E !== window.__perf.envRef) { window.__perf.envRef = E; window.__perf.envNew = (window.__perf.envNew || 0) + 1; }
+    if (!z || !fl || z.e.length !== E.length) { z = ENVS[key] = { e: Float32Array.from(E), F: src.F.slice(), mx, t: now, last: now, a: 1 }; return z; }
+    const dt = Math.min(120, now - z.t), a = 1 - Math.exp(-dt / 45), am = 1 - Math.exp(-dt / 110);
+    for (let q = 0; q < E.length; q++) { const v = E[q]; if (!isFinite(v)) { z.e[q] = v; continue; } z.e[q] = isFinite(z.e[q]) ? z.e[q] + (v - z.e[q]) * a : v; }
+    for (let k = 0; k < src.F.length; k++) { const v = src.F[k], o = z.F[k]; z.F[k] = v > 0 && o > 0 && v / o > 0.75 && v / o < 1.33 ? o + (v - o) * a : v; }
+    z.mx += (mx - z.mx) * am; z.t = now; z.last = now; z.a = 1; return z;
+  }
+  if (z && fl && now - z.last < 260) { z.t = now; z.a = 1 - (now - z.last) / 260; return z; }
+  ENVS[key] = null; return null;
+}
+function drawSpec(det) {
+  const c = $('sp'), [g, W, H] = fit(c);
+  g.clearRect(0, 0, W, H);
+  if (W < 80 || H < 60) return null; // panel is being laid out or is too small to draw into
+  const ink = css('--ink'), mute = css('--mute'), line = css('--line');
+  const [lo, hi] = spRange(), pad = 30, w = W - pad - 6, X = f => spX(f, lo, hi, pad, w);
+  spGeo = { lo, hi, pad, w };
+  g.save(); g.beginPath(); g.rect(pad, 0, w + 1, H); g.clip();
+  // band
+  if (S.sfBand && hi > 2000 && lo < 4000) { const xa = X(Math.max(lo, 2000)), xb = X(Math.min(4000, hi)); g.fillStyle = 'rgba(120,230,170,.18)'; g.fillRect(xa, 0, xb - xa, H - 18); g.fillStyle = mute; g.font = '11px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'bottom'; g.fillText(xb - xa > 118 ? '가수 포먼트 (2–4 kHz)' : '가수 포먼트', xa + 4, S.noteAx ? H - 31 : H - 20); } // above the note-name row when that is shown
+  g.restore();
+  // ticks: nice values inside the range, thinned out so labels never collide
+  g.textBaseline = 'bottom'; g.font = '11px Inter, sans-serif';
+  const cand = [50, 70, 100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000];
+  let lastX = -1e9;
+  for (const f of cand) { if (f < lo || f > hi) continue; const x = X(f); if (x - lastX < 42) continue; lastX = x; g.fillStyle = line; g.fillRect(x, 0, 1, H - 18); g.fillStyle = mute; g.fillText(fmtF(f), x - 8, H - 2); }
+  if (S.noteAx) { // note names along the frequency axis: every C, plus all natural notes when zoomed in
+    const oct = Math.log2(hi / Math.max(lo, 20)), all = oct < 2.2; g.font = '600 10px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'bottom'; let lx = -1e9;
+    for (let m = 24; m <= 108; m++) { const pc = m % 12; if (!(pc === 0 || (all && [2, 4, 5, 7, 9, 11].includes(pc)))) continue; const f = 440 * 2 ** ((m - 69) / 12); if (f < lo || f > hi) continue; const x = X(f); if (x - lx < 26) continue; lx = x;
+      g.fillStyle = css('--harm'); g.globalAlpha = pc === 0 ? 0.9 : 0.55; g.fillRect(x, H - 24, 1, 5); g.fillText(nm(m).a, x + 2, H - 19); g.globalAlpha = 1; }
+  }
+  if (spSel) { g.fillStyle = 'rgba(26,168,101,.18)'; g.fillRect(Math.min(spSel.a, spSel.b), 0, Math.abs(spSel.b - spSel.a), H - 18); }
+  if (!det) return null;
+  const { db, fl, env, F, f0 } = det, kmax = Math.min(NB - 1, Math.ceil(hi / BW)), k0 = Math.max(1, Math.floor(lo / BW));
+  // while a recording plays through the filter, show the spectrum as you hear it
+  eqView = S.eqOn && !audio.paused && view !== 'live' && S.eq.some(p => p.g !== 0);
+  const TT = take(), HD = flowing() ? hiNow(TT, view === 'live' ? TT.len : playPos * HOP + N / 2) : hiDb(TT, det.i, false);
+  // one value per screen pixel: the peak of the bins under it when they are dense, a smooth curve between bins when sparse
+  const curve = v => { const pts = new Float32Array(Math.ceil(w) + 1); for (let px = 0; px < pts.length; px++) { const fa = spF(pad + px - 0.5, lo, hi, pad, w), fb = spF(pad + px + 0.5, lo, hi, pad, w); pts[px] = (fb - fa) / ZBW >= 1 ? hiMax(v, fa, fb) : hiAt(v, (fa + fb) / 2); } return pts; };
+  const mxA = Math.min(S.fmax, opt().Fc - 10), mxF = Math.min(hi, mxA);
+  const hsOf = (D, base, ff) => D && ff ? base.map((d, k) => { const f = (k + 1) * ff; return hiMax(D, f - 0.2 * ff, f + 0.2 * ff); }) : base;
+  const fileSrc = { CP: HD ? curve(HD) : null, db, fl, env, F, f0, hs: hsOf(HD, det.hs, f0), live: false };
+  let liveSrc = null;
+  if (DU && DU.det) { const LT = duT(), LH = hiDb(LT, LT.n - 1, true), d = DU.det; liveSrc = { CP: LH ? curve(LH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(LH, d.hs, d.f0), live: true }; }
+  const split = !!liveSrc && S.duetSp === 'split';
+  if (c.classList.contains('dsplit') !== split) { c.classList.toggle('dsplit', split); dirty = true; } // two bands need more room
+  const hc = css('--harm'), bg = css('--panel'), pink = css('--acc2');
+  let emph = null, emphL = null;
+  // one spectrum (curve, envelope, formants, harmonics) drawn into a horizontal band of the canvas
+  const panel = (src, y0, y1, st, opts) => {
+    const color = src.live ? ORG : ink, fcol = src.live ? ORG : pink;
+    g.save(); g.beginPath(); g.rect(pad - 1, y0, w + 8, y1 - y0); g.clip();
+    let mx = -200; if (src.CP) { for (const v of src.CP) if (v > mx) mx = v; } else for (let k = Math.max(2, k0); k <= kmax; k++) if (src.db[k] > mx) mx = src.db[k];
+    const top = specTop(mx, st), bot = top - 80, aT = y0 + 34, aB = y1 - 22, Y = d => aT + (top - Math.max(bot, d)) / (top - bot) * (aB - aT);
+    if (opts.grid) {
+      g.textBaseline = 'middle';
+      for (let d = top - 20; d > bot; d -= 20) { g.fillStyle = line; g.fillRect(pad, Y(d), w, 1); g.restore(); g.fillStyle = mute; g.font = '11px Inter, sans-serif'; g.fillText(d + '', 0, Y(d)); g.save(); g.beginPath(); g.rect(pad - 1, y0, w + 8, y1 - y0); g.clip(); }
+    }
+    if (src.fl && S.floorLine) { // noise floor, lightly smoothed across frequency (off unless chosen in settings)
+      g.strokeStyle = 'rgba(140,140,140,.55)'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath();
+      for (let k = k0; k <= kmax; k++) { const v = (src.fl[Math.max(0, k - 2)] + src.fl[k] + src.fl[Math.min(NB - 1, k + 2)]) / 3, x = X(k * BW), y = Y(v); k === k0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.stroke(); g.setLineDash([]);
+    }
+    // the area under the curve gets a light translucent fill so the curve stands out from the background
+    const trace = () => { g.beginPath(); let x1 = pad; if (src.CP) { for (let px = 0; px < src.CP.length; px++) { const y = Y(src.CP[px]); px ? g.lineTo(pad + px, y) : g.moveTo(pad, y); x1 = pad + px; } } else for (let k = k0; k <= kmax; k++) { const x = X(k * BW), y = Y(src.db[k]); k === k0 ? g.moveTo(x, y) : g.lineTo(x, y); x1 = x; } return x1; };
+    if (!src.live || split) { const x1 = trace(); g.lineTo(x1, aB); g.lineTo(pad, aB); g.closePath(); g.fillStyle = src.live ? 'rgba(255,138,0,.13)' : 'rgba(128,128,128,.2)'; g.fill(); }
+    g.strokeStyle = color; g.lineWidth = src.live ? 1.8 : 1.7; g.lineJoin = 'round'; g.globalAlpha = src.live && !split ? 0.95 : 1;
+    trace(); g.stroke(); g.globalAlpha = 1;
+    let em = null;
+    const es = envSmooth(src, mx);
+    if (es) {
+      const e = es.e, mx = es.mx, srcF = es.F; let eMax = -1e9; g.globalAlpha = es.a;
+      for (let q = 0; q < e.length; q++) if (EG[q] >= lo && EG[q] <= mxF && e[q] > eMax) eMax = e[q];
+      if (eMax < -1e8) eMax = mx;
+      const off = mx + 4 - eMax, fe = S.fmEmph;
+      // formant emphasis: the envelope's valleys are deepened (2.5x) so its peaks stand out, drawn solid with a light fill and a band at each formant
+      const ev = q => fe ? eMax - (eMax - e[q]) * 2.5 : e[q];
+      if (fe) {
+        g.fillStyle = src.live ? 'rgba(255,138,0,.10)' : 'rgba(224,69,123,.12)'; g.beginPath(); let st0 = false, xl = 0;
+        for (let q = 0; q < e.length && EG[q] <= mxF; q++) { if (!isFinite(e[q]) || EG[q] < lo) continue; const x = X(EG[q]), y = Y(ev(q) + off); if (!st0) { g.moveTo(x, aB); st0 = true; } g.lineTo(x, y); xl = x; }
+        if (st0) { g.lineTo(xl, aB); g.closePath(); g.fill(); }
+        srcF.forEach(Fk => { if (!(Fk > 0) || Fk > mxF || Fk < lo) return; const xa = X(Fk * 0.95), xb = X(Fk * 1.05); g.fillStyle = src.live ? 'rgba(255,138,0,.14)' : 'rgba(224,69,123,.16)'; g.fillRect(xa, aT - 6, Math.max(3, xb - xa), aB - aT + 6); });
+      }
+      g.strokeStyle = fcol; g.lineWidth = fe ? 2.8 : (src.live ? 2 : 2.2); g.setLineDash(fe ? [] : (src.live ? [3, 3] : [6, 4])); g.beginPath(); let stt = false;
+      for (let q = 0; q < e.length && EG[q] <= mxF; q++) { if (!isFinite(e[q]) || EG[q] < lo) continue; const x = X(EG[q]), y = Y(ev(q) + off); stt ? g.lineTo(x, y) : g.moveTo(x, y); stt = true; }
+      g.stroke(); g.setLineDash([]);
+      em = src.live ? pickEmphLive(e, mxA) : pickEmph(e, mxA);
+      if (em && em >= lo && em <= hi) { const x = X(em); g.fillStyle = fcol; g.beginPath(); g.moveTo(x, aB + 2); g.lineTo(x - 6, aB - 8); g.lineTo(x + 6, aB - 8); g.fill(); }
+      // formant labels sit in a row (file: along the top; your voice when overlaid: along the bottom), joined to their peak by a thin line
+      const below = src.live && !split;
+      g.font = '700 12px Inter, sans-serif'; g.textBaseline = 'top'; let lastR = -1e9, row = 0;
+      srcF.forEach((Fk, k) => {
+        if (!(Fk > 0) || Fk > mxF || Fk < lo) return;
+        const j = Math.round((Fk - 60) / 10), x = X(Fk), y = Y((e[j] !== undefined ? ev(j) : eMax) + off), t = `${src.live && !split ? '나 ' : ''}F${k + 1} ${Math.round(Fk)}`, tw = g.measureText(t).width;
+        const lx = Math.max(pad, Math.min(W - tw - 2, x - tw / 2)); row = lx < lastR + 4 ? row + 1 : 0; lastR = lx + tw;
+        const ly = below ? aB - 30 - row * 14 : y0 + 2 + row * 14;
+        g.strokeStyle = fcol; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.moveTo(x, below ? ly : ly + 14); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1;
+        if (below) { g.fillStyle = bg; g.globalAlpha = 0.75; g.fillRect(lx - 2, ly - 1, tw + 4, 15); g.globalAlpha = 1; }
+        if (fe) { g.fillStyle = fcol; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } else { g.fillStyle = fcol; g.fillRect(x - 3, y - 3, 6, 6); }
+        g.fillStyle = fcol; g.fillText(t, lx, ly);
+      });
+      g.globalAlpha = 1;
+    }
+    if (src.f0 > 0) {
+      g.font = '11px Inter, sans-serif'; g.textBaseline = 'bottom';
+      const hcol = src.live ? ORG : hc;
+      if (!src.live || split) { g.globalAlpha = src.live ? 0.3 : 0.45; g.fillStyle = src.live ? hcol : 'rgba(128,128,128,.6)'; src.hs.forEach((d, k) => { const f = (k + 1) * src.f0; if (f > hi || f < lo || d < bot) return; const x = X(f), y = Y(d); g.fillRect(x - 1, y, 2, aB + 4 - y); }); g.globalAlpha = 1; }
+      src.hs.forEach((d, k) => { const f = (k + 1) * src.f0; if (f > hi || f < lo || d < bot) return; const x = X(f), y = Y(d), r = k < 4 ? (src.live && !split ? 4.5 : 5) : 3.5;
+        g.fillStyle = hcol; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (!src.live || split) { g.strokeStyle = bg; g.lineWidth = 1.5; g.stroke(); }
+        if (k < 4 && (!src.live || split)) { g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = hcol; g.fillText(k === 0 ? `H1 ${noteOf(src.f0).a}` : 'H' + (k + 1), x - 8, y - 7); } });
+      // the strongest harmonic, held on the same one unless another is clearly (1.5 dB) louder so it doesn't flicker
+      const SH = src.live ? STRONG.live : STRONG.file, vis = src.hs.map((d, k) => { const f = (k + 1) * src.f0; return f > hi || f < lo || d < bot ? -1e9 : d; });
+      let best = vis.reduce((b, d, k) => d > vis[b] ? k : b, 0);
+      if (SH.k !== null && SH.k < vis.length && vis[SH.k] > -1e8 && vis[best] < vis[SH.k] + 1.5) best = SH.k;
+      SH.k = vis[best] > -1e8 ? best : null;
+      if (SH.k !== null) {
+        const k = SH.k, f = (k + 1) * src.f0, d = src.hs[k], x = X(f), y = Y(d), scol = src.live ? ORG : '#e09a00';
+        g.fillStyle = scol; g.globalAlpha = 0.85; g.fillRect(x - 2.5, y, 5, aB + 4 - y); g.globalAlpha = 1;
+        g.beginPath(); g.arc(x, y, 7, 0, 7); g.strokeStyle = scol; g.lineWidth = 3; g.stroke();
+        const t = `${src.live && !split ? '나 ' : ''}가장 강함 H${k + 1} · ${Math.round(f)}Hz · ${Math.round(d)}dB`;
+        g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
+        const right = x + 14 + tw + 8 < W, lx = right ? x + 14 : Math.max(pad + 2, x - 14 - tw), ly = src.live && !split ? y + 10 : Math.max(aT + 2, y - 9); // beside the ring, clear of the pitch tag and labels above
+        g.fillStyle = src.live ? 'rgba(255,138,0,.95)' : 'rgba(224,154,0,.95)'; g.beginPath(); g.roundRect ? g.roundRect(lx - 4, ly - 2, tw + 8, 18, 5) : g.rect(lx - 4, ly - 2, tw + 8, 18); g.fill();
+        g.fillStyle = '#fff'; g.textBaseline = 'top'; g.fillText(t, lx, ly);
+      }
+    }
+    g.restore();
+    return em;
+  };
+  if (split) {
+    const mid = Math.round(H / 2);
+    emph = panel(fileSrc, 0, mid, ST, { grid: true });
+    g.fillStyle = line; g.fillRect(pad, mid, w, 1);
+    emphL = panel(liveSrc, mid, H, ST2, { grid: true });
+    g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; g.fillStyle = mute; g.fillText(view === 'live' ? '위: 기준 소리' : '위: 파일', pad + 6, mid - 18); g.fillStyle = ORG; g.fillText('아래: 지금 내 목소리', pad + 6, mid + 4);
+  } else {
+    emph = panel(fileSrc, 0, H, ST, { grid: true });
+    if (liveSrc) {
+      // overlay on the same dB scale as the file
+      const keep = { ...ST }; emphL = panel(liveSrc, 0, H, ST, { grid: false }); Object.assign(ST, keep);
+    }
+  }
+  if (!emph) EM = null;
+  if (liveSrc) { // a short comparison line: your voice minus the file
+    const a = fileSrc.F, b = liveSrc.F, df = k => a[k] > 0 && b[k] > 0 ? `F${k + 1} ${b[k] - a[k] >= 0 ? '+' : '−'}${Math.abs(Math.round(b[k] - a[k]))}` : null;
+    const parts = [df(0), df(1)].filter(Boolean), rw = view === 'live' ? '기준 소리' : '파일', t = split ? (parts.length ? `내 목소리 − ${rw}: ${parts.join(' · ')} Hz` : '') : `주황: 지금 내 목소리${parts.length ? ` · ${rw}보다 ${parts.join(' · ')} Hz` : ''}`;
+    if (t) { g.font = '600 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText(t).width; const tx = Math.max(pad + 4, W - tw - 14), ty = H - 42; g.fillStyle = bg; g.globalAlpha = 0.85; g.fillRect(tx - 4, ty - 2, tw + 8, 17); g.globalAlpha = 1; g.fillStyle = ORG; g.fillText(t, tx, ty); } // bottom right, clear of the labels at the top
+    DU.cmp = parts;
+  }
+  void emphL;
+  // current pitch on the spectrum too (same value as the big readout)
+  if (RD.midi !== null && f0 > 0) {
+    const n = nm(RD.midi), c = Math.round(RD.c), t1 = n.a, t2 = `${c > 0 ? '+' : ''}${c}센트 · ${RD.f.toFixed(0)}Hz`;
+    g.font = '700 16px "Space Grotesk", Inter, "Noto Sans KR", sans-serif'; const w1 = g.measureText(t1).width; g.font = '600 12px Inter, "Noto Sans KR", sans-serif'; const w2 = g.measureText(t2).width;
+    const bx = pad + 4, by = 18, bw = w1 + w2 + 22;
+    g.fillStyle = css('--acc2'); g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, 26, 7) : g.rect(bx, by, bw, 26); g.fill();
+    g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = '700 16px "Space Grotesk", Inter, "Noto Sans KR", sans-serif'; g.fillText(t1, bx + 7, by + 14); g.font = '600 12px Inter, "Noto Sans KR", sans-serif'; g.fillText(t2, bx + 13 + w1, by + 14);
+  }
+  if (eqView) { g.font = '600 12px Inter, sans-serif'; g.fillStyle = css('--harm'); g.textBaseline = 'top'; g.fillText('필터 적용 중', W - 84, H - 34); }
+  return emph;
+}
+const setT = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
+// note readout: the note name changes only when the pitch is 62 cents past the shown note,
+// short gaps (< 0.25 s) keep the last note dimmed, numbers refresh 10 times a second
+const RD = { midi: null, c: 0, f: 0, tv: 0, tt: 0 };
+function readout(T, det, emph) {
+  const now = performance.now(), f0 = det ? det.f0 : 0, lv = flowing();
+  if (f0 > 0) {
+    lastSung = { f: f0, t: now };
+    const m = midiOf(f0);
+    if (RD.midi === null || Math.abs(m - RD.midi) > 0.62) RD.midi = Math.round(m);
+    const c = (m - RD.midi) * 100;
+    RD.c = lv && now - RD.tv < 300 ? RD.c * 0.6 + c * 0.4 : c; RD.f = lv && now - RD.tv < 300 ? RD.f * 0.6 + f0 * 0.4 : f0; RD.tv = now;
+  } else if (!(lv && now - RD.tv < 250)) RD.midi = null;
+  const show = RD.midi !== null;
+  $('readCard').classList.toggle('hold', show && !(f0 > 0));
+  if (show) { $('needle').style.left = (50 + Math.max(-50, Math.min(50, RD.c))) + '%'; $('needle').classList.toggle('good', Math.abs(RD.c) <= 10); }
+  else { $('needle').style.left = '50%'; $('needle').classList.remove('good'); }
+  const F = det ? det.F : [];
+  if (lv && now - RD.tt < 100) return F;
+  RD.tt = now;
+  if (show) { const n = nm(RD.midi), c = Math.round(RD.c); setT('note', n.a); setT('cents', (c > 0 ? '+' : '') + c + ' 센트'); setT('hz', n.b + ' · ' + RD.f.toFixed(1) + ' Hz'); }
+  else { setT('note', '–'); setT('cents', '소리 없음'); setT('hz', ''); }
+  const fmt = (v, u = ' dB', d = 1) => isFinite(v) ? (v > 0 && u === ' dB' ? '+' : '') + v.toFixed(d) + u : '–';
+  const H = det && f0 > 0 ? det.H : [];
+  setT('vH12', f0 > 0 ? fmt(H[0] - H[1]) : '–');
+  setT('vH', f0 > 0 && H.every(isFinite) ? H.map(v => Math.round(v)).join(' / ') : '–');
+  setT('vBand', f0 > 0 ? fmt(det.band) : '–');
+  setT('vEmph', emph ? (emph / 1000).toFixed(2) + ' kHz' : '–');
+  setT('vLoud', det ? fmt(det.rms, ' dBFS', 0) : '–');
+  setT('vF1', F[0] > 0 ? Math.round(F[0]) + ' Hz' : '–'); setT('vF2', F[1] > 0 ? Math.round(F[1]) + ' Hz' : '–');
+  $('hiNote').style.visibility = f0 > 350 ? 'visible' : 'hidden'; // keeps its space so the panel never changes height
+  const bd = f0 > 0 && isFinite(det.band) ? det.band : -40;
+  $('bandBar').style.width = Math.max(0, Math.min(100, (bd + 40) / 40 * 100)) + '%';
+  return F;
+}
+
+// ---------- vowel chart ----------
+const VX = f2 => Math.log(3400 / f2) / Math.log(3400 / 550), VY = f1 => Math.log(f1 / 200) / Math.log(1200 / 200);
+let trail = [], VP = null;
+function drawVowel(F, f0) {
+  const c = $('vw'), [g, W, H] = fit(c);
+  g.clearRect(0, 0, W, H);
+  const ink = css('--ink'), mute = css('--mute'), line = css('--line'), pad = 28;
+  const X = f2 => pad + VX(f2) * (W - pad - 10), Y = f1 => 10 + VY(f1) * (H - 34);
+  g.font = '11px Inter, sans-serif'; g.fillStyle = mute; g.textBaseline = 'middle';
+  for (const f of [300, 500, 700, 1000]) { g.fillStyle = line; g.fillRect(pad, Y(f), W - pad - 10, 1); g.fillStyle = mute; g.fillText(f + '', 0, Y(f)); }
+  g.textBaseline = 'bottom';
+  for (const f of [3000, 2000, 1500, 1000, 700]) { g.fillStyle = line; g.fillRect(X(f), 10, 1, H - 34); g.fillStyle = mute; g.fillText(fmtF(f), X(f) - 8, H - 2); }
+  g.fillText('F2 →', W - 40, H - 14); g.textBaseline = 'top'; g.fillText('F1', 2, 12);
+  const R = REF[S.sex];
+  for (const [v, [f1, f2]] of Object.entries(R)) {
+    g.fillStyle = 'rgba(128,128,128,.13)'; g.beginPath(); g.ellipse(X(f2), Y(f1), 22, 15, 0, 0, 7); g.fill();
+    g.fillStyle = ink; g.font = '700 15px "Space Grotesk", Inter, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(v, X(f2), Y(f1)); g.textAlign = 'start';
+  }
+  dots.forEach(d => { const x = X(d.f2), y = Y(d.f1); g.fillStyle = d.slot === 'B' ? css('--acc2') : '#7a5cff'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.font = '11px Inter, sans-serif'; g.fillStyle = ink; g.fillText(d.v + (d.slot ? ' ' + d.slot : ''), x + 7, y - 7); });
+  trail = [];
+  const T = take();
+  const ok = (a1, a2) => a1 > 0 && a2 > 0 && a1 < 1200 && a2 > 550 && a2 < 3400;
+  if (T && T.n) { const ci = curIndex(T); for (let k = Math.max(0, ci - 30); k <= ci; k++) { const a1 = T.Fs[k * 4], a2 = T.Fs[k * 4 + 1]; trail.push(ok(a1, a2) ? [a1, a2] : null); } }
+  g.lineCap = 'round';
+  for (let k = 1; k < trail.length; k++) { const p = trail[k - 1], q = trail[k]; if (!p || !q) continue; g.strokeStyle = `rgba(80,200,140,${k / trail.length * 0.55})`; g.lineWidth = 3; g.beginPath(); g.moveTo(X(p[1]), Y(p[0])); g.lineTo(X(q[1]), Y(q[0])); g.stroke(); }
+  if (vClick && (vClick.hold || performance.now() - vClick.t < 2000)) {
+    const x = X(vClick.f2), y = Y(vClick.f1), a = vClick.hold ? 1 : 1 - (performance.now() - vClick.t) / 2000;
+    g.globalAlpha = Math.max(0.15, a); g.strokeStyle = css('--harm'); g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 11, 0, 7); g.stroke();
+    g.fillStyle = css('--harm'); g.font = '600 12px Inter, sans-serif'; g.textBaseline = 'bottom'; g.fillText(`F1 ${Math.round(vClick.f1)} · F2 ${Math.round(vClick.f2)}`, Math.min(W - 120, x + 12), y - 8);
+    g.globalAlpha = 1; dirty = true;
+  }
+  if (DU && DU.det && DU.f0 > 0) { const L = DU.det.F; if (ok(L[0], L[1])) { g.lineWidth = 3; g.strokeStyle = ORG; g.fillStyle = 'rgba(255,138,0,.35)'; g.beginPath(); g.arc(X(L[1]), Y(L[0]), 8, 0, 7); g.fill(); g.stroke(); g.font = '700 11px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = ORG; g.textBaseline = 'bottom'; g.fillText('나', X(L[1]) + 10, Y(L[0]) - 6); } }
+  // current point: window median, eased toward its new place on screen
+  if (F && ok(F[0], F[1])) {
+    const tx = X(F[1]), ty = Y(F[0]);
+    if (!VP || !flowing()) VP = { x: tx, y: ty }; else { const k = ease(75); VP.x += (tx - VP.x) * k; VP.y += (ty - VP.y) * k; }
+    g.lineWidth = 3; g.strokeStyle = '#1aa865'; g.fillStyle = f0 > 350 ? 'transparent' : MINT; g.beginPath(); g.arc(VP.x, VP.y, 8, 0, 7); g.fill(); g.stroke();
+  } else VP = null;
+}
+function markVowel() {
+  const T = take(); if (!T || !T.n) { status('먼저 소리를 내거나 녹음을 열어 주세요.'); return; }
+  const i = curIndex(T), a = view === 'live' ? i - Math.round(FR * 0.5) : i - Math.round(FR * 0.25), b = view === 'live' ? i : i + Math.round(FR * 0.25);
+  const f1 = [], f2 = [];
+  for (let k = Math.max(0, a); k <= Math.min(T.n - 1, b); k++) if (T.Fs[k * 4] > 0 && T.Fs[k * 4 + 1] > 0) { f1.push(T.Fs[k * 4]); f2.push(T.Fs[k * 4 + 1]); }
+  if (f1.length < 3) { status('모음 소리가 충분히 이어지는 곳에서 눌러 주세요.'); return; }
+  const md = a => a.sort((p, q) => p - q)[a.length >> 1];
+  dots.push({ v: $('vSel').value, f1: md(f1), f2: md(f2), slot: view === 'live' || view === 'freeze' ? '' : view });
+  ls.set('dots', dots); dirty = true;
+  status(`${$('vSel').value} 점을 남겼어요 (F1 ${Math.round(md(f1))}, F2 ${Math.round(md(f2))} Hz).`);
+}
+
+// ---------- stats & compare ----------
+function computeStats(T) {
+  const a = T.r0, b = T.r1 || T.n, f0 = [], band = [], h12 = [], rms = [], F1 = [], F2 = [];
+  const ltas = new Float64Array(NB); let cnt = 0;
+  for (let i = a; i < b; i++) {
+    if (!(T.f0[i] > 0)) continue;
+    f0.push(T.f0[i]); band.push(T.band[i]); rms.push(T.rms[i]);
+    if (isFinite(T.h[i * 4]) && isFinite(T.h[i * 4 + 1])) h12.push(T.h[i * 4] - T.h[i * 4 + 1]);
+    if (T.Fs[i * 4] > 0 && T.f0[i] < 350) { F1.push(T.Fs[i * 4]); F2.push(T.Fs[i * 4 + 1] || NaN); }
+    for (let k = 0; k < NB; k++) ltas[k] += 10 ** ((T.spec[i * NB + k] / 2 - 120) / 10);
+    cnt++;
+  }
+  const mean = v => v.length ? v.reduce((p, q) => p + q, 0) / v.length : NaN;
+  const pct = (v, p) => { if (!v.length) return NaN; const s = [...v].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+  const vib = DSP.vibrato(Array.from(T.f0.slice(a, b)), FR);
+  T.stats = cnt ? { f0: pct(f0, 0.5), lo: pct(f0, 0.1), hi: pct(f0, 0.9), band: mean(band), h12: mean(h12), rms: mean(rms), F1: pct(F1, 0.5), F2: pct(F2.filter(isFinite), 0.5), vib, dur: cnt / FR, ltas: Array.from(ltas, v => 10 * Math.log10(v / cnt + 1e-20)) } : null;
+}
+function renderCompare() {
+  const A = slots.A?.stats, B = slots.B?.stats;
+  const nmF = f => { if (!isFinite(f)) return '–'; const n = noteOf(f); return `${n.a} (${n.b}, ${Math.round(f)} Hz)`; };
+  const n1 = (v, u, d = 1) => isFinite(v) ? v.toFixed(d) + u : '–';
+  const rowsDef = [
+    ['평균 음정', s => nmF(s.f0), null],
+    ['음역 (아래 10%–위 10%)', s => isFinite(s.lo) ? `${noteOf(s.lo).a}–${noteOf(s.hi).a} (${noteOf(s.lo).b}–${noteOf(s.hi).b})` : '–', null],
+    ['2–4 kHz 에너지 (전체 대비)', s => n1(s.band, ' dB'), s => (s.band + 40) / 40, (a, b) => b.band - a.band, ' dB'],
+    ['H1–H2', s => n1(s.h12, ' dB'), s => (s.h12 + 10) / 30, (a, b) => b.h12 - a.h12, ' dB'],
+    ['F1 (중간값)', s => n1(s.F1, ' Hz', 0), s => (s.F1 - 200) / 900, (a, b) => b.F1 - a.F1, ' Hz'],
+    ['F2 (중간값)', s => n1(s.F2, ' Hz', 0), s => (s.F2 - 600) / 2400, (a, b) => b.F2 - a.F2, ' Hz'],
+    ['평균 크기', s => n1(s.rms, ' dBFS', 0), s => (s.rms + 60) / 60, (a, b) => b.rms - a.rms, ' dB'],
+    ['비브라토', s => s.vib ? (s.vib.rate ? s.vib.rate.toFixed(1) + ' Hz, ±' + Math.round(s.vib.ext) + ' 센트' : '없음 (±' + Math.round(s.vib.ext) + ')') : '–', null],
+    ['소리 낸 시간', s => n1(s.dur, ' 초'), null]
+  ];
+  const bar = (s, f, cls) => s && f ? `<i class="${cls}" style="width:${Math.max(2, Math.min(100, (f(s) || 0) * 100))}%"></i>` : '';
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('cmpBody').innerHTML = rowsDef.map(([l, f, bf, df, du]) => {
+    const d = A && B && df ? df(A, B) : NaN;
+    return `<tr><td>${l}</td><td>${A ? esc(f(A)) : '–'}<span class="bars">${bar(A, bf, 'a')}</span></td><td>${B ? esc(f(B)) : '–'}<span class="bars">${bar(B, bf, 'b')}</span></td><td>${isFinite(d) ? (d > 0 ? '+' : '') + d.toFixed(du === ' Hz' ? 0 : 1) + du : ''}</td></tr>`;
+  }).join('');
+  $('cmpA').textContent = slots.A ? slots.A.name : 'A'; $('cmpB').textContent = slots.B ? slots.B.name : 'B';
+  drawLtas();
+}
+function drawLtas() {
+  const c = $('lt'), [g, W, H] = fit(c);
+  g.clearRect(0, 0, W, H);
+  const mute = css('--mute'), line = css('--line'), pad = 30, w = W - pad - 6, X = f => pad + (1 - yOf(f)) * w;
+  if (S.sfBand) { g.fillStyle = 'rgba(120,230,170,.18)'; g.fillRect(X(2000), 0, X(Math.min(4000, S.fmax)) - X(2000), H - 18); g.fillStyle = mute; g.font = '11px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'bottom'; g.fillText('가수 포먼트 (2–4 kHz)', X(2000) + 4, H - 20); }
+  g.font = '11px Inter, sans-serif'; g.textBaseline = 'bottom';
+  for (const f of (S.axis === 'log' ? [100, 200, 500, 1000, 2000, 3000, 5000, 8000] : [1000, 2000, 3000, 4000, 5000, 6000, 8000])) if (f <= S.fmax) { g.fillStyle = line; g.fillRect(X(f), 0, 1, H - 18); g.fillStyle = mute; g.fillText(fmtF(f), X(f) - 8, H - 2); }
+  const L = [['A', css('--ink')], ['B', css('--acc2')]].filter(([k]) => slots[k]?.stats);
+  if (!L.length) { g.fillStyle = mute; g.textBaseline = 'middle'; g.fillText('A와 B에 녹음을 넣으면 평균 스펙트럼이 겹쳐 보여요.', pad, H / 2); return; }
+  let top = -200; const kmax = Math.min(NB - 1, Math.ceil(S.fmax / BW));
+  L.forEach(([k]) => { const s = slots[k].stats.ltas; for (let i = 3; i <= kmax; i++) top = Math.max(top, s[i]); });
+  top = Math.ceil(top / 10) * 10 + 5; const Y = db => 4 + (top - db) / 70 * (H - 26);
+  g.textBaseline = 'middle';
+  for (let d = top - 20; d > top - 70; d -= 20) { g.fillStyle = line; g.fillRect(pad, Y(d), w, 1); g.fillStyle = mute; g.fillText(d + '', 0, Y(d)); }
+  L.forEach(([k, col]) => {
+    const s = slots[k].stats.ltas; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); let st = false;
+    for (let i = 2; i <= kmax; i++) { const f = i * BW; if (f < FMIN && S.axis === 'log') continue; const y = Y(Math.max(top - 70, (s[i - 1] + s[i] + s[i + 1]) / 3)); st ? g.lineTo(X(f), y) : g.moveTo(X(f), y); st = true; }
+    g.stroke();
+  });
+}
+
+// ---------- main loop ----------
+let lastSlow = 0, lastRaf = 0, rafAvg = 16, rafN = 0, lastDet = null, slowAvg = 0;
+function frameLoop() {
+  const T = take();
+  if (T && view !== 'live' && !audio.paused) {
+    T.cur = Math.min(T.n - 1, Math.round(audio.currentTime * FR)); dirty = true;
+    if ($('loop').checked && T.r1 < T.n && T.cur >= T.r1 - 1) { audio.currentTime = T.r0 / FR; T.cur = T.r0; }
+    updSeek();
+    playPos = Math.min(T.n, audio.currentTime * FR);
+    const sc = $('sgScroll'), x = T.cur * S.zoom;
+    if (S.flow) sc.scrollLeft = Math.max(0, playPos * S.zoom - sc.clientWidth);
+    else if (x < sc.scrollLeft + 20 || x > sc.scrollLeft + sc.clientWidth * 0.8) sc.scrollLeft = x - sc.clientWidth * 0.25;
+  }
+  if (view === 'live' && live && ac) dirty = true; // keep the live view gliding between audio callbacks
+  if (dirty) {
+    dirty = false;
+    if (view === 'live' && T) sizeInner();
+    // the spectrogram glides every frame; the other panels redraw at most 30 times a second
+    const now = performance.now();
+    // if the machine can't keep up, the spectrogram drops to every other frame instead of stuttering
+    rafAvg = rafAvg * 0.9 + Math.min(100, now - lastRaf) * 0.1; lastRaf = now;
+    window.__perf = Object.assign(window.__perf || { specN: 0, frames: 0 }, { rafAvg }); window.__perf.frames++;
+    if (!$('sgCard').hidden && (view !== 'live' || rafAvg < 30 || (++rafN & 1))) drawSG();
+    // every panel redraws on every screen refresh; only if this machine is slow at it do they fall back to 30 times a second
+    if (view !== 'live' || now - lastSlow >= (slowAvg > 6 ? 30 : 0)) {
+      FT.dt = Math.max(4, Math.min(120, now - lastSlow)); lastSlow = now; const ts0 = performance.now();
+      // hidden panels are skipped: nothing is computed or drawn for them
+      const vP = !$('pitchCard').hidden, vS = !$('specCard').hidden, vR = !$('readCard').hidden, vV = !$('vowelCard').hidden;
+      if (vP) drawPitch();
+      const det = (vS || vR || vV || vP) && T && T.n ? detail(T, curIndex(T)) : null;
+      DU = duetOn() && duT().n && (vS || vR || vV || vP) ? (() => { const L = duT(), d = detail(L, L.n - 1, true); return { det: d, f0: d.f0 }; })() : null;
+      duetLine();
+      lastDet = det;
+      const emph = vS && !flowing() ? drawSpec(det) : (det && det.env && (vR || vS) ? pickEmph(det.env, Math.min(S.fmax, opt().Fc - 10)) : null);
+      const F = (vR || vP || vV) ? (T ? readout(T, det, emph) : readout(null, null, null)) : [];
+      if (vV) drawVowel(F, det ? det.f0 : 0);
+      if (!$('pianoCard').hidden) drawPiano();
+      if (!$('tractCard').hidden) drawTract(F, det ? det.f0 : 0);
+      window.__perf.slow = performance.now() - ts0; slowAvg = slowAvg * 0.9 + window.__perf.slow * 0.1; window.__perf.slowN = (window.__perf.slowN || 0) + 1;
+    }
+    // the spectrum panel redraws on every screen refresh while the picture is moving (live or replay)
+    if (!$('specCard').hidden && flowing() && lastDet && T && T.n) { const t0 = performance.now(); drawSpec(lastDet); window.__perf.spec = performance.now() - t0; window.__perf.specN++; }
+    $('posT').textContent = T && T.n ? ((curIndex(T) / FR + (T.t0 || 0)).toFixed(2) + ' 초') : '';
+  }
+  requestAnimationFrame(frameLoop);
+}
+
+// ---------- status ----------
+function status(t) { const e = $('status'); e.textContent = t; e.title = t; } // one fixed line: long messages are cut with … (full text on hover), so nothing below moves
+
+// ---------- wire up ----------
+function applySettings() {
+  for (const [id, k, v] of [['axLog', 'axis', 'log'], ['axLin', 'axis', 'lin'], ['f5', 'fmax', 5000], ['f8', 'fmax', 8000], ['wN', 'wide', false], ['wW', 'wide', true], ['sM', 'sex', 'm'], ['sF', 'sex', 'f'], ['vsM', 'sex', 'm'], ['vsF', 'sex', 'f'], ['nrOn', 'nr', true], ['nrOff', 'nr', false], ['mvS', 'smooth', true], ['mvF', 'smooth', false], ['flY', 'flow', true], ['flN', 'flow', false], ['eqOn', 'eqOn', true], ['eqOff', 'eqOn', false], ['nnK', 'nn', 'ko'], ['nnE', 'nn', 'en']]) $(id).setAttribute('aria-pressed', S[k] === v);
+  $('rng').value = S.range; $('zm').value = S.zoom; $('showF').checked = S.showF; spSync();
+}
+function rebuild(full) {
+  buildRows(); for (const T of [slots.A, slots.B, live]) if (T) repaint(T);
+  renderCompare(); sizeInner(); dirty = true; saveSet(); applySettings();
+}
+async function respecAll() {
+  for (const T of [slots.A, slots.B]) if (T) { for (let i = 0; i < T.n; i++) DSP.respec(T, i, S.wide); const z = noiseFile(T); T.noise.nf = z.nf; T.noise.has = z.has; computeStats(T); }
+  rebuild();
+}
+const bindSeg = (pairs, key, after) => pairs.forEach(([id, v]) => $(id).onclick = () => { S[key] = v; after ? after() : rebuild(); });
+bindSeg([['axLog', 'log'], ['axLin', 'lin']], 'axis');
+bindSeg([['f5', 5000], ['f8', 8000]], 'fmax');
+bindSeg([['wN', false], ['wW', true]], 'wide', respecAll);
+// male/female voice: switches the vowel targets on the chart and the voice of the vowel sound (pitch, vocal-tract length)
+function setSex(v) {
+  const old = S.sex; if (old === v) return; S.sex = v;
+  for (const T of [slots.A, slots.B, live]) if (T) T.ec.clear();
+  // the vowel you last pressed keeps its place relative to the new reference vowels
+  if (lastVowel) { const a = REF[old]['아'], b = REF[v]['아']; lastVowel = { f1: lastVowel.f1 * b[0] / a[0], f2: lastVowel.f2 * b[1] / a[1] }; }
+  lastSung = { f: 0, t: 0 }; // the sound starts at the new voice's usual pitch rather than the last sung note
+  saveSet(); applySettings(); dirty = true;
+  status(v === 'f' ? '여자 목소리 기준으로 바꿨어요. 모음 기준점과 모음 소리가 여성 목소리에 맞춰져요.' : '남자 목소리 기준으로 바꿨어요. 모음 기준점과 모음 소리가 남성 목소리에 맞춰져요.');
+}
+for (const [id, v] of [['sM', 'm'], ['sF', 'f'], ['vsM', 'm'], ['vsF', 'f']]) $(id).onclick = () => setSex(v);
+bindSeg([['nrOn', true], ['nrOff', false]], 'nr');
+bindSeg([['eqOn', true], ['eqOff', false]], 'eqOn', () => { saveSet(); applySettings(); eqApply(); });
+$('nCap').onclick = noiseCapture; $('nAuto').onclick = noiseAuto;
+// settings live in a side panel opened with the gear button; it remembers whether it was open
+function setPanel(open) {
+  $('setPanel').hidden = !open; document.body.classList.toggle('setOpen', open); $('gearBtn').setAttribute('aria-expanded', open);
+  ls.set('setOpen', open); requestAnimationFrame(() => { drawEQ(); sizeInner(); dirty = true; drawLtas(); });
+}
+$('gearBtn').onclick = () => setPanel($('setPanel').hidden); $('gearClose').onclick = () => setPanel(false);
+setPanel(!!ls.get('setOpen', false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !MV && !$('setPanel').hidden && !keyWait) setPanel(false); });
+$('dirBtn').onclick = dirPick; $('dirReset').onclick = dirReset; dirLoad();
+bindSeg([['nnK', 'ko'], ['nnE', 'en']], 'nn', () => { saveSet(); applySettings(); RD.tt = 0; dirty = true; renderCompare(); });
+$('sfChk').checked = S.sfBand; $('sfChk').onchange = e => { S.sfBand = e.target.checked; saveSet(); dirty = true; if (typeof drawLtas === 'function') drawLtas(); };
+$('fmChk').checked = S.fmEmph; $('fmChk').onchange = e => { S.fmEmph = e.target.checked; saveSet(); dirty = true; };
+$('floorChk').checked = S.floorLine; $('floorChk').onchange = e => { S.floorLine = e.target.checked; saveSet(); dirty = true; };
+$('snapChk').checked = S.snap; $('snapChk').onchange = e => { S.snap = e.target.checked; saveSet(); };
+$('noteAx').checked = S.noteAx; $('noteAx').onchange = e => { S.noteAx = e.target.checked; saveSet(); dirty = true; };
+$('trEx').value = S.trEx; $('trExV').textContent = '×' + S.trEx;
+$('trEx').oninput = e => { S.trEx = +e.target.value; $('trExV').textContent = '×' + S.trEx; saveSet(); dirty = true; };
+$('spSm').value = S.spSm; $('spSmV').textContent = S.spSm;
+$('spSm').oninput = e => { S.spSm = +e.target.value; $('spSmV').textContent = S.spSm; saveSet(); dirty = true; };
+const duetSpUI = () => { $('dsOver').setAttribute('aria-pressed', S.duetSp !== 'split'); $('dsSplit').setAttribute('aria-pressed', S.duetSp === 'split'); };
+$('dsOver').onclick = () => { S.duetSp = 'over'; saveSet(); duetSpUI(); dirty = true; };
+$('dsSplit').onclick = () => { S.duetSp = 'split'; saveSet(); duetSpUI(); dirty = true; };
+duetSpUI();
+$('duetChk').checked = S.duet; $('duetChk').onchange = e => { S.duet = e.target.checked; saveSet(); dirty = true; duetLine(); };
+bindSeg([['mvS', true], ['mvF', false]], 'smooth', () => { saveSet(); applySettings(); dirty = true; });
+$('rng').oninput = e => { S.range = +e.target.value; rebuild(); };
+$('zm').oninput = e => { const T = take(), sc = $('sgScroll'), mid = (sc.scrollLeft + sc.clientWidth / 2) / S.zoom; S.zoom = +e.target.value; saveSet(); sizeInner(); sc.scrollLeft = mid * S.zoom - sc.clientWidth / 2; dirty = true; };
+$('showF').onchange = e => { S.showF = e.target.checked; saveSet(); dirty = true; };
+$('sgScroll').addEventListener('scroll', () => { dirty = true; }, { passive: true });
+$('sg').addEventListener('pointerdown', e => {
+  const T = take(); if (!T || view === 'live') return;
+  const r = $('sg').getBoundingClientRect(), [s0] = windowOf(T);
+  T.cur = Math.max(0, Math.min(T.n - 1, Math.round(s0 + (e.clientX - r.left) / S.zoom)));
+  audio.currentTime = T.cur / FR; updSeek(); dirty = true;
+});
+// pitch graph: press and hold to hear that pitch, drag up/down to glide (snaps to semitones unless turned off)
+function pgMidi(e) {
+  const r = $('pg').getBoundingClientRect(), y = e.clientY - r.top, { lo, hi, H } = PW_ && PW_.hi > PW_.lo ? PW_ : { lo: 48, hi: 72, H: $('pg').clientHeight };
+  let m = lo + (H - 6 - y) / (H - 12) * (hi - lo); if (S.snap) m = Math.round(m); return Math.max(28, Math.min(96, m));
+}
+const mf = m => 440 * 2 ** ((m - 69) / 12);
+$('pg').addEventListener('pointerdown', e => {
+  const m = pgMidi(e); if (m == null) return; e.preventDefault(); $('pg').setPointerCapture(e.pointerId);
+  PH = { midi: m }; const hadV = !!lastVowel;
+  if (VS) { VS.st.tf0 = mf(m); } else { const v = lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] }; vowelHoldStart(v.f1, v.f2, mf(m)); }
+  const n = nm(Math.round(m)); status(`음정 그래프: ${n.a} (${Math.round(mf(m))} Hz)${S.snap ? '' : ` ${Math.round((m - Math.round(m)) * 100)}센트`}, 모음은 ${hadV ? '모음 차트에서 마지막으로 고른 위치' : '아'}.`);
+  dirty = true;
+});
+$('pg').addEventListener('pointermove', e => { if (!PH || !VS) return; const m = pgMidi(e); if (m == null) return; PH.midi = m; VS.st.tf0 = mf(m); dirty = true; });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('pg').addEventListener(ev, () => { if (!PH) return; PH = null; vowelHoldStop(); });
+$('tabA').onclick = () => { if (view === 'A' || !live) saveTo = 'A'; setView('A'); };
+$('tabB').onclick = () => { if (view === 'B' || !live) saveTo = 'B'; setView('B'); };
+$('tabLive').onclick = () => setView('live');
+$('saveToBtn').onclick = () => { saveTo = saveTo === 'A' ? 'B' : 'A'; renderTabs(); };
+$('micBtn').onclick = () => ac ? micOff() : micOn();
+$('recBtn').onclick = () => rec ? recStop() : recStart();
+$('dev').onchange = () => { if (ac) { micOff(); micOn(); } };
+$('file').onchange = e => { const f = e.target.files[0]; if (f) importFile(f, view === 'live' || view === 'freeze' ? saveTo : view); e.target.value = ''; };
+$('cap').onchange = e => { const f = e.target.files[0]; if (f) importFile(f, view === 'live' || view === 'freeze' ? saveTo : view); e.target.value = ''; };
+function playFrom(slot, from) {
+  if (slot && view !== slot) setView(slot);
+  const T = take(); if (!T || view === 'live') return;
+  if (!T.url) T.url = URL.createObjectURL(wav(T.x.subarray(0, T.len), SR));
+  if (audio.src !== T.url) audio.src = T.url;
+  if (from != null) T.cur = from; if (T.cur >= T.n - 2) T.cur = 0;
+  if (!(S.rate > 0)) { status('배속이 0이라 멈춰 있어요. 배속을 올리면 재생돼요.'); return; }
+  audio.playbackRate = rateOK(S.rate); audio.preservesPitch = true; ensureOut();
+  audio.currentTime = T.cur / FR; audio.play().catch(() => status('재생할 수 없어요.'));
+}
+function togglePlay() {
+  if (view === 'live') { if (lastRec && slots[lastRec]) playFrom(lastRec, 0); return; }
+  if (audio.paused) playFrom(null); else audio.pause();
+}
+function seekTo(i) {
+  const T = take(); if (!T || view === 'live') return;
+  T.cur = Math.max(0, Math.min(T.n - 1, Math.round(i)));
+  if (audio.src === T.url) audio.currentTime = T.cur / FR;
+  const sc = $('sgScroll'), x = T.cur * S.zoom;
+  if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = x - sc.clientWidth * 0.25;
+  updSeek(); dirty = true;
+}
+function updSeek() {
+  const T = take();
+  if (!T || view === 'live') { $('tpos').textContent = '실시간'; return; }
+  if (!seeking) $('seek').value = T.cur;
+  $('tpos').textContent = `${fmtT(T.cur / FR)} / ${fmtT(T.n / FR)}`;
+}
+$('playBtn').onclick = togglePlay;
+$('frzBtn').onclick = freezeToggle; $('frzBack').onclick = freezeToggle;
+$('seek').addEventListener('pointerdown', () => { seeking = true; });
+$('seek').addEventListener('pointerup', () => { seeking = false; });
+$('seek').oninput = e => seekTo(+e.target.value);
+$('back5').onclick = () => { const T = take(); if (T) seekTo(T.cur - 5 * FR); };
+$('fwd5').onclick = () => { const T = take(); if (T) seekTo(T.cur + 5 * FR); };
+// speed 0–3x by slider or number; 0 means stopped, and anything above 0 but under 0.1x plays at 0.1x (browsers can't go slower with sound)
+const rateOK = r => Math.max(0.1, Math.min(3, r));
+function setRate(r, from) {
+  r = Math.max(0, Math.min(3, Math.round((+r || 0) * 100) / 100)); S.rate = r; saveSet();
+  if (from !== 'r') $('rate').value = r; if (from !== 'n') $('rateN').value = r;
+  if (r === 0) { if (!audio.paused) { audio.pause(); status('배속 0: 멈췄어요.'); } return; }
+  audio.playbackRate = rateOK(r); audio.preservesPitch = true;
+  if (r < 0.1) status('0.1배보다 느린 속도는 소리를 낼 수 없어서 0.1배로 재생해요.');
+}
+$('rate').value = S.rate; $('rateN').value = S.rate;
+$('rate').oninput = e => setRate(e.target.value, 'r');
+$('rateN').oninput = e => { if (e.target.value !== '') setRate(e.target.value, 'n'); };
+$('rateN').onchange = e => setRate(e.target.value);
+$('rate').ondblclick = () => setRate(1);
+$('loop').onchange = () => { audio.loop = $('loop').checked; };
+bindSeg([['flY', true], ['flN', false]], 'flow', () => { saveSet(); applySettings(); dirty = true; });
+$('autoSave').checked = S.autoSave;
+$('autoSave').onchange = e => { S.autoSave = e.target.checked; saveSet(); };
+$('origBtn').onclick = () => saveTake(take());
+$('rdPlay').onclick = () => { if (lastRec) playFrom(lastRec, 0); $('recDone').hidden = true; };
+$('rdClose').onclick = () => { $('recDone').hidden = true; };
+$('rdSave').onclick = () => { if (lastRec) saveTake(slots[lastRec]); };
+// ---------- recording shortcut (default R; can be changed) ----------
+const keyName = c => !c ? '없음' : c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5) : c.startsWith('Numpad') ? '숫자패드 ' + c.slice(6) : c;
+const RESERVED = ['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Enter', 'Escape', 'Backspace'];
+let keyWait = false;
+function keyUI() { $('keyBtn').textContent = keyWait ? '바꿀 키를 누르세요… (Esc 취소)' : `녹음 단축키: ${keyName(S.recKey)}`; $('recBtn').title = `녹음 시작·정지 (${keyName(S.recKey)})`; }
+$('keyBtn').onclick = () => { keyWait = !keyWait; keyUI(); };
+keyUI();
+document.addEventListener('keydown', e => {
+  if (!keyWait) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.code === 'Escape') { keyWait = false; keyUI(); return; }
+  if (['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(e.code)) return;
+  if (RESERVED.includes(e.code)) { status(`${keyName(e.code)}는 다른 기능(멈춤·이동·버튼)에 쓰여서 녹음 단축키로 쓸 수 없어요. 다른 키를 눌러 주세요.`); return; }
+  S.recKey = e.code; saveSet(); keyWait = false; keyUI(); status(`녹음 단축키를 ${keyName(e.code)}로 바꿨어요.`);
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input[type=text],input[type=number],select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === S.recKey && !e.repeat) {
+    e.preventDefault();
+    if (!ac || !live) { status(`마이크를 먼저 켜야 녹음돼요. 켠 뒤 ${keyName(S.recKey)}를 누르면 녹음이 시작돼요.`); return; }
+    rec ? recStop() : recStart(); return;
+  }
+  if (e.target.matches('input[type=range]') && e.target.id !== 'seek') return;
+  if (e.code === 'Space') { // Space always means 멈춤/재생 here; buttons still answer to Enter
+    e.preventDefault();
+    if (view === 'live' || (view === 'freeze' && audio.paused)) freezeToggle(); else togglePlay();
+  }
+  else if (e.key === 'ArrowLeft' && view !== 'live') { e.preventDefault(); const T = take(); if (T) seekTo(T.cur - 2 * FR); }
+  else if (e.key === 'ArrowRight' && view !== 'live') { e.preventDefault(); const T = take(); if (T) seekTo(T.cur + 2 * FR); }
+});
+audio.onplay = () => { $('playBtn').textContent = '일시정지'; };
+audio.onpause = audio.onended = () => { renderTabs(); };
+$('rangeVis').onclick = () => { const T = take(); if (!T || view === 'live') return; const [s0, vis] = windowOf(T); T.r0 = Math.max(0, Math.floor(s0)); T.r1 = Math.min(T.n, Math.ceil(s0 + vis)); computeStats(T); renderCompare(); dirty = true; status(`${view}의 비교 구간을 ${(T.r0 / FR).toFixed(1)}–${(T.r1 / FR).toFixed(1)}초로 정했어요.`); };
+$('rangeAll').onclick = () => { const T = take(); if (!T || view === 'live') return; T.r0 = 0; T.r1 = T.n; computeStats(T); renderCompare(); dirty = true; status(`${view}의 비교 구간을 전체로 되돌렸어요.`); };
+$('markBtn').onclick = markVowel;
+$('clearDots').onclick = () => { dots = []; ls.set('dots', dots); dirty = true; };
+let dlApi = null;
+if (window.claude?.use) window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => {});
+$('dlBtn').onclick = () => { const T = take(); if (T && view !== 'live') saveTake(T, 'wav'); };
+new ResizeObserver(() => { sizeInner(); dirty = true; drawLtas(); }).observe(document.body);
+// ---------- 7-point filter (graphic EQ) ----------
+// It changes what you hear when a recording or file plays (and the vowel preview), never the recording itself.
+const EQQ = 1.2;
+let eqCtx = null, eqNodes = null;
+function eqFilters(ctx) { return S.eq.map(p => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = p.f; b.Q.value = EQQ; b.gain.value = S.eqOn ? p.g : 0; return b; }); }
+function eqResp(freqs) { // dB of the whole filter at each frequency, exactly as Web Audio computes it
+  if (!eqCtx) { try { eqCtx = new OfflineAudioContext(1, 1, 44100); } catch { return new Float32Array(freqs.length); } }
+  const out = new Float32Array(freqs.length), mag = new Float32Array(freqs.length), ph = new Float32Array(freqs.length);
+  for (const b of eqFilters(eqCtx)) { b.getFrequencyResponse(freqs, mag, ph); for (let i = 0; i < out.length; i++) out[i] += 20 * Math.log10(mag[i] + 1e-9); }
+  return out;
+}
+let pac = null, pIn = null;
+function ensureOut() {
+  if (pac) { pac.resume?.(); return pac; }
+  try {
+    pac = new AudioContext();
+    pIn = pac.createGain();
+    eqNodes = eqFilters(pac);
+    let n = pIn; for (const b of eqNodes) { n.connect(b); n = b; }
+    n.connect(pac.destination);
+    pac.createMediaElementSource(audio).connect(pIn);
+  } catch { pac = null; pIn = null; eqNodes = null; }
+  return pac;
+}
+function eqApply() {
+  if (eqNodes) eqNodes.forEach((b, i) => { b.frequency.value = S.eq[i].f; b.gain.value = S.eqOn ? S.eq[i].g : 0; });
+  drawEQ(); dirty = true;
+}
+const EQ_LO = 50, EQ_HI = 8000, EQ_G = 15;
+let eqGeo = null, eqDrag = -1, eqHover = -1;
+function drawEQ() {
+  const c = $('eq'); if (!c || $('setPanel').hidden) return;
+  const [g, W, H] = fit(c); g.clearRect(0, 0, W, H);
+  const pad = 30, w = W - pad - 10, top = 10, h = H - 30;
+  const X = f => pad + Math.log(f / EQ_LO) / Math.log(EQ_HI / EQ_LO) * w, Y = d => top + (EQ_G - d) / (2 * EQ_G) * h;
+  eqGeo = { pad, w, top, h, X, Y };
+  const line = css('--line'), mute = css('--mute'), ink = css('--ink'), hc = css('--harm');
+  g.font = '11px Inter, sans-serif'; g.textBaseline = 'middle';
+  for (const d of [12, 6, 0, -6, -12]) { g.fillStyle = d === 0 ? mute : line; g.fillRect(pad, Y(d), w, d === 0 ? 1.2 : 1); g.fillStyle = mute; g.fillText((d > 0 ? '+' : '') + d, 2, Y(d)); }
+  g.textBaseline = 'bottom';
+  for (const f of [100, 200, 500, 1000, 2000, 3000, 5000, 8000]) { const x = X(f); g.fillStyle = line; g.fillRect(x, top, 1, h); g.fillStyle = mute; g.fillText(fmtF(f), x - 8, H - 2); }
+  const fr = new Float32Array(240); for (let i = 0; i < fr.length; i++) fr[i] = EQ_LO * Math.pow(EQ_HI / EQ_LO, i / (fr.length - 1));
+  const r = eqResp(fr);
+  g.globalAlpha = S.eqOn ? 1 : 0.35;
+  g.fillStyle = 'rgba(20,80,230,.10)'; g.beginPath(); g.moveTo(X(fr[0]), Y(0)); for (let i = 0; i < fr.length; i++) g.lineTo(X(fr[i]), Y(Math.max(-EQ_G, Math.min(EQ_G, r[i])))); g.lineTo(X(fr[fr.length - 1]), Y(0)); g.fill();
+  g.strokeStyle = hc; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i < fr.length; i++) { const x = X(fr[i]), y = Y(Math.max(-EQ_G, Math.min(EQ_G, r[i]))); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  S.eq.forEach((p, i) => {
+    const x = X(p.f), y = Y(p.g), act = i === eqDrag || i === eqHover;
+    g.fillStyle = act ? css('--acc2') : hc; g.beginPath(); g.arc(x, y, act ? 9 : 7, 0, 7); g.fill(); g.strokeStyle = css('--panel'); g.lineWidth = 2; g.stroke();
+    if (act || p.g !== 0) { g.font = '600 11px Inter, sans-serif'; g.fillStyle = ink; g.textBaseline = 'bottom'; const t = `${fmtF(p.f)} ${p.g > 0 ? '+' : ''}${p.g.toFixed(1)}`; g.fillText(t, Math.min(W - g.measureText(t).width - 2, Math.max(pad, x - 20)), y - 11 < 12 ? y + 24 : y - 11); }
+  });
+  g.globalAlpha = 1;
+}
+function eqHit(e) {
+  if (!eqGeo) return -1; const r = $('eq').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = -1, bd = 22 * 22;
+  S.eq.forEach((p, i) => { const dx = eqGeo.X(p.f) - x, dy = eqGeo.Y(p.g) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+$('eq').addEventListener('pointerdown', e => { const i = eqHit(e); if (i < 0) return; eqDrag = i; $('eq').setPointerCapture(e.pointerId); $('eq').style.cursor = 'grabbing'; drawEQ(); });
+$('eq').addEventListener('pointermove', e => {
+  if (eqDrag < 0) { const h = eqHit(e); if (h !== eqHover) { eqHover = h; drawEQ(); } return; }
+  const r = $('eq').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, G = eqGeo;
+  const f = EQ_LO * Math.pow(EQ_HI / EQ_LO, Math.max(0, Math.min(1, (x - G.pad) / G.w)));
+  const d = Math.max(-EQ_G, Math.min(EQ_G, EQ_G - (y - G.top) / G.h * 2 * EQ_G));
+  S.eq[eqDrag].f = Math.round(Math.max(EQ_LO, Math.min(EQ_HI, f))); S.eq[eqDrag].g = Math.round(d * 2) / 2;
+  if (!S.eqOn) { S.eqOn = true; applySettings(); }
+  eqApply();
+});
+const eqEnd = () => { if (eqDrag >= 0) { eqDrag = -1; $('eq').style.cursor = 'grab'; saveSet(); drawEQ(); } };
+$('eq').addEventListener('pointerup', eqEnd); $('eq').addEventListener('pointercancel', eqEnd);
+$('eq').addEventListener('pointerleave', () => { if (eqHover >= 0 && eqDrag < 0) { eqHover = -1; drawEQ(); } });
+$('eq').addEventListener('dblclick', e => { const i = eqHit(e); if (i < 0) return; S.eq[i].g = 0; saveSet(); eqApply(); });
+$('eqFlat').onclick = () => { S.eq = EQF.map(f => ({ f, g: 0 })); saveSet(); eqApply(); status('필터를 평평하게 되돌렸어요.'); };
+
+// ---------- spectrum: drag sideways to zoom into that range, double-click to see it all ----------
+// the range bar under the spectrum works in the axis' own scale (log or linear) over the whole 50 Hz – max range
+const spD = () => [S.axis === 'log' ? FMIN : 0, S.fmax];
+const spU = f => { const [a, b] = spD(); return S.axis === 'log' ? Math.log(Math.max(f, a) / a) / Math.log(b / a) : (f - a) / (b - a); };
+const spUf = u => { const [a, b] = spD(); return S.axis === 'log' ? a * Math.pow(b / a, u) : a + u * (b - a); };
+function spSetU(u0, u1) {
+  const minW = 0.04; if (u1 - u0 < minW) { const m = (u0 + u1) / 2; u0 = m - minW / 2; u1 = m + minW / 2; }
+  if (u0 < 0) { u1 -= u0; u0 = 0; } if (u1 > 1) { u0 -= u1 - 1; u1 = 1; } u0 = Math.max(0, u0);
+  S.spLo = u0 <= 0.001 ? null : Math.round(spUf(u0)); S.spHi = u1 >= 0.999 ? null : Math.round(spUf(u1));
+  saveSet(); spSync(); dirty = true;
+}
+function spSync() {
+  const [lo, hi] = spRange(), a = spU(lo), b = spU(hi);
+  const th = $('spThumb'); th.style.left = (a * 100) + '%'; th.style.width = ((b - a) * 100) + '%';
+  $('spRng').textContent = `${fmtF(Math.round(lo))} – ${fmtF(Math.round(hi))} Hz`;
+}
+let spDrag = null;
+$('spBar').addEventListener('pointerdown', e => {
+  const r = $('spBar').getBoundingClientRect(), u = (e.clientX - r.left) / r.width, [lo, hi] = spRange(), a = spU(lo), b = spU(hi);
+  const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : e.target.id === 'spThumb' ? 'm' : 'jump';
+  if (mode === 'jump') { const w = b - a; spSetU(u - w / 2, u + w / 2); return; }
+  spDrag = { mode, u, a, b, W: r.width }; $('spBar').setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('spBar').addEventListener('pointermove', e => {
+  if (!spDrag) return; const r = $('spBar').getBoundingClientRect(), du = (e.clientX - r.left) / r.width - spDrag.u, { a, b } = spDrag;
+  if (spDrag.mode === 'm') spSetU(a + du, b + du); else if (spDrag.mode === 'l') spSetU(Math.min(a + du, b - 0.04), b); else spSetU(a, Math.max(b + du, a + 0.04));
+});
+const spDragEnd = () => { spDrag = null; };
+$('spBar').addEventListener('pointerup', spDragEnd); $('spBar').addEventListener('pointercancel', spDragEnd);
+$('spBar').addEventListener('dblclick', () => { S.spLo = S.spHi = null; saveSet(); spSync(); dirty = true; });
+// mouse wheel over the spectrum zooms around the pointer; sideways wheel or Shift+wheel moves along
+$('sp').addEventListener('wheel', e => {
+  // plain wheel scrolls the page as usual; Ctrl+wheel zooms the spectrum (and not the browser page), Shift+wheel moves along
+  if (!spGeo || !(e.ctrlKey || e.metaKey || e.shiftKey)) return; e.preventDefault();
+  const [lo, hi] = spRange(), a = spU(lo), b = spU(hi), r = $('sp').getBoundingClientRect();
+  const t = Math.max(0, Math.min(1, (e.clientX - r.left - spGeo.pad) / spGeo.w)), c = a + t * (b - a);
+  const pan = e.shiftKey && !(e.ctrlKey || e.metaKey);
+  if (pan) { const d = ((e.deltaY || e.deltaX) > 0 ? 1 : -1) * (b - a) * 0.12; spSetU(a + d, b + d); return; }
+  const k = e.deltaY > 0 ? 1.2 : 1 / 1.2;
+  spSetU(c - (c - a) * k, c + (b - c) * k);
+}, { passive: false });
+$('spReset').onclick = () => { S.spLo = S.spHi = null; saveSet(); spSync(); dirty = true; };
+$('sp').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; const r = $('sp').getBoundingClientRect(); spSel = { a: e.clientX - r.left, b: e.clientX - r.left }; $('sp').setPointerCapture(e.pointerId); });
+$('sp').addEventListener('pointermove', e => { if (!spSel) return; const r = $('sp').getBoundingClientRect(); spSel.b = e.clientX - r.left; dirty = true; });
+$('sp').addEventListener('pointerup', () => {
+  if (!spSel || !spGeo) { spSel = null; return; }
+  const { lo, hi, pad, w } = spGeo, a = Math.min(spSel.a, spSel.b), b = Math.max(spSel.a, spSel.b); spSel = null;
+  if (b - a > 12) { const f1 = spF(a, lo, hi, pad, w), f2 = spF(b, lo, hi, pad, w); if (f2 - f1 >= 100) { S.spLo = f1 <= 52 ? null : Math.round(f1); S.spHi = Math.round(f2); saveSet(); spSync(); status(`스펙트럼을 ${fmtF(Math.round(f1))}–${fmtF(Math.round(f2))} Hz로 확대했어요. 두 번 누르면 원래대로예요.`); } }
+  dirty = true;
+});
+$('sp').addEventListener('dblclick', () => { S.spLo = S.spHi = null; saveSet(); spSync(); dirty = true; });
+
+// ---------- vowel chart: click anywhere to hear a vowel with those formants ----------
+let vClick = null, lastSung = { f: 0, t: 0 };
+function vowelBuffer(ctx, f1, f2, f0) {
+  const sr = ctx.sampleRate, n = Math.round(sr * 0.9), out = new Float32Array(n), T = 1 / sr;
+  const vt = S.sex === 'f' ? 1.15 : 1, f3 = Math.max(f2 + 450, (2500 + (f2 - 1000) * 0.25) * vt), f4 = f3 + 900 * vt;
+  const res = (F, B) => { const C = -Math.exp(-2 * Math.PI * B * T), Bc = 2 * Math.exp(-Math.PI * B * T) * Math.cos(2 * Math.PI * F * T); return { A: 1 - Bc - C, B: Bc, C, y1: 0, y2: 0 }; };
+  const run = (r, x) => { const y = r.A * x + r.B * r.y1 + r.C * r.y2; r.y2 = r.y1; r.y1 = y; return y; };
+  const glot = res(0, 100), rs = [res(f1, 60 + f1 * 0.06), res(f2, 70 + f2 * 0.04), res(f3, 110), res(f4, 180)];
+  let ph = 0, prev = 0, seed = 7;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, vib = 1 + 0.012 * Math.sin(2 * Math.PI * 5.2 * t) * Math.min(1, t / 0.3);
+    ph += f0 * vib / sr; let x = 0; if (ph >= 1) { ph -= 1; x = 1; }
+    seed = (seed * 16807) % 2147483647; const nz = (seed / 2147483647 - 0.5) * 0.02;
+    let y = run(glot, x * 60 + nz);
+    for (const r of rs) y = run(r, y);
+    const rad = y - prev; prev = y; out[i] = rad;
+  }
+  let m = 0; for (const v of out) m = Math.max(m, Math.abs(v));
+  const fa = Math.round(sr * 0.04), fr = Math.round(sr * 0.15);
+  for (let i = 0; i < n; i++) out[i] = out[i] / (m || 1) * 0.35 * Math.min(1, i / fa, (n - 1 - i) / fr);
+  return out;
+}
+function playVowel(f1, f2) {
+  const ctx = ensureOut(); if (!ctx) { status('이 브라우저에서는 소리를 낼 수 없어요.'); return; }
+  const now = performance.now();
+  const f0 = S.sex === 'f' ? 220 : 130.8;
+  const data = vowelBuffer(ctx, f1, f2, f0), buf = ctx.createBuffer(1, data.length, ctx.sampleRate); buf.copyToChannel(data, 0);
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(pIn); src.start();
+  vClick = { f1, f2, t: now }; dirty = true; setTimeout(() => { dirty = true; }, 2100);
+  status(`모음 소리: F1 ${Math.round(f1)} Hz, F2 ${Math.round(f2)} Hz, 음높이 ${noteOf(f0).a} (${Math.round(f0)} Hz)${S.eqOn && S.eq.some(p => p.g) ? ', 필터 적용' : ''}.`);
+}
+// press and hold to keep the vowel sounding; drag while holding and the formants glide with you
+let VS = null;
+// a simple piano-like tone: a few slightly stretched harmonics, each fading at its own rate, with a soft sustain while held
+function pianoBlock(st, out, sr) {
+  const T = 1 / sr;
+  if (st.tf0 && st.tf0 !== st.f0) { st.f0 = st.tf0; st.t = 0; } // a new key is a new strike
+  const H = Math.max(1, Math.min(14, Math.floor(7000 / st.f0))), gStep = 1 / (sr * (st.gt > 0 ? 0.004 : 0.18));
+  for (let i = 0; i < out.length; i++) {
+    st.t += T; let y = 0;
+    for (let h = 1; h <= H; h++) {
+      const fh = h * st.f0 * Math.sqrt(1 + 0.0004 * h * h); st.phs[h] = (st.phs[h] + fh * T) % 1;
+      y += Math.sin(2 * Math.PI * st.phs[h]) / Math.pow(h, 1.1) * (0.3 + 0.7 * Math.exp(-st.t * (0.7 + 0.25 * h)));
+    }
+    st.gain += st.gt > st.gain ? Math.min(gStep, st.gt - st.gain) : -Math.min(gStep, st.gain - st.gt);
+    out[i] = y * 0.16 * st.gain;
+  }
+}
+function vsBlock(st, out, sr) {
+  if (st.kind === 'piano') return pianoBlock(st, out, sr);
+  const T = 1 / sr, n = out.length;
+  st.f1 += (st.t1 - st.f1) * 0.35; st.f2 += (st.t2 - st.f2) * 0.35; if (st.tf0) st.f0 += (st.tf0 - st.f0) * 0.4;
+  const vt = S.sex === 'f' ? 1.15 : 1, f3 = Math.max(st.f2 + 450, (2500 + (st.f2 - 1000) * 0.25) * vt), f4 = f3 + 900 * vt;
+  const co = (F, B) => { const C = -Math.exp(-2 * Math.PI * B * T), Bc = 2 * Math.exp(-Math.PI * B * T) * Math.cos(2 * Math.PI * F * T); return [1 - Bc - C, Bc, C]; };
+  const cs = [co(0, 100), co(st.f1, 60 + st.f1 * 0.06), co(st.f2, 70 + st.f2 * 0.04), co(f3, 110), co(f4, 180)];
+  const gStep = 1 / (sr * (st.gt > 0 ? 0.03 : 0.07));
+  for (let i = 0; i < n; i++) {
+    st.t += T; const vib = 1 + 0.012 * Math.sin(2 * Math.PI * 5.2 * st.t) * Math.min(1, st.t / 0.3);
+    st.ph += st.f0 * vib * T; let x = 0; if (st.ph >= 1) { st.ph -= 1; x = 60; }
+    st.seed = (st.seed * 16807) % 2147483647; x += (st.seed / 2147483647 - 0.5) * 0.02;
+    let y = x;
+    for (let k = 0; k < 5; k++) { const z = st.z[k], [A, B, C] = cs[k]; const v = A * y + B * z[0] + C * z[1]; z[1] = z[0]; z[0] = v; y = v; }
+    const rad = y - st.prev; st.prev = y;
+    const a = Math.abs(rad); st.pk = a > st.pk ? a : st.pk * 0.99995; // level follower so every vowel comes out about as loud
+    st.gain += st.gt > st.gain ? Math.min(gStep, st.gt - st.gain) : -Math.min(gStep, st.gain - st.gt);
+    out[i] = rad / Math.max(st.pk, 1e-6) * 0.3 * st.gain;
+  }
+}
+let lastVowel = null, PH = null; // PH: pitch-graph hold {midi}
+function vowelHoldStart(f1, f2, f0in, kind) {
+  const ctx = ensureOut(); if (!ctx) { status('이 브라우저에서는 소리를 낼 수 없어요.'); return; }
+  if (VS) vowelHoldStop(true);
+  const now = performance.now(), f0 = f0in || (S.sex === 'f' ? 220 : 130.8); // the chosen voice's usual pitch: 도3 for male, 라3 for female
+  if (kind !== 'piano') lastVowel = { f1, f2 };
+  const st = { f1, f2, t1: f1, t2: f2, f0, tf0: f0, ph: 0.999, prev: 0, z: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], gain: 0, gt: 1, pk: 0, seed: 7, t: 0, blocks: 0, kind: kind || 'vowel', phs: new Float64Array(16) };
+  const node = ctx.createScriptProcessor(1024, 1, 1);
+  const ratio = ctx.sampleRate / SR; let rp = 0, rprev = 0;
+  node.onaudioprocess = e => {
+    const out = e.outputBuffer.getChannelData(0); vsBlock(st, out, ctx.sampleRate); st.blocks++;
+    if (VS && VS.st === st && live) { // resample to the analysis rate and feed the live picture
+      const res = []; let p = rp; while (p < out.length - 1) { const k = Math.floor(p), fr = p - k; res.push((k < 0 ? rprev : out[k]) * (1 - fr) + out[k + 1] * fr); p += ratio; }
+      rp = p - out.length; rprev = out[out.length - 1];
+      append(live, Float32Array.from(res)); pump(live); dirty = true;
+    }
+    if (st.gt === 0 && st.gain <= 0) { node.onaudioprocess = null; try { node.disconnect(); } catch { } }
+  };
+  node.connect(pIn);
+  if (!live) { live = newTake('실시간', SR * 70, Math.floor(SR * 60 / HOP)); live.t0 = 0; live.noise = mkNoise(); renderTabs(); }
+  if (view !== 'live') { audio.pause(); setView('live'); }
+  VS = { st, node }; window.__vs = st;
+  micT = ac ? newMicT() : null; // your voice keeps being analysed on its own while the reference sound plays
+  if (!f0in) vClick = { f1, f2, t: now, hold: true }; dirty = true;
+  if (f0in) return;
+  status(`모음 소리: 누르고 있는 동안 계속 나요.${ac && S.duet ? ' 마이크의 내 목소리는 주황으로 같이 보여요(이어폰을 쓰면 섞이지 않아요).' : ''} 음높이 ${noteOf(f0).a} (${Math.round(f0)} Hz)${S.eqOn && S.eq.some(p => p.g) ? ', 필터 적용' : ''}.`);
+}
+function vowelHoldMove(f1, f2) { if (!VS) return; VS.st.t1 = f1; VS.st.t2 = f2; lastVowel = { f1, f2 }; vClick = { f1, f2, t: performance.now(), hold: true }; dirty = true; }
+function vowelHoldStop() { if (!VS) return; VS.st.gt = 0; VS = null; if (vClick) { vClick.hold = false; vClick.t = performance.now(); } dirty = true; setTimeout(() => { dirty = true; }, 2100); }
+function vwFormants(e) {
+  const c = $('vw'), r = c.getBoundingClientRect(), W = c.clientWidth, H = c.clientHeight, pad = 28;
+  const vx = (e.clientX - r.left - pad) / (W - pad - 10), vy = (e.clientY - r.top - 10) / (H - 34);
+  return { inside: !(vx < -0.05 || vx > 1.05 || vy < -0.05 || vy > 1.05), f2: 3400 / Math.pow(3400 / 550, Math.max(0, Math.min(1, vx))), f1: 200 * Math.pow(1200 / 200, Math.max(0, Math.min(1, vy))) };
+}
+$('vw').addEventListener('pointerdown', e => { const p = vwFormants(e); if (!p.inside) return; e.preventDefault(); $('vw').setPointerCapture(e.pointerId); vowelHoldStart(p.f1, p.f2); });
+$('vw').addEventListener('pointermove', e => { if (!VS) return; const p = vwFormants(e); vowelHoldMove(p.f1, p.f2); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('vw').addEventListener(ev, () => vowelHoldStop());
+
+// ---------- vocal tract picture: which part of the tract mostly sets which formant ----------
+// Side view, simplified. The tongue hump is placed from the measured F1 (height) and F2 (front/back), as on the vowel chart: an estimate, not an image.
+const TR = { r1: 0.5, r2: 0.5, f1: 0, f2: 0, m1: 0, m2: 0 };
+function drawTract(F, f0) {
+  const c = $('vt'), [g, W, H] = fit(c); g.clearRect(0, 0, W, H);
+  if (W < 160 || H < 160) return;
+  const ink = css('--ink'), mute = css('--mute'), cF1 = css('--acc2'), cF2 = css('--harm'), fem = S.sex === 'f', ex = S.trEx || 2;
+  const R1 = fem ? [320, 950] : [280, 800], R2 = fem ? [800, 2800] : [700, 2300];
+  // measured vowel → rough tongue position; eased by time so it moves calmly at any redraw rate, and how fast each formant is changing
+  const has = f0 > 0 && F && F[0] > 0 && F[1] > 0;
+  if (has) {
+    const r1 = Math.max(0, Math.min(1, (F[0] - R1[0]) / (R1[1] - R1[0]))), r2 = Math.max(0, Math.min(1, (F[1] - R2[0]) / (R2[1] - R2[0])));
+    const k = flowing() ? ease(110) : 1, p1 = TR.r1, p2 = TR.r2;
+    TR.r1 += (r1 - TR.r1) * k; TR.r2 += (r2 - TR.r2) * k;
+    TR.f1 = TR.f1 ? TR.f1 + (F[0] - TR.f1) * k : F[0]; TR.f2 = TR.f2 ? TR.f2 + (F[1] - TR.f2) * k : F[1];
+    const km = ease(250); TR.m1 += (Math.abs(TR.r1 - p1) / FT.dt * 1000 - TR.m1) * km; TR.m2 += (Math.abs(TR.r2 - p2) / FT.dt * 1000 - TR.m2) * km;
+  } else { TR.m1 *= 0.9; TR.m2 *= 0.9; }
+  // which part is moving right now: the jaw/tongue height (F1) or the tongue front/back (F2)
+  const act = Math.max(TR.m1, TR.m2) > 0.25 ? (TR.m1 >= TR.m2 ? 3 : 2) : 0;
+  // fixed areas: two lines of text on top, a short note at the bottom; the picture never pushes anything around
+  const topH = 44, botH = 18, availH = H - topH - botH - 4;
+  const gaugeW = 78, legendW = 200, legend = W >= availH + gaugeW + legendW + 24;
+  const side = Math.max(100, Math.min(availH, W - gaugeW - (legend ? legendW : 0) - 16)), bx = 6, by = topH + (availH - side) / 2 + 2;
+  const P = (u, v) => [bx + u * side, by + v * side];
+  // shape, exaggerated by the setting so small changes are easy to see
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rnd = cl((0.45 - TR.r2) / 0.45, 0, 1) * (1 - TR.r1 * 0.6); // lip rounding, guessed from a low F2 with a fairly closed mouth (ㅜ·ㅗ)
+  const jaw = cl(0.07 * TR.r1 * ex, 0, 0.17), hx = cl(0.53 + (TR.r2 - 0.5) * 0.22 * ex, 0.38, 0.74), hy = cl(0.345 + (TR.r1 - 0.5) * 0.15 * ex, 0.21, 0.5);
+  const lipX = 0.91 + 0.035 * rnd * ex, lipGap = cl(0.17 + jaw - 0.05 * rnd * ex, 0.05, 0.4);
+  const roof = [[0.20, 0.36], [0.24, 0.24], [0.34, 0.17], [0.55, 0.14], [0.72, 0.17], [0.80, 0.24], [lipX - 0.01, 0.27]];
+  const tongue = [[lipX - 0.01, 0.27 + lipGap], [0.81, 0.38 + jaw], [0.75, 0.35 + jaw * 0.8], [hx + 0.08, hy + 0.02], [hx, hy], [hx - 0.09, hy + 0.04], [0.38, 0.52], [0.35, 0.66], [0.34, 0.80], [0.33, 0.90]];
+  const smooth = (pts, move) => { pts.forEach((p, i) => { const [x, y] = P(...p); if (i === 0) { move ? g.moveTo(x, y) : g.lineTo(x, y); return; } const [px, py] = P(...pts[i - 1]); g.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); if (i === pts.length - 1) g.lineTo(x, y); }); };
+  g.beginPath(); smooth(roof, true); smooth(tongue, false); g.lineTo(...P(0.20, 0.90)); g.closePath();
+  g.save(); g.clip();
+  const zone = (x0, y0, x1, y1, col, on) => { const [a, b] = P(x0, y0), [cc, d] = P(x1, y1); g.fillStyle = col; g.globalAlpha = on ? 1 : 0.75; g.fillRect(a, b, cc - a, d - b); if (on) { g.fillRect(a, b, cc - a, d - b); } g.globalAlpha = 1; };
+  zone(0, 0, 1, 1, 'rgba(128,128,128,.10)');
+  zone(0.80, 0, 1.2, 1, 'rgba(138,92,246,.26)');
+  zone(0.40, 0, 0.80, 0.6, act ? (act === 3 ? 'rgba(224,69,123,.20)' : 'rgba(20,80,230,.22)') : 'rgba(20,80,230,.14)', act > 0);
+  zone(0, 0.38, 0.40, 0.80, 'rgba(26,168,150,.24)');
+  zone(0, 0.80, 0.40, 0.92, 'rgba(224,154,0,.38)');
+  g.restore();
+  g.strokeStyle = ink; g.lineWidth = 2; g.lineJoin = 'round';
+  g.beginPath(); smooth(roof, true); g.stroke();
+  g.beginPath(); g.moveTo(...P(0.20, 0.36)); g.lineTo(...P(0.20, 0.92)); g.stroke();
+  g.fillStyle = 'rgba(224,69,123,.22)'; g.beginPath(); smooth(tongue, true); g.lineTo(...P(0.60, 0.95)); g.lineTo(...P(0.90, 0.75)); g.closePath(); g.fill();
+  g.beginPath(); smooth(tongue, true); g.strokeStyle = cF1; g.stroke();
+  // lips: pushed forward and closer together when rounded
+  g.fillStyle = 'rgba(224,69,123,.6)';
+  for (const v of [0.25, 0.27 + lipGap + 0.02]) { const [x, y] = P(lipX, v); g.beginPath(); g.ellipse(x, y, side * (0.03 + 0.012 * rnd * ex), side * 0.026, 0, 0, 7); g.fill(); }
+  { const [x0, y0] = P(0.20, 0.92), [x1, y1] = P(0.33, 0.98); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+  // arrows with what each movement does to the formants
+  const arrow = (u0, v0, u1, v1, col, w) => { const [x0, y0] = P(u0, v0), [x1, y1] = P(u1, v1), a = Math.atan2(y1 - y0, x1 - x0), L = 7; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); for (const [x, y, d] of [[x1, y1, a], [x0, y0, a + Math.PI]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - L * Math.cos(d - 0.45), y - L * Math.sin(d - 0.45)); g.lineTo(x - L * Math.cos(d + 0.45), y - L * Math.sin(d + 0.45)); g.closePath(); g.fill(); } };
+  arrow(hx, hy - 0.10, hx, hy + 0.13, cF1, act === 3 ? 3.5 : 2);
+  arrow(hx - 0.14, hy + 0.19, hx + 0.12, hy + 0.19, cF2, act === 2 ? 3.5 : 2);
+  const tag = (t, u, v, col, on, al) => { const [x, y] = P(u, v); g.font = `700 ${on ? 13 : 12}px Inter, "Noto Sans KR", sans-serif`; const tw = g.measureText(t).width, lx = al === 'r' ? x - tw - 6 : x; g.fillStyle = css('--panel'); g.globalAlpha = 0.85; g.fillRect(lx - 3, y - 9, tw + 6, 18); g.globalAlpha = 1; g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(t, lx, y); if (on) { g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(lx - 3, y - 9, tw + 6, 18); } };
+  tag('턱 더 벌림 → F1 ↑', hx + 0.03, hy + 0.08, cF1, act === 3);
+  tag('혀 앞으로 → F2 ↑', hx + 0.13, hy + 0.27, cF2, act === 2, 'r');
+  tag('둥글게 → 전부 ↓', 0.99, 0.08, '#8a5cf6', false, 'r');
+  // numbered markers matching the legend
+  const mark = (n, u, v, col, on) => { const [x, y] = P(u, v), r = Math.max(9, side * 0.032); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (on) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); } g.fillStyle = '#fff'; g.font = `700 ${Math.round(r * 1.15)}px Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x, y + 0.5); g.textAlign = 'start'; };
+  mark('1', Math.min(1.02, lipX + 0.05), 0.34, '#8a5cf6'); mark('2', hx - 0.17, hy + 0.19, cF2, act === 2); mark('3', hx - 0.05, hy - 0.08, cF1, act === 3);
+  mark('4', 0.28, 0.58, '#1a9a8a'); mark('5', 0.28, 0.86, '#c98a00'); mark('6', 0.08, 0.91, '#777');
+  // F1 and F2 gauges: where the measured value sits between closed/back and open/front
+  const gx = bx + side + 14, gTop = by + 22, gBot = by + side - 16;
+  const gauge = (x, lab, val, rng, col, on, hiL, loL) => {
+    g.font = '700 12px Inter, sans-serif'; g.fillStyle = col; g.textBaseline = 'bottom'; g.textAlign = 'center'; g.fillText(lab, x + 7, gTop - 4);
+    g.fillStyle = 'rgba(128,128,128,.18)'; g.fillRect(x, gTop, 14, gBot - gTop);
+    if (on) { g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x - 2, gTop - 2, 18, gBot - gTop + 4); }
+    g.font = '600 11px "Noto Sans KR", Inter, sans-serif'; g.fillStyle = mute; g.textBaseline = 'top'; g.fillText(loL, x + 7, gBot + 3); g.textAlign = 'start'; g.fillText(hiL, x + 18, gTop); g.textAlign = 'center';
+    if (val > 0) { const r = cl((val - rng[0]) / (rng[1] - rng[0]), 0, 1), y = gBot - r * (gBot - gTop); g.fillStyle = col; g.globalAlpha = 0.35; g.fillRect(x, y, 14, gBot - y); g.globalAlpha = 1; g.fillRect(x - 4, y - 2, 22, 4); g.font = '700 11px Inter, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'start'; }
+    g.textAlign = 'start';
+  };
+  gauge(gx, 'F1', has || TR.f1 ? TR.f1 : 0, R1, cF1, act === 3, '아', '이·우');
+  gauge(gx + 40, 'F2', has || TR.f2 ? TR.f2 : 0, R2, cF2, act === 2, '이', '우·오');
+  // legend: what each numbered part does when you move it
+  if (legend) {
+    const L = [['1', '#8a5cf6', '입술', '둥글게 내밀면 → 전부 ↓ (특히 F2)'], ['2', cF2, '혀 앞뒤', '앞으로 → F2 ↑ · 뒤로 → F2 ↓'], ['3', cF1, '턱·혀 높이', '더 벌림 → F1 ↑ · 다묾 → F1 ↓'], ['4', '#1a9a8a', '인두(목 안)', '좁히면 → F1 ↑ F2 ↓ · 넓히면 반대'], ['5', '#c98a00', '후두 바로 위', '좁히면 → 3 kHz 가수 포먼트 ↑'], ['6', '#777', '후두 높이', '내리면 → 전부 ↓ (어두운 소리)']];
+    let y = by + 4; const x = gx + 86, step = Math.max(34, (side - 8) / 6);
+    for (const [n, col, a, b] of L) {
+      const on = (n === '2' && act === 2) || (n === '3' && act === 3);
+      g.fillStyle = col; g.beginPath(); g.arc(x + 9, y + 9, 9, 0, 7); g.fill(); if (on) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(x + 9, y + 9, 13, 0, 7); g.stroke(); }
+      g.fillStyle = '#fff'; g.font = '700 11px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + 9, y + 9.5); g.textAlign = 'start';
+      g.fillStyle = ink; g.textBaseline = 'top'; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; g.fillText(a, x + 26, y);
+      g.fillStyle = on ? col : mute; g.font = `${on ? 700 : 500} 12px Inter, "Noto Sans KR", sans-serif`; const mw = W - x - 30; let t = b; while (t.length > 4 && g.measureText(t).width > mw) t = t.slice(0, -2) + '…'; g.fillText(t, x + 26, y + 16);
+      y += step;
+    }
+  }
+  // two fixed lines: where you are now and which way to move
+  const fit1 = (t, f) => { g.font = f; let s = t; while (s.length > 6 && g.measureText(s).width > W - 12) s = s.slice(0, -2) + '…'; return s; };
+  g.textBaseline = 'top'; g.textAlign = 'start';
+  if (has || TR.f1) {
+    const o = TR.r1 > 0.62 ? ['턱이 꽤 열린 편', '낮추려면 턱을 덜 벌리고 어·오 쪽으로'] : TR.r1 < 0.3 ? ['입이 거의 닫힌 편', '올리려면 턱을 더 벌리고 어·아 쪽으로'] : ['중간쯤 열린 편', '올리려면 턱을 더 벌리고(아), 낮추려면 덜 벌려요(이·우)'];
+    const b2 = TR.r2 > 0.62 ? ['혀가 앞쪽', '낮추려면 혀를 뒤로 빼거나 입술을 둥글게(오·우)'] : TR.r2 < 0.3 ? ['혀가 뒤쪽이거나 입술이 둥근 편', '올리려면 혀를 앞으로, 입술은 펴서(에·이)'] : ['혀가 가운데', '올리려면 혀를 앞으로(이), 낮추려면 뒤로·둥글게(우)'];
+    const s1 = `F1 ${Math.round(TR.f1)}Hz: ${o[0]}, ${o[1]}`, s2 = `F2 ${Math.round(TR.f2)}Hz: ${b2[0]}, ${b2[1]}`;
+    g.globalAlpha = has ? 1 : 0.5;
+    let f = '700 13px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = cF1; g.fillText(fit1(s1, f), 6, 4); g.font = f; g.fillStyle = cF2; g.fillText(fit1(s2, f), 6, 23);
+    g.globalAlpha = 1;
+  } else { g.font = '600 13px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = mute; g.fillText('소리를 내면 혀·턱·입술 모양(대략)이 움직이고, 여기에 지금 상태와 바꾸는 법이 나와요.', 6, 12); }
+  g.font = '500 11px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = mute; g.textBaseline = 'bottom';
+  g.fillText(fit1(`움직임을 ${ex}배 과장한 대략 그림이에요 (⚙에서 조절)`, g.font), 6, H - 3);
+}
+// ---------- piano keyboard: press to hear a note; while held it feeds the analysis ahead of the mic or a recording ----------
+const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
+let PK = null, pnGeo = null;
+function pianoRange(W) {
+  const nW = Math.max(8, Math.min(40, Math.floor(W / 30)));
+  const whites = []; for (let m = 21; m <= 108; m++) if (!isBlack(m)) whites.push(m);
+  const centre = S.sex === 'f' ? 67 : 57, ci = whites.indexOf(centre);
+  let a = ci - Math.floor(nW / 2) + 7 * (S.pnShift || 0); a = Math.max(0, Math.min(whites.length - nW, a));
+  return whites.slice(a, a + nW);
+}
+function drawPiano() {
+  const c = $('pn'), [g, W, H] = fit(c); g.clearRect(0, 0, W, H);
+  if (W < 60) return;
+  const wh = pianoRange(W), kw = W / wh.length, bh = H * 0.62, bw = kw * 0.62;
+  const sung = flowing() && RD.midi !== null && lastDet && lastDet.f0 > 0 ? RD.midi : null, held = PK ? PK.m : null;
+  pnGeo = { wh, kw, bh, bw, W, H };
+  const ink = css('--ink'), line = css('--line');
+  wh.forEach((m, i) => {
+    const x = i * kw;
+    g.fillStyle = m === held ? css('--acc2') : m === sung ? MINT : '#fdfdfd'; g.fillRect(x + 0.5, 0, kw - 1, H);
+    g.strokeStyle = '#9a9a9a'; g.lineWidth = 1; g.strokeRect(x + 0.5, 0.5, kw - 1, H - 1);
+    if (m % 12 === 0 || kw >= 34) { g.fillStyle = m === held ? '#fff' : '#333'; g.font = `${m % 12 === 0 ? 700 : 500} ${Math.min(13, kw * 0.42)}px Inter, "Noto Sans KR", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(nm(m).a, x + kw / 2, H - 6); g.textAlign = 'start'; }
+  });
+  wh.forEach((m, i) => {
+    const b = m + 1; if (!isBlack(b) || i === wh.length - 1) return;
+    const x = (i + 1) * kw - bw / 2;
+    g.fillStyle = b === held ? css('--acc2') : b === sung ? '#2fbf74' : '#1b1b1b'; g.fillRect(x, 0, bw, bh);
+    if (kw >= 40) { g.fillStyle = '#ddd'; g.font = `500 ${Math.min(10, bw * 0.4)}px Inter, "Noto Sans KR", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(nm(b).a, x + bw / 2, bh - 4); g.textAlign = 'start'; }
+  });
+  void ink; void line;
+}
+function pianoKey(e) {
+  if (!pnGeo) return null; const r = $('pn').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, G = pnGeo;
+  if (x < 0 || x > G.W) return null;
+  const i = Math.max(0, Math.min(G.wh.length - 1, Math.floor(x / G.kw)));
+  if (y < G.bh) { // black keys sit over the gaps between white keys
+    const right = (i + 1) * G.kw, left = i * G.kw;
+    if (right - x < G.bw / 2 && isBlack(G.wh[i] + 1) && i < G.wh.length - 1) return G.wh[i] + 1;
+    if (x - left < G.bw / 2 && i > 0 && isBlack(G.wh[i] - 1)) return G.wh[i] - 1;
+  }
+  return G.wh[i];
+}
+function pianoStart(m) {
+  const v = lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] };
+  PK = { m }; vowelHoldStart(v.f1, v.f2, mf(m), S.pnSound === 'vowel' ? 'vowel' : 'piano'); drawPiano();
+  status(`${nm(m).a} · ${Math.round(mf(m))} Hz ${S.pnSound === 'vowel' ? '모음 소리' : '피아노 소리'}: 누르고 있는 동안 분석 화면에 먼저 보여요.`);
+}
+$('pn').addEventListener('pointerdown', e => { const m = pianoKey(e); if (m == null) return; e.preventDefault(); $('pn').setPointerCapture(e.pointerId); pianoStart(m); });
+$('pn').addEventListener('pointermove', e => { if (!PK || !VS) return; const m = pianoKey(e); if (m == null || m === PK.m) return; PK.m = m; VS.st.tf0 = mf(m); drawPiano(); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('pn').addEventListener(ev, () => { if (!PK) return; PK = null; vowelHoldStop(); drawPiano(); });
+$('pnL').onclick = () => { S.pnShift = (S.pnShift || 0) - 1; saveSet(); drawPiano(); };
+$('pnR').onclick = () => { S.pnShift = (S.pnShift || 0) + 1; saveSet(); drawPiano(); };
+const pnUI = () => { $('pnP').setAttribute('aria-pressed', S.pnSound !== 'vowel'); $('pnV').setAttribute('aria-pressed', S.pnSound === 'vowel'); };
+$('pnP').onclick = () => { S.pnSound = 'piano'; saveSet(); pnUI(); }; $('pnV').onclick = () => { S.pnSound = 'vowel'; saveSet(); pnUI(); };
+pnUI();
+
+// ---- 화면 배치 ----
+const PANELS = [['sg', 'sgCard', '스펙트로그램'], ['read', 'readCard', '음정 숫자'], ['spec', 'specCard', '스펙트럼'], ['pitch', 'pitchCard', '음정 그래프'], ['vowel', 'vowelCard', '모음 차트'], ['piano', 'pianoCard', '피아노 건반'], ['tract', 'tractCard', '성도 그림'], ['cmp', 'cmpCard', 'A·B 비교']];
+const PRESETS = {
+  pAll: { hide: [], big: null },
+  pSpec: { hide: ['sg', 'cmp'], big: 'spec' },
+  pPitch: { hide: ['vowel', 'cmp'], big: 'pitch' },
+  pSg: { hide: ['vowel', 'cmp'], big: 'sg' },
+};
+const LY = Object.assign({ hide: [], big: null }, ls.get('layout', {}));
+LY.h = LY.h || {}; LY.hb = LY.hb || {}; LY.g = LY.g || {};
+for (const old of ['col', 'order', 'colR', 'bigSide']) delete LY[old]; // earlier layout formats
+// ---------- free dashboard layout ----------
+// Every panel has its own column (x) and width (w) on a 24-column grid and its natural height.
+// Panels are placed in stacking order (o): each one sits just below whatever already occupies its columns,
+// so changing one panel's size only pushes its neighbours along; they keep their own sizes.
+const GC = 24, GAP = 14;
+const RSZ = { sg: 'sgScroll', read: 'readCard', spec: 'sp', pitch: 'pg', vowel: 'vw', piano: 'pn', tract: 'vt', cmp: 'lt' }; // what a height drag resizes
+const DEF_G = { sg: { x: 0, w: 15, o: 0 }, read: { x: 15, w: 9, o: 1 }, spec: { x: 15, w: 9, o: 2 }, pitch: { x: 0, w: 15, o: 3 }, vowel: { x: 15, w: 9, o: 4 }, piano: { x: 0, w: 15, o: 3.5 }, tract: { x: 15, w: 9, o: 4.5 }, cmp: { x: 0, w: 24, o: 5 } };
+const PKEYS = PANELS.map(p => p[0]), CARD = k => $(PANELS.find(p => p[0] === k)[1]), PNAME = k => PANELS.find(p => p[0] === k)[2];
+const lyMode = () => LY.big ? 'b:' + LY.big : 'n';
+function gOf(mode = lyMode()) {
+  let g = LY.g[mode];
+  if (!g) {
+    if (mode === 'n') g = JSON.parse(JSON.stringify(DEF_G));
+    else { const big = mode.slice(2); let o = 1; g = { [big]: { x: 0, w: 16, o: 0 } }; for (const k of ['sg', 'read', 'spec', 'pitch', 'vowel', 'piano', 'tract', 'cmp']) if (!g[k]) g[k] = k === 'cmp' ? { x: 0, w: 24, o: 99 } : { x: 16, w: 8, o: o++ }; }
+    LY.g[mode] = g;
+  }
+  for (const k of PKEYS) { const c = g[k] || (g[k] = { ...DEF_G[k], o: 50 }); c.w = Math.max(5, Math.min(GC, Math.round(c.w))); c.x = Math.max(0, Math.min(GC - c.w, Math.round(c.x))); }
+  return g;
+}
+const mainEl = document.querySelector('main');
+// side by side needs room; "한 열로 쌓기" stacks always, "자유 배치" never stacks
+const freeOK = () => LY.cols === 2 || (LY.cols !== 1 && mainEl.clientWidth >= 700);
+let LP = {}, visNow = [];
+function relayout(drag) {
+  const W = mainEl.clientWidth; if (W < 50) return;
+  const U = (W + GAP) / GC, free = freeOK(), g = gOf();
+  const items = visNow.map(k => {
+    const c = g[k], p = drag && drag.k === k ? drag : null;
+    return { k, x: free ? (p ? p.x : c.x) : 0, w: free ? c.w : GC, o: p ? p.o : (drag && drag.oo ? drag.oo[k] : c.o), dy: free ? (c.dy || 0) : 0 };
+  });
+  for (const it of items) { const el = CARD(it.k), w = Math.round(it.w * U - GAP) + 'px'; if (el.style.width !== w) el.style.width = w; }
+  for (const it of items) { it.ch = CARD(it.k).offsetHeight; it.h = it.ch + it.dy; } // dy: empty space kept above a panel (from dragging its top edge down)
+  items.sort((p, q) => p.o - q.o);
+  const placed = [];
+  // each panel takes the highest free spot in its own columns (it may slip into a gap above earlier panels)
+  for (const it of items) {
+    const cols = placed.filter(p => p.x < it.x + it.w && it.x < p.x + p.w);
+    const cand = [0, ...cols.map(p => p.y + p.h + GAP)].sort((a, b) => a - b);
+    it.y = cand.find(y => cols.every(p => y + it.h + GAP <= p.y || y >= p.y + p.h + GAP)) ?? 0;
+    placed.push(it);
+  }
+  let bottom = 0; LP = {};
+  for (const it of placed) {
+    LP[it.k] = it; bottom = Math.max(bottom, it.y + it.h);
+    if (drag && drag.k === it.k) continue; // the dragged panel follows the pointer
+    const el = CARD(it.k), L = Math.round(it.x * U) + 'px', T = (it.y + it.dy) + 'px';
+    if (el.style.left !== L) el.style.left = L; if (el.style.top !== T) el.style.top = T;
+  }
+  const mh = bottom + 'px'; if (mainEl.style.height !== mh) mainEl.style.height = mh;
+  return { U, free };
+}
+let relayRAF = 0;
+const relaySoon = () => { if (relayRAF || MV?.on) return; relayRAF = requestAnimationFrame(() => { relayRAF = 0; relayout(); }); };
+function layout() {
+  const vis = PKEYS.filter(k => !LY.hide.includes(k));
+  if (LY.big && !vis.includes(LY.big)) LY.big = null;
+  for (const [k, id] of PANELS) { const el = $(id); el.hidden = !vis.includes(k); el.classList.toggle('isBig', LY.big === k); const b = el.querySelector('.ctools .bigB'); if (b) { b.textContent = LY.big === k ? '원래대로' : '크게'; b.setAttribute('aria-pressed', LY.big === k); } }
+  mainEl.classList.toggle('hasBig', !!LY.big); mainEl.classList.add('free');
+  visNow = vis;
+  applyHeights();
+  relayout();
+  for (const id of Object.keys(PRESETS)) { const p = PRESETS[id]; $(id).setAttribute('aria-pressed', p.big === LY.big && p.hide.length === LY.hide.length && p.hide.every(h => LY.hide.includes(h))); }
+  for (const [k] of PANELS) { const c = $('pk_' + k); if (c) c.checked = vis.includes(k); }
+  for (const [id, v] of [['colA', 'auto'], ['col1', 1], ['col2', 2]]) $(id).setAttribute('aria-pressed', (LY.cols || 'auto') === v);
+  ls.set('layout', LY);
+  requestAnimationFrame(() => { relayout(); sizeInner(); dirty = true; drawLtas(); drawEQ(); });
+}
+function applyHeights() {
+  const H = LY.big ? LY.hb : LY.h;
+  for (const [k, id] of Object.entries(RSZ)) {
+    const el = $(id), v = H[k], prop = k === 'read' ? 'minHeight' : 'height';
+    el.style[prop] = v ? v + 'px' : '';
+  }
+}
+// card heights change with their content (notes, canvases, text), so re-place whenever one changes; also when the window width changes
+{ const ro = new ResizeObserver(() => relaySoon()); for (const [, id] of PANELS) ro.observe($(id)); let lw = 0; new ResizeObserver(() => { if (mainEl.clientWidth !== lw) { lw = mainEl.clientWidth; relaySoon(); } }).observe(mainEl); }
+
+// ---------- resize: bottom edge = height, right edge = width, corner = both ----------
+let rszDrag = null;
+function rszStart(e, k, how) {
+  e.preventDefault(); e.stopPropagation();
+  const el = $(RSZ[k]), g = gOf(), me = LP[k];
+  // neighbours to the right on the same rows move along with this panel's right edge
+  const nb = me ? visNow.filter(n => n !== k && LP[n] && LP[n].x >= me.x + me.w && LP[n].y < me.y + me.h && me.y < LP[n].y + LP[n].h).map(n => [n, g[n].x]) : [];
+  // for the left edge, neighbours to the left on the same rows
+  const nbL = me ? visNow.filter(n => n !== k && LP[n] && LP[n].x + LP[n].w <= me.x && LP[n].y < me.y + me.h && me.y < LP[n].y + LP[n].h).map(n => [n, g[n].x]) : [];
+  rszDrag = { k, how, el, y0: e.clientY, x0: e.clientX, h0: el.getBoundingClientRect().height, w0: g[k].w, gx0: g[k].x, dy0: g[k].dy || 0, nb, nbL, U: (mainEl.clientWidth + GAP) / GC };
+  e.target.setPointerCapture?.(e.pointerId);
+  document.body.classList.add(how === 'c' || how === 'nw' ? 'rszNW' : how === 'e' || how === 'w' ? 'rszEW' : 'rszNS');
+}
+function rszMove(e) {
+  const d = rszDrag; if (!d) return;
+  if (d.how === 'nw' || d.how === 'n') {
+    // top edge: it follows the pointer and the bottom edge stays put; it can't rise above the panel over it
+    const c = gOf()[d.k]; let shift = e.clientY - d.y0;
+    shift = Math.max(-d.dy0, Math.min(d.h0 - 120, shift));
+    const h = Math.round(d.h0 - shift); (LY.big ? LY.hb : LY.h)[d.k] = h; d.el.style[d.k === 'read' ? 'minHeight' : 'height'] = h + 'px';
+    c.dy = Math.round(d.dy0 + shift); // the top edge follows the pointer (a panel never gets shorter than its own content)
+  } else if (d.how !== 'e' && d.how !== 'w') {
+    const h = Math.round(Math.max(120, Math.min(1600, d.h0 + e.clientY - d.y0)));
+    (LY.big ? LY.hb : LY.h)[d.k] = h; d.el.style[d.k === 'read' ? 'minHeight' : 'height'] = h + 'px';
+  }
+  if (d.how !== 's') {
+    const dx = e.clientX - d.x0;
+    if (!freeOK()) { // stacked: pulling an edge sideways makes room to place panels side by side
+      if (Math.abs(dx) > 40) { LY.cols = 2; status('패널을 나란히 놓는 자유 배치로 바꿨어요. 설정 "화면 배치"에서 다시 바꿀 수 있어요.'); layout(); const g0 = gOf(); d.w0 = g0[d.k].w; d.x0 = e.clientX; d.U = (mainEl.clientWidth + GAP) / GC; const me = LP[d.k]; d.nb = me ? visNow.filter(n => n !== d.k && LP[n] && LP[n].x >= me.x + me.w && LP[n].y < me.y + me.h && me.y < LP[n].y + LP[n].h).map(n => [n, g0[n].x]) : []; }
+    } else if (d.how === 'w' || d.how === 'nw') { // left edge: the right edge stays put
+      const g = gOf(), c = g[d.k], x1 = Math.max(0, Math.min(d.gx0 + d.w0 - 5, Math.round(d.gx0 + dx / d.U)));
+      c.x = x1; c.w = d.w0 + (d.gx0 - x1);
+      // neighbours on the left keep their size; they only step aside when this panel grows into them
+      for (const [n, x0] of d.nbL) { const gapU = d.gx0 - (x0 + g[n].w); g[n].x = Math.max(0, Math.min(x0, x1 - gapU - g[n].w)); }
+    } else {
+      const g = gOf(), c = g[d.k], w1 = Math.max(5, Math.min(GC - c.x, Math.round(d.w0 + dx / d.U))), dw = w1 - d.w0;
+      // neighbours on the right keep their size; they only step aside when this panel grows into them
+      c.w = w1; for (const [n, x0] of d.nb) g[n].x = Math.max(0, Math.min(GC - g[n].w, Math.max(x0, c.x + w1 + (x0 - (c.x + d.w0)))));
+      void dw;
+    }
+  }
+  relayout(); sizeInner(); dirty = true;
+}
+function rszEnd() {
+  if (!rszDrag) return; rszDrag = null;
+  document.body.classList.remove('rszNW', 'rszNS', 'rszEW');
+  ls.set('layout', LY); drawLtas(); drawEQ(); relayout(); sizeInner(); dirty = true;
+}
+addEventListener('pointermove', rszMove); addEventListener('pointerup', rszEnd); addEventListener('pointercancel', rszEnd);
+
+// ---------- drag a panel by its title bar or ⠿ handle; the others make way while you drag ----------
+let MV = null;
+// Korean particle after a name: 과/와, 을/를 by whether the last syllable ends in a consonant
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+function mvStart(e, k) { if (e.button !== 0) return; MV = { k, x0: e.clientX, y0: e.clientY, on: false }; }
+addEventListener('pointermove', e => {
+  if (!MV) return;
+  const el = CARD(MV.k);
+  if (!MV.on) {
+    if (Math.hypot(e.clientX - MV.x0, e.clientY - MV.y0) < 6) return;
+    const r = el.getBoundingClientRect(); MV.on = true; MV.offX = MV.x0 - r.left; MV.offY = MV.y0 - r.top;
+    // the others keep their current top-to-bottom order while this one moves among them
+    MV.oo = {}; for (const k of visNow) if (LP[k]) MV.oo[k] = LP[k].y + LP[k].h / 2 + LP[k].x * 0.01; MV.h = el.offsetHeight;
+    document.body.classList.add('mving'); el.classList.add('mvSrc');
+  }
+  e.preventDefault();
+  const mr = mainEl.getBoundingClientRect(), left = e.clientX - MV.offX - mr.left, top = e.clientY - MV.offY - mr.top;
+  el.style.left = left + 'px'; el.style.top = top + 'px';
+  const U = (mainEl.clientWidth + GAP) / GC, w = gOf()[MV.k].w;
+  MV.prop = { k: MV.k, x: freeOK() ? Math.max(0, Math.min(GC - w, Math.round(left / U))) : 0, o: (e.clientY - mr.top) + (freeOK() ? Math.max(0, Math.round(left / U)) * 0.01 : 0), oo: MV.oo };
+  relayout(MV.prop);
+  const p = LP[MV.k], ind = $('mvInd');
+  if (p) { ind.hidden = false; ind.className = 'swap'; Object.assign(ind.style, { left: Math.round(p.x * U) + 'px', top: p.y + 'px', width: Math.round(p.w * U - GAP) + 'px', height: p.h + 'px' }); ind.dataset.tip = '여기에 놓여요'; }
+  if (e.clientY < 50) scrollBy(0, -18); else if (e.clientY > innerHeight - 50) scrollBy(0, 18);
+});
+function mvEnd(cancel) {
+  if (!MV) return; const m = MV; MV = null;
+  $('mvInd').hidden = true; document.body.classList.remove('mving');
+  CARD(m.k).classList.remove('mvSrc');
+  if (!m.on) return;
+  if (!cancel && m.prop) {
+    const g = gOf(); if (freeOK()) g[m.k].x = m.prop.x;
+    const ord = { ...m.oo, [m.k]: m.prop.o };
+    PKEYS.filter(k => ord[k] !== undefined).sort((a, b) => ord[a] - ord[b]).forEach((k, i) => { g[k].o = i; });
+    status(`${josa(PNAME(m.k), '을', '를')} 옮겼어요.`);
+  }
+  layout();
+}
+addEventListener('pointerup', () => mvEnd(false)); addEventListener('pointercancel', () => mvEnd(true));
+addEventListener('keydown', e => { if (MV && e.key === 'Escape') mvEnd(true); }, true);
+{ const ind = document.createElement('div'); ind.id = 'mvInd'; ind.hidden = true; mainEl.append(ind); }
+function resetSizes() {
+  LY.h = {}; LY.hb = {}; LY.g = {}; delete LY.cols; layout();
+  status('패널 위치와 크기를 처음 상태로 되돌렸어요.');
+}
+for (const [k, id, name] of PANELS) {
+  const el = $(id), t = document.createElement('div'); t.className = 'ctools';
+  const b = document.createElement('button'); b.className = 'bigB'; b.textContent = '크게'; b.title = name + ' 크게 보기';
+  b.onclick = () => { LY.big = LY.big === k ? null : k; layout(); if (LY.big) el.scrollIntoView({ block: 'nearest' }); };
+  const h = document.createElement('button'); h.textContent = '숨기기'; h.title = name + ' 숨기기';
+  h.onclick = () => { if (!LY.hide.includes(k)) LY.hide.push(k); layout(); status(`${name} 패널을 숨겼어요. "패널 고르기"에서 다시 켤 수 있어요.`); };
+  const mv = document.createElement('button'); mv.className = 'mvB'; mv.textContent = '⠿ 옮기기'; mv.title = name + ' 끌어서 위치 옮기기';
+  mv.onpointerdown = e => mvStart(e, k); mv.onclick = e => e.preventDefault();
+  const h2 = el.querySelector('h2'); if (h2) { h2.classList.add('mvH'); h2.title = '제목줄을 끌어서 위치를 옮길 수 있어요'; h2.onpointerdown = e => mvStart(e, k); }
+  t.append(mv, b, h); el.prepend(t);
+  const g = document.createElement('div'); g.className = 'rsz'; g.title = '끌어서 높이 조절 (두 번 누르면 원래대로)';
+  const gc = document.createElement('div'); gc.className = 'rszC'; gc.title = '끌어서 너비·높이 조절';
+  const ge = document.createElement('div'); ge.className = 'rszE'; ge.title = '끌어서 너비 조절 (이웃 패널은 크기 그대로 따라 옮겨가요)';
+  g.onpointerdown = e => rszStart(e, k, 's'); gc.onpointerdown = e => rszStart(e, k, 'c'); ge.onpointerdown = e => rszStart(e, k, 'e');
+  g.ondblclick = gc.ondblclick = () => { delete (LY.big ? LY.hb : LY.h)[k]; layout(); };
+  ge.ondblclick = () => { const d = gOf()[k], def = LY.big ? null : DEF_G[k]; if (def) { d.w = def.w; layout(); } };
+  const gnw = document.createElement('div'); gnw.className = 'rszNWc'; gnw.title = '끌어서 너비·높이 조절 (왼쪽 위)';
+  const gw = document.createElement('div'); gw.className = 'rszW'; gw.title = '끌어서 너비 조절 (왼쪽 가장자리)';
+  const gn = document.createElement('div'); gn.className = 'rszN'; gn.title = '끌어서 높이 조절 (위쪽 가장자리, 아래쪽은 그대로)';
+  gn.onpointerdown = e => rszStart(e, k, 'n'); gn.ondblclick = () => { delete gOf()[k].dy; layout(); };
+  gnw.onpointerdown = e => rszStart(e, k, 'nw'); gw.onpointerdown = e => rszStart(e, k, 'w');
+  gnw.ondblclick = () => { delete (LY.big ? LY.hb : LY.h)[k]; layout(); };
+  el.append(g, gc, ge, gnw, gw, gn);
+  const lb = document.createElement('label'); lb.innerHTML = `<input type="checkbox" id="pk_${k}">${name}`; $('pick').append(lb);
+  lb.querySelector('input').onchange = e => { LY.hide = LY.hide.filter(x => x !== k); if (!e.target.checked) LY.hide.push(k); layout(); };
+}
+for (const id of Object.keys(PRESETS)) $(id).onclick = () => { LY.hide = PRESETS[id].hide.slice(); LY.big = PRESETS[id].big; layout(); };
+// ⓘ next to each setting: tap to read what it does in plain words
+const INFO = [
+  ['pAll', '자주 쓰는 화면 모양을 한 번에 골라요. "스펙트럼 중심"은 스펙트럼을 크게, 덜 쓰는 패널은 숨겨요.'],
+  ['pickBtn', '보이게 할 패널을 하나씩 켜고 끌 수 있어요. 숨긴 패널은 계산도 쉬어서 컴퓨터가 덜 바빠요.'],
+  ['colA', '자동은 창이 넓으면 패널을 나란히, 아주 좁으면 위아래로 쌓아요. 자유 배치는 창이 좁아도 나란히 둬요.'],
+  ['lyReset', '패널 위치와 크기를 처음 상태로 되돌려요. 다른 설정은 그대로예요.'],
+  ['axLog', '로그 축은 낮은 음역을 넓게 보여서 배음과 포먼트를 보기 좋아요. 선형 축은 Hz 간격이 일정해서 고음역이 넓어져요.'],
+  ['f5', '스펙트럼과 스펙트로그램에서 위쪽으로 몇 kHz까지 볼지 정해요. 8 kHz는 치찰음이나 숨소리까지 보여요.'],
+  ['wN', '배음 잘 보기는 배음 하나하나가 또렷한 선으로, 포먼트 띠 보기는 공명이 넓은 띠로 보여요(VoceVista의 좁은/넓은 분석 창).'],
+  ['sM', '모음 차트의 기준점과 포먼트 계산을 남성 또는 여성 평균 목소리에 맞춰요. 모음 차트 안의 남자·여자 목소리 버튼과 같은 설정이에요.'],
+  ['nnK', '음이름을 도·레·미로 볼지 C·D·E로 볼지 골라요. 옆에 다른 쪽 이름도 작게 같이 나와요.'],
+  ['mvS', '부드럽게는 숫자와 선이 덜 흔들리게 잠깐씩 평균을 내요. 빠르게는 반응이 즉각적인 대신 더 흔들려요.'],
+  ['rng', '스펙트로그램의 밝기 범위예요. 낮추면 약한 소리는 어둡게 사라지고 센 배음만 남아요.'],
+  ['zm', '스펙트로그램과 음정 그래프에서 1초를 얼마나 넓게 펼칠지 정해요. 크게 하면 짧은 구간을 자세히 봐요.'],
+  ['noteAx', '스펙트럼 아래쪽에 도3, 도4 같은 음이름 눈금을 같이 보여요. 배음이 어느 음 높이에 있는지 알기 쉬워요.'],
+  ['snapChk', '음정 그래프를 눌러 소리를 낼 때 가장 가까운 반음(도, 도#, 레…)에 딱 맞춰요. 끄면 끄는 대로 미끄러지듯 바뀌어요.'],
+  ['trEx', '성도 그림에서 혀·턱·입술이 움직이는 폭을 몇 배로 크게 그릴지 정해요. 1이면 측정한 포먼트에 맞춘 대략적인 폭, 높일수록 작은 변화도 눈에 잘 띄어요. 측정값은 그대로예요.'],
+  ['spSm', '스펙트럼 선의 잔가시를 얼마나 펼지 정해요. 0이면 분석한 그대로, 높을수록 매끈해져요. 배음 봉우리 높이는 그대로예요.'],
+  ['nrOn', '화면에서 배경 잡음(에어컨, 컴퓨터 소리 등)을 빼고 보여요. 녹음 파일 자체에는 손대지 않아요.'],
+  ['nCap', '소리를 내지 않고 가만히 있을 때 누르면, 그 순간의 배경 잡음을 기억해서 화면에서 더 세게 지워요.'],
+  ['sfChk', '스펙트럼과 평균 스펙트럼에 2–4 kHz 초록 띠를 깔아요. 이 자리에 F3·F4·F5가 모여 생기는 봉우리를 가수 포먼트(싱어스 포먼트)라고 해요. 이 띠 안의 배음이 세면 반주 위로 소리가 뚫고 나가요. 남자 성악가는 보통 2.5–3 kHz, 여자는 더 높고 약하게 나타나요. 끄면 띠만 사라지고 2–4 kHz 에너지 값은 그대로예요.'],
+  ['fmChk', '스펙트럼에서 포먼트(분홍 선) 봉우리를 또렷하게 보여요. 선의 골을 깊게 그리고 각 포먼트 자리에 분홍 띠를 깔아요. 실제 값은 그대로이고 보기만 달라져요.'],
+  ['floorChk', '스펙트럼에 배경 잡음 높이를 회색 점선으로 보여요. 잡음을 배우는 동안 천천히 내려와요.'],
+  ['autoSave', '녹음을 멈추면 바로 파일(원본 webm과 WAV)로 저장해요. 끄면 "WAV 저장"을 눌러야 저장돼요.'],
+  ['dirBtn', '녹음 파일을 저장할 폴더를 한 번 골라 두면 다음부터 그 폴더에 바로 저장해요. 크롬을 다시 켜면 허용을 한 번 더 물을 수 있어요.'],
+  ['keyBtn', '녹음 시작·정지를 키보드 한 키로 할 수 있어요. 스페이스나 화살표처럼 다른 기능에 쓰는 키는 고를 수 없어요.'],
+  ['flY', '실시간처럼 흐르기는 재생할 때 그래프가 마이크처럼 오른쪽에서 흘러 들어와요. 전체 펼쳐 보기는 전체를 펼쳐 두고 커서만 움직여요.'],
+  ['duetChk', '파일을 재생하거나 피아노·모음 차트 소리를 내는 동안 마이크가 켜져 있으면 지금 내 목소리를 주황색으로 함께 보여요. 스피커로 들으면 그 소리가 마이크에 섞이니 이어폰을 쓰면 내 목소리만 깨끗하게 보여요.'],
+  ['dsOver', '스펙트럼에서 내 목소리를 파일 위에 겹쳐 볼지, 위 칸(파일)과 아래 칸(내 목소리)으로 나눠 볼지 골라요.'],
+  ['eqOn', '7개 점으로 특정 Hz를 키우거나 줄여서 들어요. 녹음 재생 소리와 모음 소리에만 걸리고 녹음 파일은 그대로예요.'],
+];
+for (const [id, text] of INFO) {
+  const el = $(id); if (!el) continue;
+  const host = el.closest('.seg') || el.closest('label.sl') || el;
+  const b = document.createElement('button'); b.className = 'infoB'; b.type = 'button'; b.textContent = 'ⓘ'; b.title = text; b.setAttribute('aria-label', '설명 보기'); b.setAttribute('aria-expanded', 'false');
+  const t = document.createElement('p'); t.className = 'infoTxt'; t.hidden = true; t.textContent = text;
+  b.onclick = () => { t.hidden = !t.hidden; b.setAttribute('aria-expanded', !t.hidden); };
+  host.after(b, t);
+}
+$('lyReset').onclick = resetSizes;
+$('colA').onclick = () => { delete LY.cols; layout(); };
+$('col1').onclick = () => { LY.cols = 1; layout(); };
+$('col2').onclick = () => { LY.cols = 2; layout(); };
+$('pickBtn').onclick = () => { const p = $('pick'); p.hidden = !p.hidden; $('pickBtn').setAttribute('aria-expanded', !p.hidden); };
+new ResizeObserver(() => { sizeInner(); dirty = true; }).observe($('sgScroll'));
+layout();
+spSync(); updNoiseUI(); applySettings();
+new ResizeObserver(() => drawEQ()).observe($('eq'));
+
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { cssC.clear(); dirty = true; drawLtas(); });
+new MutationObserver(() => { cssC.clear(); dirty = true; drawLtas(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (micBlocked()) { $('micNote').hidden = false; }
+if (!matchMedia('(pointer:coarse)').matches) $('capWrap').hidden = true;
+
+window.claude?.hot?.snapshot?.(() => ({ S }));
+applySettings(); buildRows(); renderTabs(); renderCompare();
+requestAnimationFrame(frameLoop);
+(async () => {
+  status('예시 소리를 만드는 중…');
+  await loadSamples('A', '예시 · 아 (평소)', synth(false));
+  await loadSamples('B', '예시 · 아 (트왕 느낌)', synth(true));
+  setView('A'); slots.A.cur = Math.round(1.6 * FR); renderCompare();
+  status('지금 보이는 A와 B는 합성한 예시 소리예요. 마이크를 켜거나 녹음 파일을 넣으면 바뀌어요.');
+})();
+}
+</script>
+</body>
+</html>

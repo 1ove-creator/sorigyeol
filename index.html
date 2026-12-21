@@ -23,6 +23,8 @@ select{font-size:16px;max-width:260px}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid #1aa865;outline-offset:2px}
 .primary{background:var(--ink);color:var(--bg)}
+.rwrap{position:relative;display:inline-block}.defTick{position:absolute;bottom:-3px;width:2px;height:7px;background:var(--acc2);border-radius:1px;pointer-events:none}.defBox{display:flex;flex:0 0 100%;width:100%;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:-2px 0 6px}.defBox .defR{padding:0 7px;font-size:13px;line-height:20px;min-height:0}.defBox.off .defR{visibility:hidden}
+.lvlBox{display:inline-flex;align-items:center;gap:6px;width:150px;flex:none}.lvl{position:relative;display:block;width:96px;height:10px;border-radius:5px;background:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.14));overflow:hidden}.lvl i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px}.lvl b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);left:25%}.lvlT{font-size:12px;color:var(--mute);width:46px;font-variant-numeric:tabular-nums}
 #micBtn.on{background:#1aa865;border-color:#1aa865;color:#fff}
 #recBtn.rec{background:#e0302f;border-color:#e0302f;color:#fff}
 #recBtn.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:bl 1s infinite}
@@ -72,7 +74,10 @@ section.card{background:var(--panel);border-radius:14px;padding:12px;border:1px 
 #specCard{grid-area:spec}#sp{width:100%;height:260px;display:block}
 #vowelCard{grid-area:vowel}#vw{width:100%;height:300px;display:block}
 #pn{width:100%;height:150px;display:block;touch-action:none;cursor:pointer;border-radius:6px}
-#vt{width:100%;height:300px;display:block}
+.vcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px}.vcB{min-height:96px}.vcL{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}.vcV{font:700 22px/1.25 "Space Grotesk",Inter,sans-serif;height:30px;white-space:nowrap}.vcV small{font:500 12px Inter,"Noto Sans KR",sans-serif;color:var(--mute)}.vcS{font-size:12px;color:var(--mute);height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcBar{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;height:20px;border-radius:6px;overflow:hidden;font-size:11px;margin:4px 0}.vcBar span{display:flex;align-items:center;justify-content:center;color:var(--ink)}.vcBar span:nth-child(1){background:rgba(224,69,123,.22)}.vcBar span:nth-child(2){background:rgba(26,168,101,.25)}.vcBar span:nth-child(3){background:rgba(120,140,170,.25)}.vcBar2 span:nth-child(1){background:rgba(120,140,170,.25)}.vcBar2 span:nth-child(3){background:rgba(26,168,101,.25)}.vcBar2 span:nth-child(2){background:rgba(224,154,0,.2)}.vcBar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);border-radius:2px;display:none}
+.vcChips{display:flex;gap:6px;margin:6px 0 4px;height:28px}.vcChips span{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--mute)}.vcChips span.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+#vt{width:100%;height:300px;display:block}.vtWrap{position:relative}.vtG{position:absolute;touch-action:none;cursor:ns-resize;display:none}
 .tractList{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.5;color:var(--ink)}.tractList li{margin:2px 0}.tractList b{margin-right:4px}
 #cmpCard{grid-area:cmp}#lt{width:100%;height:220px;display:block}
 .cmpgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
@@ -197,17 +202,19 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
  .cmpgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media(max-width:600px){table{font-size:13px}.seg button{padding:0 9px}}
+#mob[hidden]{display:none}#mob:not([hidden]) + #ver{margin-left:0}#mob{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:12px;font-size:13px}#mob a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}#qrBtn{padding:2px 8px;font-size:12px;min-height:0}#qrPop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);text-align:center}#qrPop svg{display:block;width:160px;height:160px}#qrPop small{display:block;color:#555;font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
 <header>
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
-  <span id="ver">버전 2026-12-21 11:47</span>
+  <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
+  <span id="ver">버전 2026-12-21 12:23</span>
 </header>
 <div class="wrap">
   <div class="bar">
-    <button id="micBtn" class="primary">마이크 켜기</button>
+    <button id="micBtn" class="primary">마이크 켜기</button><span class="lvlBox" title="마이크로 들어오는 소리 크기예요. 세로 줄을 넘으면(초록) 음정을 잡아요."><span id="lvl" class="lvl"><i></i><b></b></span><span id="lvlT" class="lvlT"></span></span>
     <button id="frzBtn" title="실시간 화면을 그 순간 그대로 멈춰요. 마이크는 계속 들어요.">⏸ 화면 멈춤 <kbd>Space</kbd></button>
     <select id="dev" hidden aria-label="마이크 선택"><option value="">기본 마이크</option></select>
     <button id="recBtn" disabled>녹음</button>
@@ -306,13 +313,13 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
       <canvas id="pn"></canvas>
       <div class="bar">
         <button id="pnL" title="한 옥타브 낮은 쪽 보기">◀ 낮게</button><button id="pnR" title="한 옥타브 높은 쪽 보기">높게 ▶</button>
-        <span class="seg" aria-label="건반 소리"><button id="pnP">피아노 소리</button><button id="pnV" title="모음 차트에서 마지막으로 고른 모음(기본 아)으로 소리 내요">모음 소리</button></span>
+        <label class="pnSl" title="건반을 누르면 이 모음으로 그 음을 불러요. 모음 차트에도 '건반' 표시가 붙어요.">건반 소리 <select id="pnSnd"><option value="piano">피아노</option><option value="아">모음 아</option><option value="어">모음 어</option><option value="오">모음 오</option><option value="우">모음 우</option><option value="으">모음 으</option><option value="이">모음 이</option><option value="에">모음 에</option><option value="chart">모음 차트에서 고른 점</option></select></label>
       </div>
       <p class="note">건반을 누르고 있는 동안 그 음이 나고, 마이크나 녹음보다 먼저 분석 화면(스펙트럼·음정 그래프 등)에 보여요. 누른 채 옆 건반으로 밀면 음이 바뀌어요. 민트색 건반은 지금 부르는 음이에요.</p>
     </section>
     <section class="card" id="tractCard">
       <h2>성도 그림 · 어디가 어떤 포먼트를 정하나</h2>
-      <canvas id="vt"></canvas>
+      <div class="vtWrap"><canvas id="vt"></canvas><div id="vtG1" class="vtG" title="위아래로 끌면 F1을 바꾼 모음 소리가 나요"></div><div id="vtG2" class="vtG" title="위아래로 끌면 F2를 바꾼 모음 소리가 나요"></div></div>
       <ol class="tractList">
         <li><b>입술·혀끝 앞 공간</b> 입술을 둥글게 내밀면 포먼트가 전체적으로 내려가고(특히 F2), 옆으로 벌리면 올라가요. F3는 혀끝과 입술 앞쪽 공간에 민감해요.</li>
         <li><b>혀 앞뒤 → F2</b> 혀가 앞으로 오면 F2가 올라가고(이·에), 뒤로 가면 내려가요(우·오).</li>
@@ -322,6 +329,16 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
         <li><b>후두 높이</b> 후두를 내리면 성도가 길어져 포먼트가 전부 조금씩 내려가고, 올리면 올라가요.</li>
       </ol>
       <p class="note">옆에서 본 단순화한 그림이에요. 혀·턱 위치는 지금 F1·F2로, 입술 둥글림은 낮은 F2로 짐작한 대략의 모양이고, 잘 보이도록 움직임을 크게 그려요(⚙ 성도 그림 과장). 인두 너비와 후두 높이는 소리로 정확히 알 수 없어 그림에 반영하지 않아요. 지금 움직이는 부분은 테두리로 표시돼요.</p>
+    </section>
+    <section class="card" id="vcCard">
+      <h2>성대 닫힘 · 마이크로 보는 접촉과 숨</h2>
+      <div class="vcGrid">
+        <div class="vcB"><div class="vcL">H1–H2 <span id="vcHi" class="vcI"></span></div><div class="vcV" id="vcHv">–</div><div class="vcBar"><span>누름</span><span>균형</span><span>바람 섞임</span><i id="vcHm"></i></div><div class="vcS" id="vcHs">소리를 내면 보여요</div></div>
+        <div class="vcB"><div class="vcL">CPPS (배음 또렷함) <span id="vcCi" class="vcI"></span></div><div class="vcV" id="vcCv">–</div><div class="vcBar vcBar2"><span>흐림</span><span>보통</span><span>또렷</span><i id="vcCm"></i></div><div class="vcS" id="vcCs">소리를 내면 보여요</div></div>
+        <div class="vcB"><div class="vcL">소리 시작 <span id="vcOi" class="vcI"></span></div><div class="vcChips"><span id="vcO1">성문 탁</span><span id="vcO2">균형</span><span id="vcO3">바람 먼저</span></div><div class="vcS" id="vcOs">쉬었다가 소리를 내면 보여요</div></div>
+        <div class="vcB"><div class="vcL">길게 끄는 음 <span id="vcSi" class="vcI"></span></div><div class="vcV"><span id="vcSv">–</span> <small id="vcSb"></small></div><div class="vcS">음정 흔들림 <b id="vcSp">–</b> · 크기 흔들림 <b id="vcSr">–</b></div></div>
+      </div>
+      <p class="note">마이크로 짐작한 값이에요. 고음일수록 덜 정확하고, 가장 정확한 성대 접촉 측정은 목에 붙이는 EGG 장비예요.</p>
     </section>
     <section class="card" id="cmpCard">
       <h2>A와 B 비교</h2>
@@ -352,7 +369,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
 </footer>
 <aside id="setPanel" hidden aria-label="설정">
   <div class="sphead"><b>⚙ 설정</b><button id="gearClose" title="닫기">✕</button></div>
-  <section><h3>화면 배치</h3>
+  <section data-p="all"><h3>화면 배치</h3>
 <div id="lay">
 
 <span class="seg" aria-label="화면 배치"><button id="pAll">전체</button><button id="pSpec">스펙트럼 중심</button><button id="pPitch">음정 중심</button><button id="pSg">스펙트로그램 중심</button></span>
@@ -363,44 +380,55 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
 </div>
 <div id="pick" hidden></div>
   </section>
-  <section><h3>표시</h3>
-
-<span class="seg" aria-label="주파수 축"><button id="axLog">로그 축</button><button id="axLin">선형 축</button></span>
-<span class="seg" aria-label="최대 주파수"><button id="f5">5 kHz</button><button id="f8">8 kHz</button></span>
-<span class="seg" aria-label="분석 창"><button id="wN">배음 잘 보기</button><button id="wW">포먼트 띠 보기</button></span>
+  <section data-p="all"><h3>공통 · 모든 칸</h3>
 <span class="seg" aria-label="모음 기준"><button id="sM">남성 기준</button><button id="sF">여성 기준</button></span>
 <span class="seg" aria-label="음이름"><button id="nnK" title="도 레 미로 보여요">음이름 한글</button><button id="nnE" title="C D E로 보여요">영어</button></span>
 <span class="seg" aria-label="움직임"><button id="mvS">부드럽게</button><button id="mvF">빠르게</button></span>
-
-<label class="sl">명암<input id="rng" type="range" min="40" max="100" step="5"></label>
-<label class="sl">확대<input id="zm" type="range" min="0.5" max="8" step="0.5"></label>
-
-<label class="sl"><input type="checkbox" id="noteAx">음이름 눈금</label>
-<label class="sl"><input type="checkbox" id="fmChk">스펙트럼 포먼트 강조</label>
-<label class="sl"><input type="checkbox" id="sfChk">가수 포먼트 띠 (2–4 kHz)</label>
-<label class="sl">성도 그림 과장 <input id="trEx" type="range" min="1" max="3" step="0.5"> <b id="trExV"></b></label>
-<label class="sl" title="음정 그래프를 눌러 소리를 낼 때 반음 단위로 맞춰요"><input type="checkbox" id="snapChk">음정 그래프 누르기: 반음에 맞추기</label>
-<label class="sl" title="선을 얼마나 매끄럽게 펼지 정해요. 0이면 분석한 그대로, 높을수록 잔가시가 줄어요. 배음 봉우리 높이는 그대로예요.">선 부드럽게 <input id="spSm" type="range" min="0" max="100" step="5"> <b id="spSmV"></b></label>
+<p class="hint">남성·여성 기준은 모음 차트, 포먼트 분석 범위, 건반 위치, 성도 그림에 같이 쓰여요.</p>
   </section>
-  <section><h3>잡음</h3>
+  <section data-p="all"><h3>마이크 입력</h3>
+<label class="sl"><input type="checkbox" id="mgAuto">입력 자동 증폭</label>
+<label class="sl">입력 증폭 <input id="mgain" type="range" min="0" max="30" step="1"> <b id="mgainV"></b></label>
+<label class="sl">인식 민감도 <input id="sens" type="range" min="1" max="5" step="1"> <b id="sensV"></b></label>
 <span class="seg" aria-label="잡음"><button id="nrOn">잡음 줄이기</button><button id="nrOff">원음 그대로</button></span>
 <button id="nCap" title="소리 내지 않고 가만히 있을 때 누르면, 그때 들리는 배경 잡음을 기억해서 화면에서 지워요">잡음 셋팅</button>
-<label class="sl" title="스펙트럼에 배경 잡음 높이를 회색 점선으로 보여요"><input type="checkbox" id="floorChk">스펙트럼에 잡음 바닥 점선 보기</label>
 <button id="nAuto" hidden title="셋팅한 잡음을 버리고 자동으로 잡음을 배우는 방식으로 돌아가요">잡음 자동으로</button>
 <p class="hint">잡음 셋팅: 소리 내지 않고 가만히 있을 때 누르면 그 배경 잡음을 화면에서 지워요.</p>
   </section>
-  <section><h3>녹음</h3>
+  <section data-p="sg,spec"><h3>스펙트로그램 · 스펙트럼</h3>
+<span class="seg" aria-label="주파수 축"><button id="axLog">로그 축</button><button id="axLin">선형 축</button></span>
+<span class="seg" aria-label="최대 주파수"><button id="f5">5 kHz</button><button id="f8">8 kHz</button></span>
+<span class="seg" aria-label="분석 창"><button id="wN">배음 잘 보기</button><button id="wW">포먼트 띠 보기</button></span>
+  </section>
+  <section data-p="sg"><h3>스펙트로그램</h3>
+<label class="sl">명암<input id="rng" type="range" min="40" max="100" step="5"></label>
+<label class="sl">확대<input id="zm" type="range" min="0.5" max="8" step="0.5"></label>
+  </section>
+  <section data-p="spec"><h3>스펙트럼</h3>
+<label class="sl"><input type="checkbox" id="fmChk">스펙트럼 포먼트 강조</label>
+<label class="sl"><input type="checkbox" id="sfChk">가수 포먼트 띠 (2–4 kHz)</label>
+<label class="sl"><input type="checkbox" id="noteAx">음이름 눈금</label>
+<label class="sl" title="선을 얼마나 매끄럽게 펼지 정해요. 0이면 분석한 그대로, 높을수록 잔가시가 줄어요. 배음 봉우리 높이는 그대로예요.">선 부드럽게 <input id="spSm" type="range" min="0" max="100" step="5"> <b id="spSmV"></b></label>
+<label class="sl" title="스펙트럼에 배경 잡음 높이를 회색 점선으로 보여요"><input type="checkbox" id="floorChk">스펙트럼에 잡음 바닥 점선 보기</label>
+  </section>
+  <section data-p="pitch"><h3>음정 그래프</h3>
+<label class="sl" title="음정 그래프를 눌러 소리를 낼 때 반음 단위로 맞춰요"><input type="checkbox" id="snapChk">음정 그래프 누르기: 반음에 맞추기</label>
+  </section>
+  <section data-p="tract"><h3>성도 그림</h3>
+<label class="sl">성도 그림 과장 <input id="trEx" type="range" min="1" max="3" step="0.5"> <b id="trExV"></b></label>
+  </section>
+  <section data-p="all"><h3>녹음</h3>
 <label class="sl"><input type="checkbox" id="autoSave">녹음 멈추면 바로 파일로 받기</label>
 <button id="dirBtn">저장 폴더: 다운로드</button>
 <button id="dirReset" hidden title="고른 폴더를 지우고 다운로드 폴더로 돌아가요">✕</button>
 <button id="keyBtn" title="녹음 시작·정지 단축키를 바꿔요">녹음 단축키: R</button>
   </section>
-  <section><h3>재생</h3>
+  <section data-p="all"><h3>재생</h3>
 <span class="seg" aria-label="재생 화면"><button id="flY" title="재생할 때 실시간 마이크처럼 오른쪽에서 흘러 들어와요">실시간처럼 흐르기</button><button id="flN" title="전체를 펼쳐 놓고 커서가 움직여요">전체 펼쳐 보기</button></span>
 <label class="sl" title="녹음이나 파일을 보는 동안 마이크가 켜져 있으면 지금 내 목소리를 주황색으로 겹쳐 보여요"><input type="checkbox" id="duetChk">내 목소리 겹쳐 보기</label>
 <span class="seg" aria-label="스펙트럼에서 내 목소리"><button id="dsOver" title="파일 스펙트럼 위에 내 목소리를 주황색으로 겹쳐 그려요">스펙트럼 겹쳐 보기</button><button id="dsSplit" title="위 칸은 파일, 아래 칸은 내 목소리로 나눠 그려요">위아래 두 칸</button></span>
   </section>
-  <section><h3>필터</h3>
+  <section data-p="all"><h3>필터</h3>
 <div class="eqhead">
 
 <span class="seg" aria-label="필터"><button id="eqOn">켜기</button><button id="eqOff">끄기</button></span>
@@ -580,13 +608,13 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
     const rms = 10 * Math.log10(s / 1024 + 1e-20) + 3.01;
     T.rms[i] = rms;
     const y = yin(x, c);
-    const ok = rms > -60 && y.ap < 0.3 && y.f0 > 62 && y.f0 < 1650; // below 62 Hz is almost always mains hum
+    const ok = rms > (opt.rmsMin ?? -60) && y.ap < (opt.apMax ?? 0.3) && y.f0 > 62 && y.f0 < 1650; // below 62 Hz is almost always mains hum
     T.f0[i] = ok ? y.f0 : 0; T.ap[i] = y.ap;
     T.band[i] = bandDb(P, 2000, 4000, 80, 8000);
     if (ok) { const h = harmonics(P, y.f0, 4); for (let k = 0; k < 4; k++) T.h[i * 4 + k] = h[k]; }
     else for (let k = 0; k < 4; k++) T.h[i * 4 + k] = NaN;
     for (let k = 0; k < 4; k++) T.F[i * 4 + k] = NaN;
-    if (rms > -55) { const L = lpc(x, c, opt.Fc); if (L) for (let k = 0; k < 4 && k < L.F.length; k++) T.F[i * 4 + k] = L.F[k]; }
+    if (rms > (opt.rmsMin ?? -60) + 5) { const L = lpc(x, c, opt.Fc); if (L) for (let k = 0; k < 4 && k < L.F.length; k++) T.F[i * 4 + k] = L.F[k]; }
     const D = opt.wide ? power(x, c, true, bufs.Pw) : P, row = T.spec, o = i * NB;
     for (let k = 0; k < NB; k++) {
       const db = 10 * Math.log10(D[k] + 1e-20) - REF;
@@ -672,7 +700,8 @@ const REF = {
 // easing that moves the same amount per second whatever the redraw rate (tau in ms); FT.dt is the time since the last panel redraw
 const FT = { dt: 16 };
 function ease(tau) { return 1 - Math.exp(-FT.dt / tau); }
-const S = Object.assign({ axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2 }, ls.get('set', {}));
+const SDEF = { axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2, sens: 3, micAuto: true, micGain: 0 };
+const S = Object.assign({}, SDEF, ls.get('set', {}));
 const EQF = [150, 300, 600, 1200, 2400, 3300, 4800];
 if (!Array.isArray(S.eq) || S.eq.length !== 7) S.eq = EQF.map(f => ({ f, g: 0 }));
 const saveSet = () => ls.set('set', S);
@@ -759,7 +788,10 @@ function topOf(T, from, to) {
   return m / 2 - 120;
 }
 function repaint(T) { if (!T) return; T.top = Math.max(-60, topOf(T, 0, T.n)); paint(T, 0, T.n); T.painted = T.n; }
-const opt = () => ({ Fc: S.sex === 'f' ? 5500 : 5000, wide: S.wide });
+// 인식 민감도 1–5: how quiet and how breathy a sound may be and still count as a pitch
+const SENS = { ap: [0.22, 0.27, 0.33, 0.39, 0.46], rms: [-55, -60, -66, -72, -78], m: [12, 9, 6, 4, 3] };
+const sensI = () => Math.max(0, Math.min(4, (S.sens || 3) - 1));
+const opt = () => ({ Fc: S.sex === 'f' ? 5500 : 5000, wide: S.wide, apMax: SENS.ap[sensI()], rmsMin: SENS.rms[sensI()] });
 
 // ---------- noise floor & cleaning ----------
 // The floor is learned only from quiet frames with no pitch, so a held note is never taken for noise.
@@ -785,7 +817,7 @@ function noiseFile(T) {
   if (c >= 10) { for (let k = 0; k < NB; k++) z.P[k] = acc[k] / c; z.nR = rr / c; z.has = true; nfUpdate(z); }
   return z;
 }
-const gateTh = z => Math.min((z && z.has ? z.nR : -70) + 8, -42);
+const gateTh = z => Math.min((z && z.has ? z.nR : -70) + SENS.m[sensI()], -42);
 function gate(T, a, b) {
   const th = gateTh(T.noise);
   for (let i = a; i < b; i++) if (T.f0[i] > 0 && T.rms[i] < th) { T.f0[i] = 0; for (let k = 0; k < 4; k++) T.h[i * 4 + k] = NaN; }
@@ -1017,6 +1049,7 @@ async function micOn() {
         while (p < inp.length - 1) { const k = Math.floor(p), fr = p - k; out.push((k < 0 ? rsState.prev : inp[k]) * (1 - fr) + inp[k + 1] * fr); p += ratio; }
         rsState.pos = p - inp.length; rsState.prev = inp[inp.length - 1]; inp = Float32Array.from(out);
       } else inp = Float32Array.from(inp);
+      micBoost(inp);
       if (!VS) { append(live, inp); pump(live); } // while the vowel chart, piano or pitch graph sounds, that sound is analysed instead of the mic
       else if (micT) { if (micT.n >= micT.cap - 2) micT = newMicT(); append(micT, inp); pump(micT); } // ...and your voice goes to its own take, drawn over it in orange
       if (rec) { append(rec, inp); pump(rec); if (rec.n >= rec.cap) recStop(); }
@@ -1028,6 +1061,28 @@ async function micOn() {
   } catch (e) {
     status(e && e.name === 'NotAllowedError' ? '마이크 사용이 허락되지 않았어요. 브라우저 주소창의 마이크 권한을 확인해 주세요.' : e && e.name === 'NotFoundError' ? '마이크 장치를 찾지 못했어요. 마이크가 연결돼 있는지 확인해 주세요.' : '마이크를 켤 수 없어요. 다른 앱이 마이크를 쓰고 있지 않은지 확인해 주세요.');
   }
+}
+// input boost before analysis: a fixed amount, or automatic so a quiet or distant voice is lifted to a usable level
+const MG = { pk: -30, g: 0, lvl: -100 };
+function micBoost(x) {
+  let p = 0; for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > p) p = a; }
+  const dB = 20 * Math.log10(p + 1e-9), dt = x.length / SR;
+  if (S.micAuto) {
+    if (dB > -70) MG.pk = Math.max(dB, MG.pk - 0.8 * dt); // loudest recent sound, sinking 0.8 dB a second
+    const tgt = Math.max(0, Math.min(30, -12 - MG.pk));
+    MG.g = tgt < MG.g ? tgt : Math.min(tgt, MG.g + 6 * dt); // rises 6 dB a second, drops at once so nothing clips
+  } else MG.g = Math.max(0, Math.min(30, S.micGain || 0));
+  const k = 10 ** (MG.g / 20);
+  if (k !== 1) for (let i = 0; i < x.length; i++) x[i] = Math.max(-1, Math.min(1, x[i] * k));
+  MG.lvl = dB + MG.g;
+}
+function drawLevel() {
+  const el = $('lvl'); if (!el) return;
+  const on = !!ac, th = live ? gateTh(live.noise) : -60, X = d => Math.max(0, Math.min(100, (d + 80) / 80 * 100));
+  const ok = on && MG.lvl > th, key = on ? `${Math.round(X(MG.lvl))}|${Math.round(X(th))}|${ok}|${Math.round(MG.g)}` : 'off';
+  if (el.dataset.k === key) return; el.dataset.k = key;
+  el.querySelector('i').style.width = on ? X(MG.lvl) + '%' : '0'; el.querySelector('i').style.background = ok ? '#1aa865' : '#9a9a9a';
+  el.querySelector('b').style.left = X(th) + '%'; $('lvlT').textContent = on ? `+${Math.round(MG.g)} dB` : '';
 }
 function micOff() {
   if (rec) recStop();
@@ -1724,6 +1779,8 @@ function drawVowel(F, f0) {
     g.globalAlpha = 1; dirty = true;
   }
   if (DU && DU.det && DU.f0 > 0) { const L = DU.det.F; if (ok(L[0], L[1])) { g.lineWidth = 3; g.strokeStyle = ORG; g.fillStyle = 'rgba(255,138,0,.35)'; g.beginPath(); g.arc(X(L[1]), Y(L[0]), 8, 0, 7); g.fill(); g.stroke(); g.font = '700 11px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = ORG; g.textBaseline = 'bottom'; g.fillText('나', X(L[1]) + 10, Y(L[0]) - 6); } }
+  // the vowel the piano keys sing, kept on the chart as a fixed dashed ring
+  { const pv = pnVowelF(); if (pv) { const x = X(pv.f2), y = Y(pv.f1); g.setLineDash([4, 3]); g.strokeStyle = css('--acc2'); g.lineWidth = 2; g.beginPath(); g.arc(x, y, 13, 0, 7); g.stroke(); g.setLineDash([]); g.font = '700 11px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = css('--acc2'); g.textBaseline = 'top'; g.textAlign = 'center'; g.fillText('건반', x, y + 15); g.textAlign = 'start'; } }
   // current point: window median, eased toward its new place on screen
   if (F && ok(F[0], F[1])) {
     const tx = X(F[1]), ty = Y(F[0]);
@@ -1832,9 +1889,9 @@ function frameLoop() {
     if (view !== 'live' || now - lastSlow >= (slowAvg > 6 ? 30 : 0)) {
       FT.dt = Math.max(4, Math.min(120, now - lastSlow)); lastSlow = now; const ts0 = performance.now();
       // hidden panels are skipped: nothing is computed or drawn for them
-      const vP = !$('pitchCard').hidden, vS = !$('specCard').hidden, vR = !$('readCard').hidden, vV = !$('vowelCard').hidden;
+      const vP = !$('pitchCard').hidden, vS = !$('specCard').hidden, vR = !$('readCard').hidden, vV = !$('vowelCard').hidden, vC = !$('vcCard').hidden;
       if (vP) drawPitch();
-      const det = (vS || vR || vV || vP) && T && T.n ? detail(T, curIndex(T)) : null;
+      const det = (vS || vR || vV || vP || vC) && T && T.n ? detail(T, curIndex(T)) : null;
       DU = duetOn() && duT().n && (vS || vR || vV || vP) ? (() => { const L = duT(), d = detail(L, L.n - 1, true); return { det: d, f0: d.f0 }; })() : null;
       duetLine();
       lastDet = det;
@@ -1843,6 +1900,7 @@ function frameLoop() {
       if (vV) drawVowel(F, det ? det.f0 : 0);
       if (!$('pianoCard').hidden) drawPiano();
       if (!$('tractCard').hidden) drawTract(F, det ? det.f0 : 0);
+      drawLevel(); if (vC) drawVC(T, det);
       window.__perf.slow = performance.now() - ts0; slowAvg = slowAvg * 0.9 + window.__perf.slow * 0.1; window.__perf.slowN = (window.__perf.slowN || 0) + 1;
     }
     // the spectrum panel redraws on every screen refresh while the picture is moving (live or replay)
@@ -1901,6 +1959,11 @@ $('fmChk').checked = S.fmEmph; $('fmChk').onchange = e => { S.fmEmph = e.target.
 $('floorChk').checked = S.floorLine; $('floorChk').onchange = e => { S.floorLine = e.target.checked; saveSet(); dirty = true; };
 $('snapChk').checked = S.snap; $('snapChk').onchange = e => { S.snap = e.target.checked; saveSet(); };
 $('noteAx').checked = S.noteAx; $('noteAx').onchange = e => { S.noteAx = e.target.checked; saveSet(); dirty = true; };
+$('sens').value = S.sens; $('sensV').textContent = S.sens;
+$('sens').oninput = e => { S.sens = +e.target.value; $('sensV').textContent = S.sens; saveSet(); dirty = true; };
+$('mgAuto').checked = S.micAuto; $('mgAuto').onchange = e => { S.micAuto = e.target.checked; $('mgain').disabled = S.micAuto; saveSet(); };
+$('mgain').value = S.micGain; $('mgainV').textContent = '+' + S.micGain + ' dB'; $('mgain').disabled = S.micAuto;
+$('mgain').oninput = e => { S.micGain = +e.target.value; $('mgainV').textContent = '+' + S.micGain + ' dB'; saveSet(); };
 $('trEx').value = S.trEx; $('trExV').textContent = '×' + S.trEx;
 $('trEx').oninput = e => { S.trEx = +e.target.value; $('trExV').textContent = '×' + S.trEx; saveSet(); dirty = true; };
 $('spSm').value = S.spSm; $('spSmV').textContent = S.spSm;
@@ -1930,11 +1993,11 @@ const mf = m => 440 * 2 ** ((m - 69) / 12);
 $('pg').addEventListener('pointerdown', e => {
   const m = pgMidi(e); if (m == null) return; e.preventDefault(); $('pg').setPointerCapture(e.pointerId);
   PH = { midi: m }; const hadV = !!lastVowel;
-  if (VS) { VS.st.tf0 = mf(m); } else { const v = lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] }; vowelHoldStart(v.f1, v.f2, mf(m)); }
+  if (VS) { vsSet({ tf0: mf(m) }); } else { const v = lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] }; vowelHoldStart(v.f1, v.f2, mf(m)); }
   const n = nm(Math.round(m)); status(`음정 그래프: ${n.a} (${Math.round(mf(m))} Hz)${S.snap ? '' : ` ${Math.round((m - Math.round(m)) * 100)}센트`}, 모음은 ${hadV ? '모음 차트에서 마지막으로 고른 위치' : '아'}.`);
   dirty = true;
 });
-$('pg').addEventListener('pointermove', e => { if (!PH || !VS) return; const m = pgMidi(e); if (m == null) return; PH.midi = m; VS.st.tf0 = mf(m); dirty = true; });
+$('pg').addEventListener('pointermove', e => { if (!PH || !VS) return; const m = pgMidi(e); if (m == null) return; PH.midi = m; vsSet({ tf0: mf(m) }); dirty = true; });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('pg').addEventListener(ev, () => { if (!PH) return; PH = null; vowelHoldStop(); });
 $('tabA').onclick = () => { if (view === 'A' || !live) saveTo = 'A'; setView('A'); };
 $('tabB').onclick = () => { if (view === 'B' || !live) saveTo = 'B'; setView('B'); };
@@ -2063,6 +2126,7 @@ function ensureOut() {
     let n = pIn; for (const b of eqNodes) { n.connect(b); n = b; }
     n.connect(pac.destination);
     pac.createMediaElementSource(audio).connect(pIn);
+    vsLoadWorklet(pac);
   } catch { pac = null; pIn = null; eqNodes = null; }
   return pac;
 }
@@ -2223,70 +2287,108 @@ function playVowel(f1, f2) {
 }
 // press and hold to keep the vowel sounding; drag while holding and the formants glide with you
 let VS = null;
-// a simple piano-like tone: a few slightly stretched harmonics, each fading at its own rate, with a soft sustain while held
+// a simple piano-like tone: a few slightly stretched harmonics, each fading at its own rate, with a soft sustain while held.
+// A new key ducks the old note out over 4 ms and fades the new one in, so moving across keys makes no click.
 function pianoBlock(st, out, sr) {
-  const T = 1 / sr;
-  if (st.tf0 && st.tf0 !== st.f0) { st.f0 = st.tf0; st.t = 0; } // a new key is a new strike
-  const H = Math.max(1, Math.min(14, Math.floor(7000 / st.f0))), gStep = 1 / (sr * (st.gt > 0 ? 0.004 : 0.18));
+  const T = 1 / sr, H = Math.max(1, Math.min(14, Math.floor(7000 / st.f0))), gStep = 1 / (sr * (st.gt > 0 ? 0.004 : 0.18)), dStep = 1 / (sr * 0.004);
   for (let i = 0; i < out.length; i++) {
-    st.t += T; let y = 0;
-    for (let h = 1; h <= H; h++) {
+    if (st.tf0 && st.tf0 !== st.f0 && st.duck === undefined) st.duck = 1;
+    if (st.duck !== undefined) { st.duck -= dStep; if (st.duck <= 0) { st.duck = undefined; st.f0 = st.tf0; st.t = 0; st.att = 0; } }
+    st.t += T; st.att = Math.min(1, (st.att === undefined ? 1 : st.att) + dStep); let y = 0;
+    const Hn = Math.max(1, Math.min(14, Math.floor(7000 / st.f0)));
+    for (let h = 1; h <= Math.min(H, Hn); h++) {
       const fh = h * st.f0 * Math.sqrt(1 + 0.0004 * h * h); st.phs[h] = (st.phs[h] + fh * T) % 1;
       y += Math.sin(2 * Math.PI * st.phs[h]) / Math.pow(h, 1.1) * (0.3 + 0.7 * Math.exp(-st.t * (0.7 + 0.25 * h)));
     }
     st.gain += st.gt > st.gain ? Math.min(gStep, st.gt - st.gain) : -Math.min(gStep, st.gain - st.gt);
-    out[i] = y * 0.16 * st.gain;
+    out[i] = y * 0.16 * st.gain * (st.duck !== undefined ? st.duck : st.att);
   }
 }
+// sung-vowel source through formant resonators. Formants and pitch glide sample by sample and the filters are
+// recomputed every 16 samples, so dragging on the vowel chart sweeps smoothly instead of stepping (which clicks).
 function vsBlock(st, out, sr) {
   if (st.kind === 'piano') return pianoBlock(st, out, sr);
-  const T = 1 / sr, n = out.length;
-  st.f1 += (st.t1 - st.f1) * 0.35; st.f2 += (st.t2 - st.f2) * 0.35; if (st.tf0) st.f0 += (st.tf0 - st.f0) * 0.4;
-  const vt = S.sex === 'f' ? 1.15 : 1, f3 = Math.max(st.f2 + 450, (2500 + (st.f2 - 1000) * 0.25) * vt), f4 = f3 + 900 * vt;
-  const co = (F, B) => { const C = -Math.exp(-2 * Math.PI * B * T), Bc = 2 * Math.exp(-Math.PI * B * T) * Math.cos(2 * Math.PI * F * T); return [1 - Bc - C, Bc, C]; };
-  const cs = [co(0, 100), co(st.f1, 60 + st.f1 * 0.06), co(st.f2, 70 + st.f2 * 0.04), co(f3, 110), co(f4, 180)];
-  const gStep = 1 / (sr * (st.gt > 0 ? 0.03 : 0.07));
+  const T = 1 / sr, n = out.length, vt = st.vt || 1, gl = 1 - Math.exp(-1 / (sr * 0.03)), gStep = 1 / (sr * (st.gt > 0 ? 0.03 : 0.07));
+  const co = (F, B, o) => { const C = -Math.exp(-2 * Math.PI * B * T), Bc = 2 * Math.exp(-Math.PI * B * T) * Math.cos(2 * Math.PI * F * T); o[0] = 1 - Bc - C; o[1] = Bc; o[2] = C; };
+  if (!st.cs) st.cs = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (let i = 0; i < n; i++) {
+    st.f1 += (st.t1 - st.f1) * gl; st.f2 += (st.t2 - st.f2) * gl; if (st.tf0) st.f0 += (st.tf0 - st.f0) * gl;
+    if ((st.cc = (st.cc || 0) + 1) >= 16 || !st.csOk) {
+      st.cc = 0; st.csOk = true; const f3 = Math.max(st.f2 + 450, (2500 + (st.f2 - 1000) * 0.25) * vt), f4 = f3 + 900 * vt;
+      co(0, 100, st.cs[0]); co(st.f1, 60 + st.f1 * 0.06, st.cs[1]); co(st.f2, 70 + st.f2 * 0.04, st.cs[2]); co(f3, 110, st.cs[3]); co(f4, 180, st.cs[4]);
+    }
     st.t += T; const vib = 1 + 0.012 * Math.sin(2 * Math.PI * 5.2 * st.t) * Math.min(1, st.t / 0.3);
     st.ph += st.f0 * vib * T; let x = 0; if (st.ph >= 1) { st.ph -= 1; x = 60; }
     st.seed = (st.seed * 16807) % 2147483647; x += (st.seed / 2147483647 - 0.5) * 0.02;
     let y = x;
-    for (let k = 0; k < 5; k++) { const z = st.z[k], [A, B, C] = cs[k]; const v = A * y + B * z[0] + C * z[1]; z[1] = z[0]; z[0] = v; y = v; }
+    for (let k = 0; k < 5; k++) { const z = st.z[k], c = st.cs[k]; const v = c[0] * y + c[1] * z[0] + c[2] * z[1]; z[1] = z[0]; z[0] = v; y = v; }
     const rad = y - st.prev; st.prev = y;
     const a = Math.abs(rad); st.pk = a > st.pk ? a : st.pk * 0.99995; // level follower so every vowel comes out about as loud
     st.gain += st.gt > st.gain ? Math.min(gStep, st.gt - st.gain) : -Math.min(gStep, st.gain - st.gt);
     out[i] = rad / Math.max(st.pk, 1e-6) * 0.3 * st.gain;
   }
 }
+// The reference sound runs on the browser's audio thread (AudioWorklet), so drawing and analysis on the page can't
+// interrupt it; that interruption was what made it crackle. Older browsers fall back to the page thread with a larger buffer.
+let vsWorklet = null; // null: not tried, a Promise while loading, true when ready, false if unavailable
+function vsLoadWorklet(ctx) {
+  if (vsWorklet !== null || !ctx.audioWorklet) { if (!ctx.audioWorklet) vsWorklet = false; return; }
+  const src = `${pianoBlock.toString()}\n${vsBlock.toString()}
+class VSProc extends AudioWorkletProcessor {
+  constructor() { super(); this.st = null; this.buf = new Float32Array(1024); this.bn = 0; this.port.onmessage = e => { const m = e.data; if (m.start) this.st = m.start; else if (this.st) Object.assign(this.st, m); }; }
+  process(_, outs) {
+    const out = outs[0][0], st = this.st; if (!st) { out.fill(0); return true; }
+    vsBlock(st, out, sampleRate); st.blocks++;
+    for (let i = 0; i < out.length; i++) { this.buf[this.bn++] = out[i]; if (this.bn === this.buf.length) { this.port.postMessage({ data: this.buf, f0: st.f0, f1: st.f1, f2: st.f2, gain: st.gain, blocks: st.blocks }, [this.buf.buffer]); this.buf = new Float32Array(1024); this.bn = 0; } }
+    if (st.gt === 0 && st.gain <= 0) { this.port.postMessage({ done: true }); return false; }
+    return true;
+  }
+}
+registerProcessor('vs-proc', VSProc);`;
+  const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+  vsWorklet = ctx.audioWorklet.addModule(url).then(() => { vsWorklet = true; }, () => { vsWorklet = false; });
+}
+// set up the sound output (and load the reference-sound worklet) on the first touch or click anywhere, so it is ready before a key or the vowel chart is pressed
+addEventListener('pointerdown', () => ensureOut(), { capture: true, once: true });
+window.__aud = () => ({ ctx: pac, inp: pIn, wk: vsWorklet }); // for automated checks
+function vsSet(m) { if (!VS) return; Object.assign(VS.st, m); if (VS.port) VS.port.postMessage(m); }
 let lastVowel = null, PH = null; // PH: pitch-graph hold {midi}
 function vowelHoldStart(f1, f2, f0in, kind) {
   const ctx = ensureOut(); if (!ctx) { status('이 브라우저에서는 소리를 낼 수 없어요.'); return; }
   if (VS) vowelHoldStop(true);
   const now = performance.now(), f0 = f0in || (S.sex === 'f' ? 220 : 130.8); // the chosen voice's usual pitch: 도3 for male, 라3 for female
   if (kind !== 'piano') lastVowel = { f1, f2 };
-  const st = { f1, f2, t1: f1, t2: f2, f0, tf0: f0, ph: 0.999, prev: 0, z: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], gain: 0, gt: 1, pk: 0, seed: 7, t: 0, blocks: 0, kind: kind || 'vowel', phs: new Float64Array(16) };
-  const node = ctx.createScriptProcessor(1024, 1, 1);
+  const st = { f1, f2, t1: f1, t2: f2, f0, tf0: f0, ph: 0.999, prev: 0, z: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], gain: 0, gt: 1, pk: 0, seed: 7, t: 0, blocks: 0, kind: kind || 'vowel', phs: new Float64Array(16), vt: S.sex === 'f' ? 1.15 : 1 };
   const ratio = ctx.sampleRate / SR; let rp = 0, rprev = 0;
-  node.onaudioprocess = e => {
-    const out = e.outputBuffer.getChannelData(0); vsBlock(st, out, ctx.sampleRate); st.blocks++;
-    if (VS && VS.st === st && live) { // resample to the analysis rate and feed the live picture
-      const res = []; let p = rp; while (p < out.length - 1) { const k = Math.floor(p), fr = p - k; res.push((k < 0 ? rprev : out[k]) * (1 - fr) + out[k + 1] * fr); p += ratio; }
-      rp = p - out.length; rprev = out[out.length - 1];
-      append(live, Float32Array.from(res)); pump(live); dirty = true;
-    }
-    if (st.gt === 0 && st.gain <= 0) { node.onaudioprocess = null; try { node.disconnect(); } catch { } }
+  const feed = out => { // resample to the analysis rate and feed the live picture
+    if (!(VS && VS.st === st && live)) return;
+    const res = []; let p = rp; while (p < out.length - 1) { const k = Math.floor(p), fr = p - k; res.push((k < 0 ? rprev : out[k]) * (1 - fr) + out[k + 1] * fr); p += ratio; }
+    rp = p - out.length; rprev = out[out.length - 1];
+    append(live, Float32Array.from(res)); pump(live); dirty = true;
   };
+  let node, port = null;
+  if (vsWorklet === true) {
+    node = new AudioWorkletNode(ctx, 'vs-proc', { numberOfInputs: 0, outputChannelCount: [1] }); port = node.port;
+    port.onmessage = e => { const m = e.data; if (m.done) { try { node.disconnect(); } catch { } return; } st.f0 = m.f0; st.f1 = m.f1; st.f2 = m.f2; st.gain = m.gain; st.blocks = m.blocks; feed(m.data); };
+    port.postMessage({ start: st });
+  } else {
+    node = ctx.createScriptProcessor(2048, 1, 1);
+    node.onaudioprocess = e => {
+      const out = e.outputBuffer.getChannelData(0); vsBlock(st, out, ctx.sampleRate); st.blocks++; feed(out);
+      if (st.gt === 0 && st.gain <= 0) { node.onaudioprocess = null; try { node.disconnect(); } catch { } }
+    };
+  }
   node.connect(pIn);
   if (!live) { live = newTake('실시간', SR * 70, Math.floor(SR * 60 / HOP)); live.t0 = 0; live.noise = mkNoise(); renderTabs(); }
   if (view !== 'live') { audio.pause(); setView('live'); }
-  VS = { st, node }; window.__vs = st;
+  VS = { st, node, port }; window.__vs = st;
   micT = ac ? newMicT() : null; // your voice keeps being analysed on its own while the reference sound plays
   if (!f0in) vClick = { f1, f2, t: now, hold: true }; dirty = true;
   if (f0in) return;
   status(`모음 소리: 누르고 있는 동안 계속 나요.${ac && S.duet ? ' 마이크의 내 목소리는 주황으로 같이 보여요(이어폰을 쓰면 섞이지 않아요).' : ''} 음높이 ${noteOf(f0).a} (${Math.round(f0)} Hz)${S.eqOn && S.eq.some(p => p.g) ? ', 필터 적용' : ''}.`);
 }
-function vowelHoldMove(f1, f2) { if (!VS) return; VS.st.t1 = f1; VS.st.t2 = f2; lastVowel = { f1, f2 }; vClick = { f1, f2, t: performance.now(), hold: true }; dirty = true; }
-function vowelHoldStop() { if (!VS) return; VS.st.gt = 0; VS = null; if (vClick) { vClick.hold = false; vClick.t = performance.now(); } dirty = true; setTimeout(() => { dirty = true; }, 2100); }
+function vowelHoldMove(f1, f2) { if (!VS) return; vsSet({ t1: f1, t2: f2 }); lastVowel = { f1, f2 }; vClick = { f1, f2, t: performance.now(), hold: true }; dirty = true; }
+function vowelHoldStop() { if (!VS) return; vsSet({ gt: 0 }); VS = null; if (vClick) { vClick.hold = false; vClick.t = performance.now(); } dirty = true; setTimeout(() => { dirty = true; }, 2100); }
 function vwFormants(e) {
   const c = $('vw'), r = c.getBoundingClientRect(), W = c.clientWidth, H = c.clientHeight, pad = 28;
   const vx = (e.clientX - r.left - pad) / (W - pad - 10), vy = (e.clientY - r.top - 10) / (H - 34);
@@ -2294,11 +2396,12 @@ function vwFormants(e) {
 }
 $('vw').addEventListener('pointerdown', e => { const p = vwFormants(e); if (!p.inside) return; e.preventDefault(); $('vw').setPointerCapture(e.pointerId); vowelHoldStart(p.f1, p.f2); });
 $('vw').addEventListener('pointermove', e => { if (!VS) return; const p = vwFormants(e); vowelHoldMove(p.f1, p.f2); });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('vw').addEventListener(ev, () => vowelHoldStop());
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('vw').addEventListener(ev, () => { if (VS && VS.st.kind === 'vowel' && !PK && !TB && lastVowel) { S.pnF = { f1: Math.round(lastVowel.f1), f2: Math.round(lastVowel.f2) }; saveSet(); } vowelHoldStop(); });
 
 // ---------- vocal tract picture: which part of the tract mostly sets which formant ----------
 // Side view, simplified. The tongue hump is placed from the measured F1 (height) and F2 (front/back), as on the vowel chart: an estimate, not an image.
 const TR = { r1: 0.5, r2: 0.5, f1: 0, f2: 0, m1: 0, m2: 0 };
+let TRG = null, TB = null; // gauge geometry; the gauge being dragged {k, f1, f2}
 function drawTract(F, f0) {
   const c = $('vt'), [g, W, H] = fit(c); g.clearRect(0, 0, W, H);
   if (W < 160 || H < 160) return;
@@ -2370,6 +2473,10 @@ function drawTract(F, f0) {
   };
   gauge(gx, 'F1', has || TR.f1 ? TR.f1 : 0, R1, cF1, act === 3, '아', '이·우');
   gauge(gx + 40, 'F2', has || TR.f2 ? TR.f2 : 0, R2, cF2, act === 2, '이', '우·오');
+  // the two gauges are also handles: press and drag one to hear a vowel with that F1 or F2 (see the tract handles below)
+  TRG = { gx, gTop, gBot, R1, R2 };
+  for (const [k, x] of [[1, gx], [2, gx + 40]]) { const el = $('vtG' + k), css2 = `left:${x - 10}px;top:${gTop - 12}px;width:34px;height:${gBot - gTop + 24}px;display:block`; if (el.dataset.g !== css2) { el.style.cssText = css2; el.dataset.g = css2; } }
+  if (TB) for (const [k, x, rng, col] of [[1, gx, R1, cF1], [2, gx + 40, R2, cF2]]) { const v = k === 1 ? TB.f1 : TB.f2, y = gBot - cl((v - rng[0]) / (rng[1] - rng[0]), 0, 1) * (gBot - gTop); g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.arc(x + 7, y, 9, 0, 7); g.stroke(); if (k === TB.k) { g.font = '700 11px Inter, sans-serif'; g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(Math.round(v), x + 20, y); } }
   // legend: what each numbered part does when you move it
   if (legend) {
     const L = [['1', '#8a5cf6', '입술', '둥글게 내밀면 → 전부 ↓ (특히 F2)'], ['2', cF2, '혀 앞뒤', '앞으로 → F2 ↑ · 뒤로 → F2 ↓'], ['3', cF1, '턱·혀 높이', '더 벌림 → F1 ↑ · 다묾 → F1 ↓'], ['4', '#1a9a8a', '인두(목 안)', '좁히면 → F1 ↑ F2 ↓ · 넓히면 반대'], ['5', '#c98a00', '후두 바로 위', '좁히면 → 3 kHz 가수 포먼트 ↑'], ['6', '#777', '후두 높이', '내리면 → 전부 ↓ (어두운 소리)']];
@@ -2396,6 +2503,90 @@ function drawTract(F, f0) {
   } else { g.font = '600 13px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = mute; g.fillText('소리를 내면 혀·턱·입술 모양(대략)이 움직이고, 여기에 지금 상태와 바꾸는 법이 나와요.', 6, 12); }
   g.font = '500 11px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = mute; g.textBaseline = 'bottom';
   g.fillText(fit1(`움직임을 ${ex}배 과장한 대략 그림이에요 (⚙에서 조절)`, g.font), 6, H - 3);
+}
+// dragging the F1 or F2 gauge plays a vowel with that formant; it feeds the analysis like a live voice, so the tract, vowel chart and spectrum all follow
+function tbVal(k, e) { const r = $('vt').getBoundingClientRect(), y = e.clientY - r.top, rng = k === 1 ? TRG.R1 : TRG.R2, u = Math.max(0, Math.min(1, (TRG.gBot - y) / (TRG.gBot - TRG.gTop))); return rng[0] + u * (rng[1] - rng[0]); }
+for (const k of [1, 2]) {
+  const el = $('vtG' + k);
+  el.addEventListener('pointerdown', e => {
+    if (!TRG) return; e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const ref = lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] };
+    TB = { k, f1: TR.f1 > 0 ? TR.f1 : ref.f1, f2: TR.f2 > 0 ? TR.f2 : ref.f2 }; TB[k === 1 ? 'f1' : 'f2'] = tbVal(k, e);
+    vowelHoldStart(TB.f1, TB.f2);
+  });
+  el.addEventListener('pointermove', e => { if (!TB || TB.k !== k || !VS) return; TB[k === 1 ? 'f1' : 'f2'] = tbVal(k, e); vowelHoldMove(TB.f1, TB.f2); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { if (!TB || TB.k !== k) return; TB = null; vowelHoldStop(); dirty = true; });
+}
+// ---------- 성대 닫힘: what a microphone can tell about vocal-fold closure and breath ----------
+// H1–H2 (breathy vs pressed), a smoothed cepstral peak prominence (how clear the harmonics stand over noise),
+// the kind of the last voice onset, and how steady and how long the current held note is.
+const VC = { h12: null, cpp: null, key: '', best: 0 };
+function vcCpp(T, i) { // cepstral peak prominence of the spectrum averaged over ~5 frames, in dB
+  const a = Math.max(0, i - 4), K = NB - 1, L = new Float64Array(K);
+  let c = 0; for (let j = a; j <= i; j++) { if (!(T.rms[j] > -90)) continue; const o = j * NB; for (let k = 1; k <= K; k++) L[k - 1] += 10 * Math.log10(PW[T.spec[o + k]] + 1e-20); c++; }
+  if (!c) return null;
+  for (let k = 0; k < K; k++) L[k] /= c;
+  const q0 = 1 / 880, q1 = 1 / 60, dq = 0.0001, n = Math.floor((q1 - q0) / dq), C = new Float64Array(n), Q = new Float64Array(n);
+  if (!VC.cos) { VC.cos = new Float32Array(n * K); for (let m = 0; m < n; m++) { const w = 2 * Math.PI * BW * (q0 + m * dq); for (let k = 0; k < K; k++) VC.cos[m * K + k] = Math.cos(w * (k + 1)); } }
+  for (let m = 0; m < n; m++) { const o = m * K; let s = 0; for (let k = 0; k < K; k++) s += L[k] * VC.cos[o + k]; C[m] = s / K; Q[m] = q0 + m * dq; }
+  const Cs = C.map((_, m) => { let s = 0, w = 0; for (let d = -2; d <= 2; d++) { const v = C[m + d]; if (v !== undefined) { s += v; w++; } } return s / w; }); // smooth along quefrency
+  let sx = 0, sy = 0, sxx = 0, sxy = 0; for (let m = 0; m < n; m++) { sx += Q[m]; sy += Cs[m]; sxx += Q[m] * Q[m]; sxy += Q[m] * Cs[m]; }
+  const sl = (n * sxy - sx * sy) / (n * sxx - sx * sx), ic = (sy - sl * sx) / n;
+  let bm = 0; for (let m = 1; m < n; m++) if (Cs[m] > Cs[bm]) bm = m;
+  return (Cs[bm] - (ic + sl * Q[bm])) * 8; // scaled so a clear voice reads about 10 or more and plain noise about 4
+}
+function vcOnset(T, i) { // the last time voicing started after a pause, and how it started
+  let j = i; while (j > 0 && T.f0[j] > 0) j--;
+  let v = -1;
+  for (let k = Math.min(i, j + 1); k > Math.max(0, i - FR * 12); k--) { if (T.f0[k] > 0 && !(T.f0[k - 1] > 0) && !(T.f0[k - 2] > 0) && !(T.f0[k - 3] > 0)) { v = k; break; } }
+  if (v < 0) return null;
+  const x = T.x, step = Math.round(SR * 0.002), cV = v * HOP, from = Math.max(0, cV - Math.round(SR * 0.3)), to = Math.min(T.len - 1, cV + Math.round(SR * 0.2));
+  const env = [], t0 = from; for (let p = from; p + step < to; p += step) { let s = 0; for (let q = p; q < p + step; q++) { const u = x[q] || 0; s += u * u; } env.push(10 * Math.log10(s / step + 1e-20)); }
+  if (env.length < 20) return null;
+  const head = env.slice(0, Math.max(10, Math.round(env.length * 0.3))).sort((p, q) => p - q), floor = head[head.length >> 1], peak = Math.max(...env);
+  if (peak - floor < 15) return null;
+  // energy that starts well before the voice reaches its level is breath; how fast the voice itself rises tells a hard start from a soft one
+  const st = env.findIndex(e => e > floor + 10), vs = env.findIndex(e => e > peak - 12), r10 = env.findIndex(e => e > peak - 20), r90 = env.findIndex(e => e > peak - 3);
+  const pre = (vs - st) * 2, rise = (r90 - r10) * 2; // ms of quieter sound before the voice; ms to rise from −20 dB to −3 dB of the peak
+  const kind = pre > 70 ? 'breath' : rise < 14 ? 'hard' : 'soft';
+  return { i: v, kind, pre, rise };
+}
+function vcSustain(T, i) { // the current or last held note: how long, and how steady in pitch and loudness over its last second
+  let e = i; while (e > 0 && !(T.f0[e] > 0) && i - e < FR * 0.5) e--;
+  if (!(T.f0[e] > 0)) return null;
+  let s = e; while (s > 0 && (T.f0[s - 1] > 0 || T.f0[s - 2] > 0)) s--;
+  const dur = (e - s + 1) / FR, a = Math.max(s, e - Math.round(FR));
+  const c = [], r = []; for (let k = a; k <= e; k++) if (T.f0[k] > 0) { c.push(1200 * Math.log2(T.f0[k] / 440)); r.push(T.rms[k]); }
+  const sd = v => { const m = v.reduce((p, q) => p + q, 0) / v.length; return Math.sqrt(v.reduce((p, q) => p + (q - m) ** 2, 0) / v.length); };
+  return { dur, live: e === i || i - e < 3, pSd: c.length > 5 ? sd(c) : null, rSd: r.length > 5 ? sd(r) : null };
+}
+function drawVC(T, det) {
+  if ($('vcCard').hidden) return;
+  const i = T && T.n ? curIndex(T) : -1, k = ease(150), set = (id, t) => { const el = $(id); if (el.textContent !== t) el.textContent = t; };
+  const mark = (id, u) => { const el = $(id), v = u === null ? 'none' : `calc(${Math.max(0, Math.min(1, u))} * (100% - 4px))`; if (el.dataset.v !== v) { el.dataset.v = v; if (u === null) el.style.display = 'none'; else { el.style.display = 'block'; el.style.left = v; } } };
+  // H1–H2
+  const h = det && det.f0 > 0 && det.hs && det.hs.length > 1 && isFinite(det.hs[0]) && isFinite(det.hs[1]) ? det.hs[0] - det.hs[1] : null;
+  if (h !== null) VC.h12 = VC.h12 === null || !flowing() ? h : VC.h12 + (h - VC.h12) * k; else if (det && !(det.f0 > 0)) VC.h12 = null;
+  set('vcHv', VC.h12 === null ? '–' : `${VC.h12 > 0 ? '+' : ''}${VC.h12.toFixed(1)} dB`);
+  set('vcHs', VC.h12 === null ? '소리를 내면 보여요' : VC.h12 < 0 ? '누르는 쪽 (닫힘 강함)' : VC.h12 > 8 ? '바람 섞인 쪽 (닫힘 약함)' : '균형 잡힌 닫힘');
+  mark('vcHm', VC.h12 === null ? null : (VC.h12 + 8) / 24);
+  // CPPS (computed at most every other redraw; it is the heaviest number here)
+  if (T && i >= 0 && det && det.f0 > 0) { const key = `${T.name}|${i}`; if (key !== VC.key) { VC.key = key; const c = vcCpp(T, i); if (c !== null) VC.cpp = VC.cpp === null || !flowing() ? c : VC.cpp + (c - VC.cpp) * 0.3; } }
+  else if (det && !(det.f0 > 0)) VC.cpp = null;
+  set('vcCv', VC.cpp === null ? '–' : `${VC.cpp.toFixed(1)} dB`);
+  set('vcCs', VC.cpp === null ? '소리를 내면 보여요' : VC.cpp < 6 ? '흐린 편 (숨 새거나 고르지 않음)' : VC.cpp < 11 ? '보통' : '또렷함');
+  mark('vcCm', VC.cpp === null ? null : VC.cpp / 20);
+  // onset
+  const on = T && i >= 0 ? vcOnset(T, i) : null;
+  for (const [kd, id] of [['hard', 'vcO1'], ['soft', 'vcO2'], ['breath', 'vcO3']]) $(id).classList.toggle('on', !!on && on.kind === kd);
+  set('vcOs', on ? `${((i - on.i) / FR).toFixed(0)}초 전 · 소리 전 숨 ${Math.max(0, Math.round(on.pre))}ms · 올라오는 시간 ${Math.max(0, Math.round(on.rise))}ms` : '쉬었다가 소리를 내면 보여요');
+  // sustain
+  const su = T && i >= 0 ? vcSustain(T, i) : null;
+  if (su && su.live && view === 'live') VC.best = Math.max(VC.best, su.dur);
+  set('vcSv', su ? `${su.dur.toFixed(1)}초` : '–');
+  set('vcSb', VC.best ? `이번 최고 ${VC.best.toFixed(1)}초` : '');
+  set('vcSp', su && su.pSd !== null ? `±${Math.round(su.pSd)}센트` : '–');
+  set('vcSr', su && su.rSd !== null ? `±${su.rSd.toFixed(1)} dB` : '–');
 }
 // ---------- piano keyboard: press to hear a note; while held it feeds the analysis ahead of the mic or a recording ----------
 const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
@@ -2439,22 +2630,27 @@ function pianoKey(e) {
   }
   return G.wh[i];
 }
+// the piano can sing a chosen vowel: a fixed one (아, 어, …) or the last point picked on the vowel chart
+function pnVowelF() {
+  const k = S.pnSound; if (!k || k === 'piano') return null;
+  if (k === 'chart') return S.pnF || lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] };
+  const r = REF[S.sex][k] || REF[S.sex]['아']; return { f1: r[0], f2: r[1] };
+}
 function pianoStart(m) {
-  const v = lastVowel || { f1: REF[S.sex]['아'][0], f2: REF[S.sex]['아'][1] };
-  PK = { m }; vowelHoldStart(v.f1, v.f2, mf(m), S.pnSound === 'vowel' ? 'vowel' : 'piano'); drawPiano();
-  status(`${nm(m).a} · ${Math.round(mf(m))} Hz ${S.pnSound === 'vowel' ? '모음 소리' : '피아노 소리'}: 누르고 있는 동안 분석 화면에 먼저 보여요.`);
+  const v = pnVowelF();
+  PK = { m }; vowelHoldStart(v ? v.f1 : 500, v ? v.f2 : 1500, mf(m), v ? 'vowel' : 'piano'); drawPiano();
+  status(`${nm(m).a} · ${Math.round(mf(m))} Hz ${v ? `모음 ${S.pnSound === 'chart' ? '(차트에서 고른 점)' : S.pnSound} 소리` : '피아노 소리'}: 누르고 있는 동안 분석 화면에 먼저 보여요.`);
 }
 $('pn').addEventListener('pointerdown', e => { const m = pianoKey(e); if (m == null) return; e.preventDefault(); $('pn').setPointerCapture(e.pointerId); pianoStart(m); });
-$('pn').addEventListener('pointermove', e => { if (!PK || !VS) return; const m = pianoKey(e); if (m == null || m === PK.m) return; PK.m = m; VS.st.tf0 = mf(m); drawPiano(); });
+$('pn').addEventListener('pointermove', e => { if (!PK || !VS) return; const m = pianoKey(e); if (m == null || m === PK.m) return; PK.m = m; vsSet({ tf0: mf(m) }); drawPiano(); });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('pn').addEventListener(ev, () => { if (!PK) return; PK = null; vowelHoldStop(); drawPiano(); });
 $('pnL').onclick = () => { S.pnShift = (S.pnShift || 0) - 1; saveSet(); drawPiano(); };
 $('pnR').onclick = () => { S.pnShift = (S.pnShift || 0) + 1; saveSet(); drawPiano(); };
-const pnUI = () => { $('pnP').setAttribute('aria-pressed', S.pnSound !== 'vowel'); $('pnV').setAttribute('aria-pressed', S.pnSound === 'vowel'); };
-$('pnP').onclick = () => { S.pnSound = 'piano'; saveSet(); pnUI(); }; $('pnV').onclick = () => { S.pnSound = 'vowel'; saveSet(); pnUI(); };
-pnUI();
+if (S.pnSound === 'vowel') S.pnSound = 'chart'; // older setting
+$('pnSnd').value = S.pnSound || 'piano'; $('pnSnd').onchange = e => { S.pnSound = e.target.value; saveSet(); dirty = true; };
 
 // ---- 화면 배치 ----
-const PANELS = [['sg', 'sgCard', '스펙트로그램'], ['read', 'readCard', '음정 숫자'], ['spec', 'specCard', '스펙트럼'], ['pitch', 'pitchCard', '음정 그래프'], ['vowel', 'vowelCard', '모음 차트'], ['piano', 'pianoCard', '피아노 건반'], ['tract', 'tractCard', '성도 그림'], ['cmp', 'cmpCard', 'A·B 비교']];
+const PANELS = [['sg', 'sgCard', '스펙트로그램'], ['read', 'readCard', '음정 숫자'], ['spec', 'specCard', '스펙트럼'], ['pitch', 'pitchCard', '음정 그래프'], ['vowel', 'vowelCard', '모음 차트'], ['piano', 'pianoCard', '피아노 건반'], ['tract', 'tractCard', '성도 그림'], ['vc', 'vcCard', '성대 닫힘'], ['cmp', 'cmpCard', 'A·B 비교']];
 const PRESETS = {
   pAll: { hide: [], big: null },
   pSpec: { hide: ['sg', 'cmp'], big: 'spec' },
@@ -2469,8 +2665,8 @@ for (const old of ['col', 'order', 'colR', 'bigSide']) delete LY[old]; // earlie
 // Panels are placed in stacking order (o): each one sits just below whatever already occupies its columns,
 // so changing one panel's size only pushes its neighbours along; they keep their own sizes.
 const GC = 24, GAP = 14;
-const RSZ = { sg: 'sgScroll', read: 'readCard', spec: 'sp', pitch: 'pg', vowel: 'vw', piano: 'pn', tract: 'vt', cmp: 'lt' }; // what a height drag resizes
-const DEF_G = { sg: { x: 0, w: 15, o: 0 }, read: { x: 15, w: 9, o: 1 }, spec: { x: 15, w: 9, o: 2 }, pitch: { x: 0, w: 15, o: 3 }, vowel: { x: 15, w: 9, o: 4 }, piano: { x: 0, w: 15, o: 3.5 }, tract: { x: 15, w: 9, o: 4.5 }, cmp: { x: 0, w: 24, o: 5 } };
+const RSZ = { sg: 'sgScroll', read: 'readCard', spec: 'sp', pitch: 'pg', vowel: 'vw', piano: 'pn', tract: 'vt', vc: 'vcCard', cmp: 'lt' }; // what a height drag resizes
+const DEF_G = { sg: { x: 0, w: 15, o: 0 }, read: { x: 15, w: 9, o: 1 }, spec: { x: 15, w: 9, o: 2 }, pitch: { x: 0, w: 15, o: 3 }, vowel: { x: 15, w: 9, o: 4 }, piano: { x: 0, w: 15, o: 3.5 }, tract: { x: 15, w: 9, o: 4.5 }, vc: { x: 0, w: 15, o: 3.8 }, cmp: { x: 0, w: 24, o: 5 } };
 const PKEYS = PANELS.map(p => p[0]), CARD = k => $(PANELS.find(p => p[0] === k)[1]), PNAME = k => PANELS.find(p => p[0] === k)[2];
 const lyMode = () => LY.big ? 'b:' + LY.big : 'n';
 function gOf(mode = lyMode()) {
@@ -2645,7 +2841,9 @@ for (const [k, id, name] of PANELS) {
   const mv = document.createElement('button'); mv.className = 'mvB'; mv.textContent = '⠿ 옮기기'; mv.title = name + ' 끌어서 위치 옮기기';
   mv.onpointerdown = e => mvStart(e, k); mv.onclick = e => e.preventDefault();
   const h2 = el.querySelector('h2'); if (h2) { h2.classList.add('mvH'); h2.title = '제목줄을 끌어서 위치를 옮길 수 있어요'; h2.onpointerdown = e => mvStart(e, k); }
-  t.append(mv, b, h); el.prepend(t);
+  const sec = [...document.querySelectorAll('#setPanel section[data-p]')].find(x => x.dataset.p.split(',').includes(k));
+  if (sec) { const gs = document.createElement('button'); gs.textContent = '⚙'; gs.title = name + ' 설정'; gs.onclick = () => { setPanel(true); requestAnimationFrame(() => sec.scrollIntoView({ block: 'start' })); }; t.append(mv, gs, b, h); } else t.append(mv, b, h);
+  el.prepend(t);
   const g = document.createElement('div'); g.className = 'rsz'; g.title = '끌어서 높이 조절 (두 번 누르면 원래대로)';
   const gc = document.createElement('div'); gc.className = 'rszC'; gc.title = '끌어서 너비·높이 조절';
   const ge = document.createElement('div'); ge.className = 'rszE'; ge.title = '끌어서 너비 조절 (이웃 패널은 크기 그대로 따라 옮겨가요)';
@@ -2664,6 +2862,19 @@ for (const [k, id, name] of PANELS) {
 }
 for (const id of Object.keys(PRESETS)) $(id).onclick = () => { LY.hide = PRESETS[id].hide.slice(); LY.big = PRESETS[id].big; layout(); };
 // ⓘ next to each setting: tap to read what it does in plain words
+// every number setting shows its default: a tick on the slider, "기본 X · 지금 Y", and a button back to the default
+const DEFS = [['rng', 'range', v => v], ['zm', 'zoom', v => '×' + v], ['trEx', 'trEx', v => '×' + v], ['spSm', 'spSm', v => v], ['mgain', 'micGain', v => '+' + v + ' dB'], ['sens', 'sens', v => v]];
+for (const [id, key, f] of DEFS) {
+  const el = $(id); if (!el || SDEF[key] === undefined) continue;
+  const d = SDEF[key], mn = +el.min, mx = +el.max, wrap = document.createElement('span'); wrap.className = 'rwrap';
+  el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+  const tick = document.createElement('i'); tick.className = 'defTick'; tick.style.left = `calc(${(d - mn) / (mx - mn)} * (100% - 16px) + 7px)`; wrap.appendChild(tick);
+  const box = document.createElement('span'); box.className = 'defBox'; box.innerHTML = '<span class="defT"></span><button type="button" class="defR" title="기본값으로 되돌리기">↺</button>';
+  (el.closest('label') || wrap).after(box);
+  const upd = () => { const v = +el.value, same = Math.abs(v - d) < 1e-9; box.querySelector('.defT').textContent = same ? `기본 ${f(d)}` : `기본 ${f(d)} · 지금 ${f(v)}`; box.classList.toggle('off', same); };
+  el.addEventListener('input', upd); upd();
+  box.querySelector('.defR').onclick = () => { if (el.disabled) return; el.value = d; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); upd(); };
+}
 const INFO = [
   ['pAll', '자주 쓰는 화면 모양을 한 번에 골라요. "스펙트럼 중심"은 스펙트럼을 크게, 덜 쓰는 패널은 숨겨요.'],
   ['pickBtn', '보이게 할 패널을 하나씩 켜고 끌 수 있어요. 숨긴 패널은 계산도 쉬어서 컴퓨터가 덜 바빠요.'],
@@ -2679,6 +2890,12 @@ const INFO = [
   ['zm', '스펙트로그램과 음정 그래프에서 1초를 얼마나 넓게 펼칠지 정해요. 크게 하면 짧은 구간을 자세히 봐요.'],
   ['noteAx', '스펙트럼 아래쪽에 도3, 도4 같은 음이름 눈금을 같이 보여요. 배음이 어느 음 높이에 있는지 알기 쉬워요.'],
   ['snapChk', '음정 그래프를 눌러 소리를 낼 때 가장 가까운 반음(도, 도#, 레…)에 딱 맞춰요. 끄면 끄는 대로 미끄러지듯 바뀌어요.'],
+  ['sens', '작게 부르거나 마이크에서 떨어져 불러도 음정을 잡게 하려면 높이세요. 높일수록 더 작고 바람 섞인 소리도 음정으로 잡지만, 시끄러운 방에서는 잡음을 음정으로 잘못 잡을 수 있어요. 기본은 3이에요.'],
+  ['mgAuto', '마이크 소리를 분석 전에 키워요. 자동이면 최근 가장 큰 소리가 알맞은 크기가 되도록 최대 30 dB까지 천천히 키우고, 소리가 커지면 바로 줄여요. 끄면 아래 슬라이더 값만큼 고정으로 키워요. 녹음 파일에도 같이 적용돼요. 마이크 버튼 옆 막대가 지금 들어오는 크기이고, 막대 안의 세로 줄을 넘으면(초록) 음정을 잡아요.'],
+  ['vcHi', 'H1–H2: 첫째 배음(H1)이 둘째(H2)보다 몇 dB 큰지예요. 성대가 짧게 닫히고 오래 열려 있을수록(바람 섞임) 커지고, 꽉 누를수록 0이나 음수로 내려가요. 보통 0~8 dB를 균형으로 봐요. 고음이나 F1이 H1·H2 가까이 오면(아 계열 고음) 포먼트 때문에 값이 흔들려 덜 믿을 만해요.'],
+  ['vcCi', 'CPPS: 소리 스펙트럼의 규칙(배음 줄)이 잡음보다 얼마나 또렷한지를 켑스트럼 봉우리 높이로 잰 값이에요. 숨이 새거나 성대가 고르게 떨리지 않으면 낮아져요. 2018년 미국 언어청각협회(ASHA) 권고 검사 항목이에요. 이 분석기의 숫자는 Praat 값과 크기가 다를 수 있어서, 같은 마이크·같은 거리에서 내 소리끼리 비교하는 데 쓰세요.'],
+  ['vcOi', '소리 시작: 쉬었다가 소리를 낼 때 크기가 올라오는 속도와, 음정이 생기기 전에 숨소리가 먼저 나는지를 봐요. 성문 탁(아주 빨리 올라옴), 균형(부드럽게 올라옴), 바람 먼저(음 전에 숨소리 70ms 넘게)로 나눠요. 마지막 시작이 계속 표시돼요.'],
+  ['vcSi', '길게 끄는 음: 지금 소리 낸 길이(한 숨), 이번에 켠 뒤 가장 긴 길이, 마지막 1초 동안의 음정 흔들림(비브라토 포함)과 크기 흔들림이에요. 숨 지지가 고르면 크기 흔들림이 작아요. 숨 자체(배·갈비뼈 움직임)는 마이크로 볼 수 없어요. 가장 정확한 성대 접촉 측정은 목에 붙이는 EGG 장비예요.'],
   ['trEx', '성도 그림에서 혀·턱·입술이 움직이는 폭을 몇 배로 크게 그릴지 정해요. 1이면 측정한 포먼트에 맞춘 대략적인 폭, 높일수록 작은 변화도 눈에 잘 띄어요. 측정값은 그대로예요.'],
   ['spSm', '스펙트럼 선의 잔가시를 얼마나 펼지 정해요. 0이면 분석한 그대로, 높을수록 매끈해져요. 배음 봉우리 높이는 그대로예요.'],
   ['nrOn', '화면에서 배경 잡음(에어컨, 컴퓨터 소리 등)을 빼고 보여요. 녹음 파일 자체에는 손대지 않아요.'],
@@ -2727,6 +2944,11 @@ requestAnimationFrame(frameLoop);
   setView('A'); slots.A.cur = Math.round(1.6 * FR); renderCompare();
   status('지금 보이는 A와 B는 합성한 예시 소리예요. 마이크를 켜거나 녹음 파일을 넣으면 바뀌어요.');
 })();
+// link to the phone address; hidden when this already is that address. The QR code opens over the page, so nothing moves.
+if (/github\.io$/.test(location.hostname)) $('mob').hidden = true;
+$('qrBtn').onclick = e => { e.stopPropagation(); const p = $('qrPop'); p.hidden = !p.hidden; $('qrBtn').setAttribute('aria-expanded', !p.hidden); };
+addEventListener('pointerdown', e => { if (!$('qrPop').hidden && !e.target.closest('#mob')) { $('qrPop').hidden = true; $('qrBtn').setAttribute('aria-expanded', false); } });
+
 }
 </script>
 </body>

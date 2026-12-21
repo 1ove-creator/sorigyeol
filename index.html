@@ -203,7 +203,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
 <header>
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
-  <span id="ver">버전 2026-12-21 11:23</span>
+  <span id="ver">버전 2026-12-21 11:47</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -286,7 +286,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
         <span>보는 범위</span>
         <b id="spRng"></b>
         <button id="spReset">전체 보기</button>
-        <span class="hint">Ctrl+휠 확대·축소, Shift+휠 옆으로, 막대 두 번 누르면 전체</span>
+        <span class="hint">Ctrl+휠이나 두 손가락으로 확대·축소, Shift+휠 옆으로, 막대 두 번 누르면 전체</span>
       </div>
       <p class="note"><span class="sw2" style="background:var(--harm)"></span>파란 점은 배음(H1, H2…)이고 그 아래 회색 막대가 높이를 짚어 줘요. 진한 선은 소리 스펙트럼(0.14초 평균)이고 선 아래는 옅은 회색으로 채웠어요, <span class="sw2" style="background:var(--acc2)"></span>분홍 선은 성도 공명(LPC) 모양이고(설정에서 강조를 끄면 점선) 분홍 꼭짓점이 F1~F4예요. 노란 막대와 동그라미는 배음 중 가장 강한 것(dB가 가장 큰 것)이에요. 회색 점선(설정에서 켜면)은 잡음 바닥, 분홍 삼각형은 1.5 kHz 위에서 가장 강조된 곳이에요. 파일을 재생하며 마이크를 켜면 <span class="sw2" style="background:#ff8a00"></span>주황이 지금 내 목소리(배음·포먼트)예요. 설정 ‘재생’에서 겹쳐 보기와 위아래 두 칸을 고를 수 있어요.</p>
     </section>
@@ -2158,6 +2158,27 @@ $('sp').addEventListener('wheel', e => {
   const k = e.deltaY > 0 ? 1.2 : 1 / 1.2;
   spSetU(c - (c - a) * k, c + (b - c) * k);
 }, { passive: false });
+// two-finger pinch on a phone: spread to zoom in, pinch to zoom out, around the point between the fingers (one finger works as before)
+function pinch(el, start, move, end) {
+  let st = null;
+  const info = e => { const r = el.getBoundingClientRect(), [p, q] = e.touches; return { d: Math.max(20, Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY)), x: (p.clientX + q.clientX) / 2 - r.left }; };
+  el.addEventListener('touchstart', e => { if (e.touches.length !== 2) return; e.preventDefault(); st = info(e); start(st); }, { passive: false });
+  el.addEventListener('touchmove', e => { if (!st || e.touches.length !== 2) return; e.preventDefault(); move(st, info(e)); }, { passive: false });
+  const stop = e => { if (st && e.touches.length < 2) { st = null; if (end) end(); } };
+  el.addEventListener('touchend', stop); el.addEventListener('touchcancel', stop);
+}
+let spP = null;
+pinch($('sp'), () => { const [lo, hi] = spRange(); spP = { a: spU(lo), b: spU(hi) }; spSel = null; }, (s0, s1) => {
+  if (!spGeo || !spP) return;
+  const { pad, w } = spGeo, span = (spP.b - spP.a) * s0.d / s1.d, c = spP.a + Math.max(0, Math.min(1, (s0.x - pad) / w)) * (spP.b - spP.a);
+  const a = c - Math.max(0, Math.min(1, (s1.x - pad) / w)) * span; spSetU(a, a + span);
+});
+let sgP = null;
+pinch($('sg'), s => { const sc = $('sgScroll'); sgP = { z: S.zoom, f: (sc.scrollLeft + s.x) / S.zoom }; }, (s0, s1) => {
+  if (!sgP) return;
+  const sc = $('sgScroll'), z = Math.max(0.5, Math.min(8, sgP.z * s1.d / s0.d));
+  S.zoom = z; $('zm').value = z; sizeInner(); sc.scrollLeft = sgP.f * z - s1.x; dirty = true;
+}, () => saveSet());
 $('spReset').onclick = () => { S.spLo = S.spHi = null; saveSet(); spSync(); dirty = true; };
 $('sp').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; const r = $('sp').getBoundingClientRect(); spSel = { a: e.clientX - r.left, b: e.clientX - r.left }; $('sp').setPointerCapture(e.pointerId); });
 $('sp').addEventListener('pointermove', e => { if (!spSel) return; const r = $('sp').getBoundingClientRect(); spSel.b = e.clientX - r.left; dirty = true; });

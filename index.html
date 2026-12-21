@@ -23,7 +23,7 @@ select{font-size:16px;max-width:260px}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid #1aa865;outline-offset:2px}
 .primary{background:var(--ink);color:var(--bg)}
-.rwrap{position:relative;display:inline-block}.defTick{position:absolute;bottom:-3px;width:2px;height:7px;background:var(--acc2);border-radius:1px;pointer-events:none}.lnk b{color:var(--acc2);font-weight:700}.pnLast{font-size:13px;color:var(--mute)}.pnLast b{color:var(--ink);margin-left:4px}.dflt{color:var(--mute);font-size:12px;margin-left:4px}.defBox{display:flex;flex:0 0 100%;width:100%;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:-2px 0 6px}.defBox .defR{padding:0 7px;font-size:13px;line-height:20px;min-height:0}.defBox.off .defR{visibility:hidden}
+.rwrap{position:relative;display:inline-block}.defTick{position:absolute;bottom:-3px;width:2px;height:7px;background:var(--acc2);border-radius:1px;pointer-events:none}.lnk b{color:var(--acc2);font-weight:700}.pnLast{font-size:13px;color:var(--mute)}.pnLast b{color:var(--ink);margin-left:4px}#setPanel section{scroll-margin-top:64px}#setPanel::after{content:"";display:block;height:70vh}.grpH{margin:14px 0 2px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute);text-transform:none;border-bottom:2px solid var(--line);padding-bottom:4px}.dflt{color:var(--mute);font-size:12px;margin-left:4px}.defBox{display:flex;flex:0 0 100%;width:100%;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:-2px 0 6px}.defBox .defR{padding:0 7px;font-size:13px;line-height:20px;min-height:0}.defBox.off .defR{visibility:hidden}
 .lvlBox{display:inline-flex;align-items:center;gap:6px;width:150px;flex:none}.lvl{position:relative;display:block;width:96px;height:10px;border-radius:5px;background:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.14));overflow:hidden}.lvl i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px}.lvl b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);left:25%}.lvlT{font-size:12px;color:var(--mute);width:46px;font-variant-numeric:tabular-nums}
 #micBtn.on{background:#1aa865;border-color:#1aa865;color:#fff}
 #recBtn.rec{background:#e0302f;border-color:#e0302f;color:#fff}
@@ -213,7 +213,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-21 13:08</span>
+  <span id="ver">버전 2026-12-21 13:18</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -372,18 +372,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
 </footer>
 <aside id="setPanel" hidden aria-label="설정">
   <div class="sphead"><b>⚙ 설정</b><button id="gearClose" title="닫기">✕</button></div>
-  <section data-p="all"><h3>화면 배치</h3>
-<div id="lay">
-
-<span class="seg" aria-label="화면 배치"><button id="pAll">전체</button><button id="pSpec">스펙트럼 중심</button><button id="pPitch">음정 중심</button><button id="pSg">스펙트로그램 중심</button></span>
-<button id="pickBtn" aria-expanded="false">패널 고르기</button>
-<span class="seg" aria-label="배치 방식"><button id="colA" title="창이 넓으면 자유 배치, 아주 좁으면 한 열로 쌓기">자동</button><button id="col1" title="패널을 한 줄로 위아래로 쌓아요">한 열로 쌓기</button><button id="col2" title="창이 좁아도 패널을 나란히 놓아요">자유 배치</button></span>
-<label class="sl"><input type="checkbox" id="freeLay">자유 배치 <small class="dflt">(기본 꺼짐: 딱 맞게)</small></label>
-<button id="lyReset">배치 초기화</button>
-<p class="hint">패널 오른쪽 위 "크게"로 그 패널만 크게 볼 수 있어요. 패널 위·아래 가장자리는 높이, 왼쪽·오른쪽 가장자리는 너비, 왼쪽 위·오른쪽 아래 모서리는 둘 다 바꿔요. 이웃 패널은 크기 그대로 자리만 옮겨가요. 제목줄이나 "⠿ 옮기기"를 끌면 원하는 곳으로 옮길 수 있고, 끄는 동안 다른 패널이 비켜 줘요.</p>
-</div>
-<div id="pick" hidden></div>
-  </section>
+  <p class="grpH">전체 설정</p>
   <section data-p="all"><h3>공통 · 모든 칸</h3>
 <span class="seg" aria-label="모음 기준"><button id="sM">남성 기준</button><button id="sF">여성 기준</button></span>
 <span class="seg" aria-label="음이름"><button id="nnK" title="도 레 미로 보여요">음이름 한글</button><button id="nnE" title="C D E로 보여요">영어</button></span>
@@ -399,6 +388,39 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
 <button id="nAuto" hidden title="셋팅한 잡음을 버리고 자동으로 잡음을 배우는 방식으로 돌아가요">잡음 자동으로</button>
 <p class="hint">잡음 셋팅: 소리 내지 않고 가만히 있을 때 누르면 그 배경 잡음을 화면에서 지워요.</p>
   </section>
+  <section data-p="all"><h3>녹음 · 저장 위치</h3>
+<label class="sl"><input type="checkbox" id="autoSave">녹음 멈추면 바로 파일로 받기</label>
+<button id="dirBtn">저장 폴더: 다운로드</button>
+<button id="dirReset" hidden title="고른 폴더를 지우고 다운로드 폴더로 돌아가요">✕</button>
+<button id="keyBtn" title="녹음 시작·정지 단축키를 바꿔요">녹음 단축키: R</button>
+  </section>
+  <section data-p="all"><h3>재생</h3>
+<span class="seg" aria-label="재생 화면"><button id="flY" title="재생할 때 실시간 마이크처럼 오른쪽에서 흘러 들어와요">실시간처럼 흐르기</button><button id="flN" title="전체를 펼쳐 놓고 커서가 움직여요">전체 펼쳐 보기</button></span>
+<label class="sl" title="녹음이나 파일을 보는 동안 마이크가 켜져 있으면 지금 내 목소리를 주황색으로 겹쳐 보여요"><input type="checkbox" id="duetChk">내 목소리 겹쳐 보기</label>
+<span class="seg" aria-label="스펙트럼에서 내 목소리"><button id="dsOver" title="파일 스펙트럼 위에 내 목소리를 주황색으로 겹쳐 그려요">스펙트럼 겹쳐 보기</button><button id="dsSplit" title="위 칸은 파일, 아래 칸은 내 목소리로 나눠 그려요">위아래 두 칸</button></span>
+  </section>
+  <section data-p="all"><h3>필터</h3>
+<div class="eqhead">
+
+<span class="seg" aria-label="필터"><button id="eqOn">켜기</button><button id="eqOff">끄기</button></span>
+<button id="eqFlat">평평하게</button>
+<span class="hint">점을 위아래로 끌면 그 Hz가 커지거나 작아지고, 옆으로 끌면 Hz가 바뀌어요. 점을 두 번 누르면 0 dB. 녹음 재생 소리와 모음 미리듣기에 걸리고, 재생 중에는 스펙트럼에도 같이 반영돼요.</span>
+</div>
+<canvas id="eq"></canvas>
+  </section>
+  <section data-p="all"><h3>화면 배치</h3>
+<div id="lay">
+
+<span class="seg" aria-label="화면 배치"><button id="pAll">전체</button><button id="pSpec">스펙트럼 중심</button><button id="pPitch">음정 중심</button><button id="pSg">스펙트로그램 중심</button></span>
+<button id="pickBtn" aria-expanded="false">패널 고르기</button>
+<span class="seg" aria-label="배치 방식"><button id="colA" title="창이 넓으면 자유 배치, 아주 좁으면 한 열로 쌓기">자동</button><button id="col1" title="패널을 한 줄로 위아래로 쌓아요">한 열로 쌓기</button><button id="col2" title="창이 좁아도 패널을 나란히 놓아요">자유 배치</button></span>
+<label class="sl"><input type="checkbox" id="freeLay">자유 배치 <small class="dflt">(기본 꺼짐: 딱 맞게)</small></label>
+<button id="lyReset">배치 초기화</button>
+<p class="hint">패널 오른쪽 위 "크게"로 그 패널만 크게 볼 수 있어요. 패널 위·아래 가장자리는 높이, 왼쪽·오른쪽 가장자리는 너비, 왼쪽 위·오른쪽 아래 모서리는 둘 다 바꿔요. 이웃 패널은 크기 그대로 자리만 옮겨가요. 제목줄이나 "⠿ 옮기기"를 끌면 원하는 곳으로 옮길 수 있고, 끄는 동안 다른 패널이 비켜 줘요.</p>
+</div>
+<div id="pick" hidden></div>
+  </section>
+  <p class="grpH">칸별 설정 (칸의 ⚙ 버튼으로 바로 와요)</p>
   <section data-p="sg,spec"><h3>스펙트로그램 · 스펙트럼</h3>
 <span class="seg" aria-label="주파수 축"><button id="axLog">로그 축</button><button id="axLin">선형 축</button></span>
 <span class="seg" aria-label="최대 주파수"><button id="f5">5 kHz</button><button id="f8">8 kHz</button></span>
@@ -420,26 +442,6 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   </section>
   <section data-p="tract"><h3>성도 그림</h3>
 <label class="sl">성도 그림 과장 <input id="trEx" type="range" min="1" max="3" step="0.5"> <b id="trExV"></b></label>
-  </section>
-  <section data-p="all"><h3>녹음</h3>
-<label class="sl"><input type="checkbox" id="autoSave">녹음 멈추면 바로 파일로 받기</label>
-<button id="dirBtn">저장 폴더: 다운로드</button>
-<button id="dirReset" hidden title="고른 폴더를 지우고 다운로드 폴더로 돌아가요">✕</button>
-<button id="keyBtn" title="녹음 시작·정지 단축키를 바꿔요">녹음 단축키: R</button>
-  </section>
-  <section data-p="all"><h3>재생</h3>
-<span class="seg" aria-label="재생 화면"><button id="flY" title="재생할 때 실시간 마이크처럼 오른쪽에서 흘러 들어와요">실시간처럼 흐르기</button><button id="flN" title="전체를 펼쳐 놓고 커서가 움직여요">전체 펼쳐 보기</button></span>
-<label class="sl" title="녹음이나 파일을 보는 동안 마이크가 켜져 있으면 지금 내 목소리를 주황색으로 겹쳐 보여요"><input type="checkbox" id="duetChk">내 목소리 겹쳐 보기</label>
-<span class="seg" aria-label="스펙트럼에서 내 목소리"><button id="dsOver" title="파일 스펙트럼 위에 내 목소리를 주황색으로 겹쳐 그려요">스펙트럼 겹쳐 보기</button><button id="dsSplit" title="위 칸은 파일, 아래 칸은 내 목소리로 나눠 그려요">위아래 두 칸</button></span>
-  </section>
-  <section data-p="all"><h3>필터</h3>
-<div class="eqhead">
-
-<span class="seg" aria-label="필터"><button id="eqOn">켜기</button><button id="eqOff">끄기</button></span>
-<button id="eqFlat">평평하게</button>
-<span class="hint">점을 위아래로 끌면 그 Hz가 커지거나 작아지고, 옆으로 끌면 Hz가 바뀌어요. 점을 두 번 누르면 0 dB. 녹음 재생 소리와 모음 미리듣기에 걸리고, 재생 중에는 스펙트럼에도 같이 반영돼요.</span>
-</div>
-<canvas id="eq"></canvas>
   </section>
 </aside>
 <script>const DSP = (() => {

@@ -227,7 +227,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 19:32</span>
+  <span id="ver">버전 2026-12-22 19:53</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -1327,6 +1327,30 @@ let LFZ = null; // a still copy of your live voice, made by 화면 멈춤 while 
 const duT = () => LFZ || ((VS && micT) ? micT : live);
 const ORG = '#ff8a00';
 let DU = null; // { det, f0 } of the live voice for this frame
+// your mic voice beside a recording or a frozen screen, pinned to where the playback was when you sang it:
+// it moves only while playback runs, and stays put (lined up with the recording) once you pause
+let DUS = { T: null, on: false, last: 0, abs: 0, pts: [] };
+window.__dus = () => ({ n: DUS.pts.length, on: DUS.on, last: DUS.last, lastPt: DUS.pts[DUS.pts.length - 1], paused: audio.paused, view, cur: take() && take().cur, sc: $("sgScroll").scrollLeft });
+function duStamp() {
+  const T = take(), LV = duT();
+  if (!T || view === 'live' || !LV || !duetOn()) { DUS.on = false; return; }
+  const off = Math.round((LV.t0 || 0) * FR), absN = LV.n + off;
+  if (!flowing()) { DUS.on = false; DUS.abs = absN; DUS.LV = LV; return; }
+  if (!DUS.on || DUS.T !== T) DUS = { T, on: true, last: playPos, abs: absN, pts: [] }; // a new play pass starts a new line
+  if (DUS.LV !== LV) { DUS.LV = LV; DUS.abs = absN; } // the mic take changed (e.g. a frozen voice let go): count from here
+  const j0 = Math.max(0, DUS.abs - off), k = LV.n - j0;
+  if (Math.abs(playPos - DUS.last - k * (S.rate || 1)) > FR * 0.5) DUS.last = playPos; // a jump (seek), not just a late redraw: no smear across it
+  if (playPos > DUS.last) for (let j = j0; j < LV.n; j++) { const pos = k > 0 ? DUS.last + (playPos - DUS.last) * (j - j0 + 1) / k : playPos; DUS.pts.push([pos, LV.f0[j] > 0 ? fz(LV, j) : 0]); }
+  if (DUS.pts.length > FR * 900) DUS.pts.splice(0, DUS.pts.length - FR * 900);
+  DUS.abs = absN; DUS.last = playPos;
+}
+function duPath(g, T, a, b, xy) { // draws the pinned mic line between take frames a and b
+  if (DUS.T !== T || !DUS.pts.length) return;
+  const gap = 1.5 * Math.max(0.25, S.rate || 1) + 1; let pen = false, prev = -1e9;
+  g.beginPath();
+  for (const [pos, f] of DUS.pts) { if (pos < a || pos > b || !(f > 0) || pos - prev > gap || pos < prev) pen = false; prev = pos; if (pos < a || pos > b || !(f > 0)) continue; const pt = xy(pos, f); if (!pt) { pen = false; continue; } pen ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]); pen = true; }
+  g.stroke();
+}
 let PIANO_ON = false; // a piano key is sounding: the vowel chart, tract and 성대 닫힘 then show only the mic voice
 // three sources, shown at the same time on the vowel chart, the tract and 성대 닫힘, each in its own colour:
 // 실시간 (your voice from the mic, orange), 기능 칸 (vowel chart, tract bars, pitch graph; blue), 녹음 재생 (A/B, green).
@@ -1381,7 +1405,7 @@ function srcLegend(g, x, y, SRC, right) {
 }
 function setView(v) {
   if (v !== 'A' && v !== 'B') LFZ = null;
-  view = v; audio.pause(); if (RG) RG.gain.value = rgGain();
+  view = v; audio.pause(); if (RG) RG.gain.value = rgGain(); DUS = { T: null, on: false, last: 0, abs: 0, pts: [] };
   const T = take();
   if (T && v !== 'live' && T.url && audio.src !== T.url) audio.src = T.url;
   follow = v === 'live'; RD.midi = null; EM = null; ST.top = null; PR.lo = null; VP = null; VPS = {};
@@ -1461,9 +1485,8 @@ function drawSG() {
     srcLine(g, T, a, b, i => { const f = fz(T, i); return f > 0 ? [X(i), Y(f)] : null; }, cols, w);
     if (T.toolT) { const P = T.toolT; srcLine(g, P, a, Math.min(b, P.n), i => { if (frameSrc(P, i) !== 'tool') return null; const f = fz(P, i); return f > 0 ? [X(i), Y(f)] : null; }, cols, w); }
     voiceLine(g, T, a, b, (i, f) => [X(i), Y(f)], w, cols.live); // your voice while a tool sounded
-    // your voice from the mic now, beside a recording or a frozen screen: it ends at the playback position, as on the pitch graph
-    if (view !== 'live' && DU && duetOn()) { const LV = duT(), ax = X(flowing() ? playPos : T.cur), n = Math.min(LV.n, Math.ceil(vis)); g.strokeStyle = cols.live; g.lineWidth = w; g.beginPath(); let pen = false;
-      for (let j = LV.n - n; j < LV.n; j++) { const f = fz(LV, j), x = ax - (LV.n - 1 - j) * S.zoom; if (f > 0 && x >= 0) { const y = Y(f); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } else pen = false; } g.stroke(); }
+    // your voice from the mic, beside a recording or a frozen screen: pinned where the playback was when you sang, so it never slides while paused
+    if (view !== 'live') { g.strokeStyle = cols.live; g.lineWidth = w; duPath(g, T, a, b, (i, f) => [X(i), Y(f)]); }
   };
   pass(OUT, 7); pass(SGC, 4);
   // cursor
@@ -1495,8 +1518,10 @@ function drawPitch() {
   PW_ = { s0, vis, W, H, lo: 0, hi: 0 };
   let lo = 1e9, hi = -1e9;
   for (let i = a; i < b; i++) { const f = T.f0[i]; if (f > 0) { const m = 69 + 12 * Math.log2(f / 440); lo = Math.min(lo, m); hi = Math.max(hi, m); } }
-  const LV = duT(), dN = DU && LV ? Math.min(LV.n, Math.ceil(vis)) : 0;
-  for (let j = LV && DU ? LV.n - dN : 0; DU && j < LV.n; j++) { const f = LV.f0[j]; if (f > 0) { const m = 69 + 12 * Math.log2(f / 440); lo = Math.min(lo, m); hi = Math.max(hi, m); } }
+  const LV = duT(), dN = DU && LV && view === 'live' ? Math.min(LV.n, Math.ceil(vis)) : 0;
+  for (let j = dN ? LV.n - dN : 0; dN && j < LV.n; j++) { const f = LV.f0[j]; if (f > 0) { const m = 69 + 12 * Math.log2(f / 440); lo = Math.min(lo, m); hi = Math.max(hi, m); } }
+  if (view !== 'live' && DUS.T === T) for (const [pos, f] of DUS.pts) if (f > 0 && pos >= a && pos <= b) { const m = 69 + 12 * Math.log2(f / 440); lo = Math.min(lo, m); hi = Math.max(hi, m); }
+  if (DU && DU.f0 > 0) { const m = midiOf(DU.f0); lo = Math.min(lo, m); hi = Math.max(hi, m); }
   if (lo > hi) { if (PR.lo !== null) { lo = PR.lo + 2; hi = PR.hi - 2; } else { lo = 55; hi = 67; } }
   let wl = Math.floor((lo - 2) / 3) * 3, wh = Math.ceil((hi + 2) / 3) * 3;
   if (wh - wl < 12) { const c = Math.round((wl + wh) / 2); wl = c - 6; wh = c + 6; }
@@ -1518,11 +1543,14 @@ function drawPitch() {
     g.fillStyle = hc; g.globalAlpha = 0.25; g.fillRect(36, y - 3, W - 36, 6); g.globalAlpha = 1; g.fillRect(36, y - 1, W - 36, 2);
     const t = `▶ ${n.a}${c ? ` ${c > 0 ? '+' : ''}${c}` : ''} · ${Math.round(mf(PH.midi))}Hz`; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
     g.beginPath(); g.roundRect ? g.roundRect(40, y - 26, tw + 14, 22, 6) : g.rect(40, y - 26, tw + 14, 22); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 47, y - 15); }
+  if (view !== 'live') { g.strokeStyle = ORG; g.lineWidth = 2.4; duPath(g, T, a, b, (i, f) => { const x = X(i); return x < 36 ? null : [x, Y(69 + 12 * Math.log2(f / 440))]; }); } // pinned where you sang it; while paused only the dot at the cursor shows your voice now
   if (DU) { // live voice, ending at the playback position so you can sing along and compare
     const ax = view === 'live' ? X(Math.min(T.n, s0 + vis)) : flowing() ? X(playPos) : X(T.cur), ppf = (W - 44) / vis;
-    g.strokeStyle = ORG; g.lineWidth = 2.4; g.beginPath(); let pn = false;
-    for (let j = LV.n - dN; j < LV.n; j++) { const f = fz(LV, j), x = ax - (LV.n - 1 - j) * ppf; if (f > 0 && x >= 36) { const y = Y(69 + 12 * Math.log2(f / 440)); pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; } else pn = false; }
-    g.stroke();
+    g.strokeStyle = ORG; g.lineWidth = 2.4;
+    if (view === 'live') { g.beginPath(); let pn = false;
+      for (let j = LV.n - dN; j < LV.n; j++) { const f = fz(LV, j), x = ax - (LV.n - 1 - j) * ppf; if (f > 0 && x >= 36) { const y = Y(69 + 12 * Math.log2(f / 440)); pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; } else pn = false; }
+      g.stroke();
+    }
     if (DU.f0 > 0) { const m = midiOf(DU.f0), y = Math.max(8, Math.min(H - 8, Y(m))), x = Math.max(44, Math.min(W - 8, ax)), n = nm(Math.round(m)), c = Math.round((m - Math.round(m)) * 100);
       g.fillStyle = ORG; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = css('--panel'); g.lineWidth = 2; g.stroke();
       const t = `${n.a} ${c > 0 ? '+' : ''}${c}`; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
@@ -2052,6 +2080,7 @@ function frameLoop() {
     if (S.flow) sc.scrollLeft = Math.max(0, playPos * S.zoom - sc.clientWidth);
     else if (x < sc.scrollLeft + 20 || x > sc.scrollLeft + sc.clientWidth * 0.8) sc.scrollLeft = x - sc.clientWidth * 0.25;
   }
+  duStamp();
   if (view === 'live' && live && ac) dirty = true; // keep the live view gliding between audio callbacks
   if (dirty) {
     dirty = false;

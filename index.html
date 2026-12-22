@@ -214,7 +214,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 16:02</span>
+  <span id="ver">버전 2026-12-22 16:06</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -1509,7 +1509,8 @@ function pickEmph(env, mxF) {
   EM = { f }; return f;
 }
 let EML = null; // the live voice keeps its own emphasis-peak memory
-const STRONG = { file: { k: null }, live: { k: null } };
+const STRONG = { file: { k: null }, live: { k: null }, tool: { k: null } };
+let EMT = null; function pickEmphTool(env, mxF) { const keep = EM; EM = EMT; const f = pickEmph(env, mxF); EMT = EM; EM = keep; return f; }
 function pickEmphLive(env, mxF) { const keep = EM; EM = EML; const f = pickEmph(env, mxF); EML = EM; EM = keep; return f; }
 
 // ---------- high-resolution, smooth spectrum for the spectrum panel ----------
@@ -1593,7 +1594,7 @@ let spSel = null, spGeo = null, eqView = false;
 // While the display flows, each source keeps a display copy that glides toward the newest envelope every screen refresh, and is held briefly through short pitch dropouts.
 const ENVS = { F: null, L: null };
 function envSmooth(src, mx) {
-  const key = src.live ? 'L' : 'F', now = performance.now(), fl = flowing(), has = src.env && src.f0 > 0;
+  const key = src.sk === 'tool' ? 'T' : src.live ? 'L' : 'F', now = performance.now(), fl = flowing(), has = src.env && src.f0 > 0;
   if (!src.live) window.__perf.rawF1 = has ? src.F[0] : null;
   let z = ENVS[key]; const r = envSm2(key, src, mx, now, fl, has, z); if (!src.live) window.__perf.smF1 = r ? r.F[0] : null; return r;
 }
@@ -1643,13 +1644,16 @@ function drawSpec(det) {
   const fileSrc = { CP: HD ? curve(HD) : null, db, fl, env, F, f0, hs: hsOf(HD, det.hs, f0), live: false };
   let liveSrc = null;
   if (DU && DU.det) { const LT = duT(), LH = hiDb(LT, LT.n - 1, true), d = DU.det; liveSrc = { CP: LH ? curve(LH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(LH, d.hs, d.f0), live: true }; }
+  // the sound of a tool panel (piano, vowel chart, tract bars, pitch graph) in blue, whenever it isn't already the main curve
+  let toolSrc = null;
+  if (VS && live && live.n && TT !== live) { const TH = hiDb(live, live.n - 1, true), d = detail(live, live.n - 1, true); toolSrc = { CP: TH ? curve(TH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(TH, d.hs, d.f0), live: true, col: css('--harm'), rgb: '20,80,230', sk: 'tool', tag: '기능 ' }; }
   const split = !!liveSrc && S.duetSp === 'split';
   if (c.classList.contains('dsplit') !== split) { c.classList.toggle('dsplit', split); dirty = true; } // two bands need more room
   const hc = css('--harm'), bg = css('--panel'), pink = css('--acc2');
   let emph = null, emphL = null;
   // one spectrum (curve, envelope, formants, harmonics) drawn into a horizontal band of the canvas
   const panel = (src, y0, y1, st, opts) => {
-    const color = src.live ? ORG : ink, fcol = src.live ? ORG : pink;
+    const oc = src.col || ORG, orgb = src.rgb || '255,138,0', color = src.live ? oc : ink, fcol = src.live ? oc : pink;
     g.save(); g.beginPath(); g.rect(pad - 1, y0, w + 8, y1 - y0); g.clip();
     let mx = -200; if (src.CP) { for (const v of src.CP) if (v > mx) mx = v; } else for (let k = Math.max(2, k0); k <= kmax; k++) if (src.db[k] > mx) mx = src.db[k];
     const top = specTop(mx, st), bot = top - 80, aT = y0 + 34, aB = y1 - 22, Y = d => aT + (top - Math.max(bot, d)) / (top - bot) * (aB - aT);
@@ -1664,7 +1668,7 @@ function drawSpec(det) {
     }
     // the area under the curve gets a light translucent fill so the curve stands out from the background
     const trace = () => { g.beginPath(); let x1 = pad; if (src.CP) { for (let px = 0; px < src.CP.length; px++) { const y = Y(src.CP[px]); px ? g.lineTo(pad + px, y) : g.moveTo(pad, y); x1 = pad + px; } } else for (let k = k0; k <= kmax; k++) { const x = X(k * BW), y = Y(src.db[k]); k === k0 ? g.moveTo(x, y) : g.lineTo(x, y); x1 = x; } return x1; };
-    if (!src.live || split) { const x1 = trace(); g.lineTo(x1, aB); g.lineTo(pad, aB); g.closePath(); g.fillStyle = src.live ? 'rgba(255,138,0,.13)' : 'rgba(128,128,128,.2)'; g.fill(); }
+    if (!src.live || split) { const x1 = trace(); g.lineTo(x1, aB); g.lineTo(pad, aB); g.closePath(); g.fillStyle = src.live ? `rgba(${orgb},.13)` : 'rgba(128,128,128,.2)'; g.fill(); }
     g.strokeStyle = color; g.lineWidth = src.live ? 1.8 : 1.7; g.lineJoin = 'round'; g.globalAlpha = src.live && !split ? 0.95 : 1;
     trace(); g.stroke(); g.globalAlpha = 1;
     let em = null;
@@ -1677,22 +1681,22 @@ function drawSpec(det) {
       // formant emphasis: the envelope's valleys are deepened (2.5x) so its peaks stand out, drawn solid with a light fill and a band at each formant
       const ev = q => fe ? eMax - (eMax - e[q]) * 2.5 : e[q];
       if (fe) {
-        g.fillStyle = src.live ? 'rgba(255,138,0,.10)' : 'rgba(224,69,123,.12)'; g.beginPath(); let st0 = false, xl = 0;
+        g.fillStyle = src.live ? `rgba(${orgb},.10)` : 'rgba(224,69,123,.12)'; g.beginPath(); let st0 = false, xl = 0;
         for (let q = 0; q < e.length && EG[q] <= mxF; q++) { if (!isFinite(e[q]) || EG[q] < lo) continue; const x = X(EG[q]), y = Y(ev(q) + off); if (!st0) { g.moveTo(x, aB); st0 = true; } g.lineTo(x, y); xl = x; }
         if (st0) { g.lineTo(xl, aB); g.closePath(); g.fill(); }
-        srcF.forEach(Fk => { if (!(Fk > 0) || Fk > mxF || Fk < lo) return; const xa = X(Fk * 0.95), xb = X(Fk * 1.05); g.fillStyle = src.live ? 'rgba(255,138,0,.14)' : 'rgba(224,69,123,.16)'; g.fillRect(xa, aT - 6, Math.max(3, xb - xa), aB - aT + 6); });
+        srcF.forEach(Fk => { if (!(Fk > 0) || Fk > mxF || Fk < lo) return; const xa = X(Fk * 0.95), xb = X(Fk * 1.05); g.fillStyle = src.live ? `rgba(${orgb},.14)` : 'rgba(224,69,123,.16)'; g.fillRect(xa, aT - 6, Math.max(3, xb - xa), aB - aT + 6); });
       }
       g.strokeStyle = fcol; g.lineWidth = fe ? 2.8 : (src.live ? 2 : 2.2); g.setLineDash(fe ? [] : (src.live ? [3, 3] : [6, 4])); g.beginPath(); let stt = false;
       for (let q = 0; q < e.length && EG[q] <= mxF; q++) { if (!isFinite(e[q]) || EG[q] < lo) continue; const x = X(EG[q]), y = Y(ev(q) + off); stt ? g.lineTo(x, y) : g.moveTo(x, y); stt = true; }
       g.stroke(); g.setLineDash([]);
-      em = src.live ? pickEmphLive(e, mxA) : pickEmph(e, mxA);
+      em = src.sk === 'tool' ? pickEmphTool(e, mxA) : src.live ? pickEmphLive(e, mxA) : pickEmph(e, mxA);
       if (em && em >= lo && em <= hi) { const x = X(em); g.fillStyle = fcol; g.beginPath(); g.moveTo(x, aB + 2); g.lineTo(x - 6, aB - 8); g.lineTo(x + 6, aB - 8); g.fill(); }
       // formant labels sit in a row (file: along the top; your voice when overlaid: along the bottom), joined to their peak by a thin line
       const below = src.live && !split;
       g.font = '700 12px Inter, sans-serif'; g.textBaseline = 'top'; let lastR = -1e9, row = 0;
       srcF.forEach((Fk, k) => {
         if (!(Fk > 0) || Fk > mxF || Fk < lo) return;
-        const j = Math.round((Fk - 60) / 10), x = X(Fk), y = Y((e[j] !== undefined ? ev(j) : eMax) + off), t = `${src.live && !split ? '나 ' : ''}F${k + 1} ${Math.round(Fk)}`, tw = g.measureText(t).width;
+        const j = Math.round((Fk - 60) / 10), x = X(Fk), y = Y((e[j] !== undefined ? ev(j) : eMax) + off), t = `${src.live && !split ? (src.tag || '나 ') : ''}F${k + 1} ${Math.round(Fk)}`, tw = g.measureText(t).width;
         const lx = Math.max(pad, Math.min(W - tw - 2, x - tw / 2)); row = lx < lastR + 4 ? row + 1 : 0; lastR = lx + tw;
         const ly = below ? aB - 30 - row * 14 : y0 + 2 + row * 14;
         g.strokeStyle = fcol; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.moveTo(x, below ? ly : ly + 14); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1;
@@ -1704,24 +1708,24 @@ function drawSpec(det) {
     }
     if (src.f0 > 0) {
       g.font = '11px Inter, sans-serif'; g.textBaseline = 'bottom';
-      const hcol = src.live ? ORG : hc;
+      const hcol = src.live ? oc : hc;
       if (!src.live || split) { g.globalAlpha = src.live ? 0.3 : 0.45; g.fillStyle = src.live ? hcol : 'rgba(128,128,128,.6)'; src.hs.forEach((d, k) => { const f = (k + 1) * src.f0; if (f > hi || f < lo || d < bot) return; const x = X(f), y = Y(d); g.fillRect(x - 1, y, 2, aB + 4 - y); }); g.globalAlpha = 1; }
       src.hs.forEach((d, k) => { const f = (k + 1) * src.f0; if (f > hi || f < lo || d < bot) return; const x = X(f), y = Y(d), r = k < 4 ? (src.live && !split ? 4.5 : 5) : 3.5;
         g.fillStyle = hcol; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (!src.live || split) { g.strokeStyle = bg; g.lineWidth = 1.5; g.stroke(); }
         if (k < 4 && (!src.live || split)) { g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = hcol; g.fillText(k === 0 ? `H1 ${noteOf(src.f0).a}` : 'H' + (k + 1), x - 8, y - 7); } });
       // the strongest harmonic, held on the same one unless another is clearly (1.5 dB) louder so it doesn't flicker
-      const SH = src.live ? STRONG.live : STRONG.file, vis = src.hs.map((d, k) => { const f = (k + 1) * src.f0; return f > hi || f < lo || d < bot ? -1e9 : d; });
+      const SH = src.sk ? STRONG[src.sk] : src.live ? STRONG.live : STRONG.file, vis = src.hs.map((d, k) => { const f = (k + 1) * src.f0; return f > hi || f < lo || d < bot ? -1e9 : d; });
       let best = vis.reduce((b, d, k) => d > vis[b] ? k : b, 0);
       if (SH.k !== null && SH.k < vis.length && vis[SH.k] > -1e8 && vis[best] < vis[SH.k] + 1.5) best = SH.k;
       SH.k = vis[best] > -1e8 ? best : null;
       if (SH.k !== null) {
-        const k = SH.k, f = (k + 1) * src.f0, d = src.hs[k], x = X(f), y = Y(d), scol = src.live ? ORG : '#e09a00';
+        const k = SH.k, f = (k + 1) * src.f0, d = src.hs[k], x = X(f), y = Y(d), scol = src.live ? oc : '#e09a00';
         g.fillStyle = scol; g.globalAlpha = 0.85; g.fillRect(x - 2.5, y, 5, aB + 4 - y); g.globalAlpha = 1;
         g.beginPath(); g.arc(x, y, 7, 0, 7); g.strokeStyle = scol; g.lineWidth = 3; g.stroke();
-        const t = `${src.live && !split ? '나 ' : ''}가장 강함 H${k + 1} · ${Math.round(f)}Hz · ${Math.round(d)}dB`;
+        const t = `${src.live && !split ? (src.tag || '나 ') : ''}가장 강함 H${k + 1} · ${Math.round(f)}Hz · ${Math.round(d)}dB`;
         g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
         const right = x + 14 + tw + 8 < W, lx = right ? x + 14 : Math.max(pad + 2, x - 14 - tw), ly = src.live && !split ? y + 10 : Math.max(aT + 2, y - 9); // beside the ring, clear of the pitch tag and labels above
-        g.fillStyle = src.live ? 'rgba(255,138,0,.95)' : 'rgba(224,154,0,.95)'; g.beginPath(); g.roundRect ? g.roundRect(lx - 4, ly - 2, tw + 8, 18, 5) : g.rect(lx - 4, ly - 2, tw + 8, 18); g.fill();
+        g.fillStyle = src.live ? `rgba(${orgb},.95)` : 'rgba(224,154,0,.95)'; g.beginPath(); g.roundRect ? g.roundRect(lx - 4, ly - 2, tw + 8, 18, 5) : g.rect(lx - 4, ly - 2, tw + 8, 18); g.fill();
         g.fillStyle = '#fff'; g.textBaseline = 'top'; g.fillText(t, lx, ly);
       }
     }
@@ -1731,17 +1735,20 @@ function drawSpec(det) {
   if (split) {
     const mid = Math.round(H / 2);
     emph = panel(fileSrc, 0, mid, ST, { grid: true });
+    if (toolSrc) { const keep = { ...ST }; panel(toolSrc, 0, mid, ST, { grid: false }); Object.assign(ST, keep); }
     g.fillStyle = line; g.fillRect(pad, mid, w, 1);
     emphL = panel(liveSrc, mid, H, ST2, { grid: true });
     g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; g.fillStyle = mute; g.fillText(view === 'live' ? '위: 기준 소리' : '위: 파일', pad + 6, mid - 18); g.fillStyle = ORG; g.fillText('아래: 지금 내 목소리', pad + 6, mid + 4);
   } else {
     emph = panel(fileSrc, 0, H, ST, { grid: true });
+    if (toolSrc) { const keep = { ...ST }; panel(toolSrc, 0, H, ST, { grid: false }); Object.assign(ST, keep); }
     if (liveSrc) {
       // overlay on the same dB scale as the file
       const keep = { ...ST }; emphL = panel(liveSrc, 0, H, ST, { grid: false }); Object.assign(ST, keep);
     }
   }
   if (!emph) EM = null;
+  if (toolSrc) { const t = '파랑: 기능 칸 소리(피아노·모음 차트·성도 막대)'; g.font = '600 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText(t).width, tx = pad + 4, ty = H - 60; g.fillStyle = bg; g.globalAlpha = 0.85; g.fillRect(tx - 4, ty - 2, tw + 8, 17); g.globalAlpha = 1; g.fillStyle = hc; g.fillText(t, tx, ty); }
   if (liveSrc) { // a short comparison line: your voice minus the file
     const a = fileSrc.F, b = liveSrc.F, df = k => a[k] > 0 && b[k] > 0 ? `F${k + 1} ${b[k] - a[k] >= 0 ? '+' : '−'}${Math.abs(Math.round(b[k] - a[k]))}` : null;
     const parts = [df(0), df(1)].filter(Boolean), rw = view === 'live' ? '기준 소리' : '파일', t = split ? (parts.length ? `내 목소리 − ${rw}: ${parts.join(' · ')} Hz` : '') : `주황: 지금 내 목소리${parts.length ? ` · ${rw}보다 ${parts.join(' · ')} Hz` : ''}`;

@@ -214,7 +214,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 15:55</span>
+  <span id="ver">버전 2026-12-22 16:02</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -240,7 +240,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
     <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="재생 위치">
     <span id="tpos">0:00.0 / 0:00.0</span>
     <label class="sl" title="0이면 멈춤, 음높이는 그대로예요. 두 번 누르면 1배로 돌아가요">배속 <input id="rate" type="range" min="0" max="3" step="0.05" aria-label="재생 속도"><input id="rateN" type="number" min="0" max="3" step="0.05" aria-label="재생 속도 숫자"><span>배</span></label>
-    <label class="sl"><input type="checkbox" id="loop">반복</label>
+    <label class="sl"><input type="checkbox" id="loop">반복</label><label class="sl" title="녹음·파일을 재생할 때의 소리 크기예요. 피아노·모음 차트 같은 기능 소리 크기는 피아노 칸에서 따로 조절해요. 분석 화면 값은 바뀌지 않아요">녹음 소리 크기 <input id="recVol" type="range" min="0" max="150" step="5" style="width:90px" aria-label="녹음 재생 소리 크기"> <b id="recVolV"></b></label>
     <button id="origBtn" hidden>원음 파일 저장</button>
     <button id="dlBtn">WAV 저장</button>
   </div>
@@ -707,7 +707,7 @@ const REF = {
 // easing that moves the same amount per second whatever the redraw rate (tau in ms); FT.dt is the time since the last panel redraw
 const FT = { dt: 16 };
 function ease(tau) { return 1 - Math.exp(-FT.dt / tau); }
-const SDEF = { axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2, sens: 3, micAuto: true, micGain: 0, trHold: null, freeLay: false, pnLink: false, vwLink: false, pnLast: null, vwPick: null, pnHold: false, vq: 0, toolVol: 1, playKey: 'KeyP' };
+const SDEF = { axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2, sens: 3, micAuto: true, micGain: 0, trHold: null, freeLay: false, pnLink: false, vwLink: false, pnLast: null, vwPick: null, pnHold: false, vq: 0, toolVol: 1, playKey: 'KeyP', recVol: 1 };
 const S = Object.assign({}, SDEF, ls.get('set', {}));
 const EQF = [150, 300, 600, 1200, 2400, 3300, 4800];
 if (!Array.isArray(S.eq) || S.eq.length !== 7) S.eq = EQF.map(f => ({ f, g: 0 }));
@@ -2192,7 +2192,7 @@ function eqResp(freqs) { // dB of the whole filter at each frequency, exactly as
   for (const b of eqFilters(eqCtx)) { b.getFrequencyResponse(freqs, mag, ph); for (let i = 0; i < out.length; i++) out[i] += 20 * Math.log10(mag[i] + 1e-9); }
   return out;
 }
-let pac = null, pIn = null;
+let pac = null, pIn = null, RG = null;
 function ensureOut() {
   if (pac) { pac.resume?.(); return pac; }
   try {
@@ -2201,7 +2201,8 @@ function ensureOut() {
     eqNodes = eqFilters(pac);
     let n = pIn; for (const b of eqNodes) { n.connect(b); n = b; }
     n.connect(pac.destination);
-    pac.createMediaElementSource(audio).connect(pIn);
+    RG = pac.createGain(); RG.gain.value = S.recVol ?? 1; RG.connect(pIn); // recording playback has its own volume
+    pac.createMediaElementSource(audio).connect(RG);
     vsLoadWorklet(pac);
   } catch { pac = null; pIn = null; eqNodes = null; }
   return pac;
@@ -2436,7 +2437,7 @@ registerProcessor('vs-proc', VSProc);`;
 }
 // set up the sound output (and load the reference-sound worklet) on the first touch or click anywhere, so it is ready before a key or the vowel chart is pressed
 addEventListener('pointerdown', () => ensureOut(), { capture: true, once: true });
-window.__aud = () => ({ ctx: pac, inp: pIn, wk: vsWorklet, tg: TG && TG.gain.value }); // for automated checks
+window.__aud = () => ({ ctx: pac, inp: pIn, wk: vsWorklet, tg: TG && TG.gain.value, rg: RG && RG.gain.value }); // for automated checks
 // one volume for every tool sound (piano, vowel chart, tract bars, pitch graph); the analysis reads the sound before this, so it doesn't change what is measured
 let TG = null;
 function toolOut(ctx) { if (!TG || TG.context !== ctx) { TG = ctx.createGain(); TG.connect(pIn); } TG.gain.value = S.toolVol ?? 1; return TG; }
@@ -2818,6 +2819,8 @@ $('pnHold').checked = !!S.pnHold;
 $('vq').value = String(S.vq | 0);
 $('vq').onchange = () => { S.vq = +$('vq').value; saveSet(); vsSet({ vq: S.vq }); };
 const tvSync = () => { $('toolVol').value = Math.round((S.toolVol ?? 1) * 100); $('toolVolV').textContent = Math.round((S.toolVol ?? 1) * 100) + '%'; };
+const rvSync = () => { $('recVol').value = Math.round((S.recVol ?? 1) * 100); $('recVolV').textContent = Math.round((S.recVol ?? 1) * 100) + '%'; };
+rvSync(); $('recVol').oninput = () => { S.recVol = +$('recVol').value / 100; rvSync(); if (RG) RG.gain.value = S.recVol; saveSet(); };
 tvSync(); $('toolVol').oninput = () => { S.toolVol = +$('toolVol').value / 100; tvSync(); if (TG) TG.gain.value = S.toolVol; saveSet(); };
 $('pnHold').onchange = () => { S.pnHold = $('pnHold').checked; saveSet(); if (!S.pnHold && PK && PK.held) { PK = null; vowelHoldStop(); drawPiano(); } };
 $('pnL').onclick = () => { S.pnShift = (S.pnShift || 0) - 1; saveSet(); drawPiano(); };

@@ -214,7 +214,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 16:43</span>
+  <span id="ver">버전 2026-12-22 16:55</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -994,7 +994,7 @@ function shiftLive() {
   const sh = (a, k) => { a.copyWithin(0, keepF * k, T.n * k); };
   sh(T.f0, 1); sh(T.ap, 1); sh(T.rms, 1); sh(T.band, 1); sh(T.h, 4); sh(T.F, 4); sh(T.Fs, 4); sh(T.spec, NB);
   T.n -= keepF; T.t0 = (T.t0 || 0) + keepS / SR; T.ec.clear();
-  if (T.tiv) T.tiv = T.tiv.map(([p, q]) => [p - keepF, q - keepF]).filter(([, q]) => q > 0);
+  if (T.tiv) T.tiv = T.tiv.map(([p, q, k]) => [p - keepF, q - keepF, k]).filter(([, q]) => q > 0);
   liveClock.n -= keepF;
   paint(T, 0, T.n);
   return keepF;
@@ -1256,10 +1256,25 @@ function snapLive(L = live) {
   const d = new Date(), p = v => String(v).padStart(2, '0');
   Object.assign(T, { name: `멈춘 화면 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, x: L.x.slice(0, Math.min(L.len, (n + 4) * HOP)), top: L.top, r0: 0, r1: n, cur: Math.max(0, n - 1), url: null,
     Fs: L.Fs.slice(0, n * 4), noise: L.noise ? { ...L.noise, nf: Float32Array.from(L.noise.nf), P: Float64Array.from(L.noise.P) } : mkNoise(), ec: new Map(), painted: n, t0: 0 });
-  if (L.tiv) T.tiv = L.tiv.map(([p, q]) => [p, Math.min(q, n)]);
+  if (L.tiv) T.tiv = L.tiv.map(([p, q, k]) => [p, Math.min(q, n), k]);
   T.len = T.x.length; T.cap = n; if (L.v) T.px = L.v.slice(0, T.len); // what playback and saving use: your voice
   T.img = document.createElement('canvas'); T.img.width = Math.max(1, n); T.img.height = IH; if (L.img && n) T.img.getContext('2d').drawImage(L.img, 0, 0, n, IH, 0, 0, n, IH);
   return T;
+}
+// a frozen live screen plays your voice. If a tool (piano, vowel chart, tract bars, pitch graph) was sounding,
+// the live take held the tool's sound for those moments, so the frozen picture is rebuilt from your voice there,
+// and the tool's own picture is kept beside it (blue) for the same moments.
+function frozenVoice(T) {
+  const tv = (T.tiv || []).filter(([p, q]) => p < T.n && q > 0);
+  if (!tv.length || !T.px) { delete T.tiv; return T; }
+  const V = snapLive(); V.x = V.px.slice(); delete V.tiv; V.toolT = T;
+  const o = opt();
+  for (const [p, q] of tv) {
+    const a = Math.max(0, p - 2), b = Math.min(V.n, q + 2);
+    for (let i = a; i < b; i++) DSP.frame(V, i, o);
+    gate(V, a, b); DSP.fixOctaves(V, Math.max(1, a), b); tidy(V, a, b, false); paint(V, a, b);
+  }
+  return V;
 }
 function freezeToggle() {
   if (view === 'freeze') { audio.pause(); setView('live'); status('다시 실시간으로 보여요.'); return; }
@@ -1275,7 +1290,7 @@ function freezeToggle() {
   if (view !== 'live') setView('live');
   if (!live.n) { status('소리가 들어오기 시작하면 다시 눌러 주세요.'); return; }
   if (frozen?.url) URL.revokeObjectURL(frozen.url);
-  frozen = snapLive();
+  frozen = frozenVoice(snapLive());
   setView('freeze');
   const sc = $('sgScroll'); sc.scrollLeft = Math.max(0, frozen.n * S.zoom - sc.clientWidth);
   status(`화면을 멈췄어요 (최근 ${fmtT(frozen.n / FR)}). 재생 막대나 ←→, 화면 클릭으로 되돌려 보고, 재생을 누르면 그 소리도 들려요. 마이크는 계속 듣고 있어요.`);
@@ -1322,6 +1337,7 @@ function sources(T, det) {
   if (view === 'freeze' && T && T.n) lv = { T, det, i: curIndex(T) };
   else { const L = ac || LFZ ? duT() : null; if (L && L.n) lv = { T: L, det: L === T ? det : detail(L, L.n - 1, true), i: L.n - 1 }; }
   let tl = null;
+  if (view === 'freeze' && T && T.toolT) { const i = curIndex(T); const iv = T.toolT.tiv.find(([p, q]) => i >= p && i < q); if (iv && !iv[2]) tl = { T: T.toolT, det: detail(T.toolT, i), i }; } // a piano key's sound stays out of these panels, as live
   if (VS && VS.st.kind !== 'piano' && !PK && live && live.n) tl = { T: live, det: live === T ? det : detail(live, live.n - 1, true), i: live.n - 1 };
   return { live: lv, tool: tl, rec, toolHeld: !!(TB || (vClick && vClick.hold && !PK) || S.trHold) };
 }
@@ -1410,6 +1426,7 @@ function drawSG() {
   }
   // pitch trace
   srcLine(g, T, a, b, i => { const f = fz(T, i); return f > 0 ? [X(i), Y(f)] : null; }, { live: ORG, tool: '#4fc3ff', rec: '#2ee08a' }, 2.4); // on the dark picture: lighter blue and green
+  if (T.toolT) { const P = T.toolT; srcLine(g, P, a, Math.min(b, P.n), i => { if (frameSrc(P, i) !== 'tool') return null; const f = fz(P, i); return f > 0 ? [X(i), Y(f)] : null; }, { live: ORG, tool: '#4fc3ff', rec: '#2ee08a' }, 2.4); }
   // cursor
   if (!flowing()) { const x = X(T.cur); g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); }
   // axis labels
@@ -1455,6 +1472,7 @@ function drawPitch() {
     if ((span < 20 && !n.a.includes('#')) || isC || n.pc === 7) { g.fillStyle = mute; g.fillText(n.a, 2, y); }
   }
   srcLine(g, T, a, b, i => { const f = fz(T, i); if (!(f > 0)) return null; const x = X(i); return x < 36 ? null : [x, Y(69 + 12 * Math.log2(f / 440))]; }, SRC_C(), 2.2);
+  if (T.toolT) { const P = T.toolT; srcLine(g, P, a, Math.min(b, P.n), i => { if (frameSrc(P, i) !== 'tool') return null; const f = fz(P, i); if (!(f > 0)) return null; const x = X(i); return x < 36 ? null : [x, Y(69 + 12 * Math.log2(f / 440))]; }, SRC_C(), 2.2); } // a frozen screen: the tool's own pitch, blue
   if (!flowing()) { g.fillStyle = ink; g.fillRect(X(T.cur) - 1, 0, 2, H); }
   if (PH) { const y = Y(PH.midi), n = nm(Math.round(PH.midi)), c = Math.round((PH.midi - Math.round(PH.midi)) * 100), hc = css('--harm');
     g.fillStyle = hc; g.globalAlpha = 0.25; g.fillRect(36, y - 3, W - 36, 6); g.globalAlpha = 1; g.fillRect(36, y - 1, W - 36, 2);
@@ -1696,7 +1714,8 @@ function drawSpec(det) {
   if (DU && DU.det) { const LT = duT(), LH = hiDb(LT, LT.n - 1, true), d = DU.det; liveSrc = { CP: LH ? curve(LH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(LH, d.hs, d.f0), live: true }; }
   // the sound of a tool panel (piano, vowel chart, tract bars, pitch graph) in blue, whenever it isn't already the main curve
   let toolSrc = null;
-  if (VS && live && live.n && TT !== live) { const TH = hiDb(live, live.n - 1, true), d = detail(live, live.n - 1, true); toolSrc = { CP: TH ? curve(TH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(TH, d.hs, d.f0), live: true, col: css('--harm'), rgb: rgbOf(css('--harm')), sk: 'tool', tag: '기능 ' }; }
+  if (view === 'freeze' && TT && TT.toolT && frameSrc(TT.toolT, det.i) === 'tool') { const TP = TT.toolT, TH = hiDb(TP, det.i, false), d = detail(TP, det.i, false); toolSrc = { CP: TH ? curve(TH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(TH, d.hs, d.f0), live: true, col: css('--harm'), rgb: rgbOf(css('--harm')), sk: 'tool', tag: '기능 ' }; }
+  else if (VS && live && live.n && TT !== live) { const TH = hiDb(live, live.n - 1, true), d = detail(live, live.n - 1, true); toolSrc = { CP: TH ? curve(TH) : null, db: d.db, fl: null, env: d.env, F: d.F, f0: d.f0, hs: hsOf(TH, d.hs, d.f0), live: true, col: css('--harm'), rgb: rgbOf(css('--harm')), sk: 'tool', tag: '기능 ' }; }
   const split = !!liveSrc && S.duetSp === 'split';
   if (c.classList.contains('dsplit') !== split) { c.classList.toggle('dsplit', split); dirty = true; } // two bands need more room
   const hc = css('--harm'), bg = css('--panel'), pink = css('--acc2');
@@ -2502,7 +2521,7 @@ window.__aud = () => ({ ctx: pac, inp: pIn, wk: vsWorklet, tg: TG && TG.gain.val
 // one volume for every tool sound (piano, vowel chart, tract bars, pitch graph); the analysis reads the sound before this, so it doesn't change what is measured
 let TG = null;
 function toolOut(ctx) { if (!TG || TG.context !== ctx) { TG = ctx.createGain(); TG.connect(pIn); } TG.gain.value = S.toolVol ?? 1; return TG; }
-window.__frz = () => frozen && { x: frozen.x, px: frozen.px, n: frozen.n }; // for automated checks
+window.__frz = () => frozen && { x: frozen.x, px: frozen.px, n: frozen.n, f0: Array.from(frozen.f0), cur: frozen.cur, tool: !!frozen.toolT }; // for automated checks
 window.__st = () => ({ vs: !!VS, f0: VS && VS.st.f0, t1: VS && VS.st.t1, t2: VS && VS.st.t2, kind: VS && VS.st.kind, pk: PK && PK.m, held: !!(PK && PK.held), rd: RD.f, det: lastDet && lastDet.f0, view }); // for automated checks
 function vsSet(m) { if (!VS) return; Object.assign(VS.st, m); if (VS.port) VS.port.postMessage(m); }
 let lastVowel = null, PH = null; // PH: pitch-graph hold {midi}
@@ -2535,7 +2554,7 @@ function vowelHoldStart(f1, f2, f0in, kind, lip) {
   if (!live) { live = newTake('실시간', SR * 70, Math.floor(SR * 60 / HOP)); live.t0 = 0; live.noise = mkNoise(); renderTabs(); }
   // the recording on screen (A/B) or a frozen screen stays as it is: the tool sound is its own source
   VS = { st, node, port }; window.__vs = st;
-  (live.tiv ||= []).push([live.n, Infinity]); // frames of the live take that hold this tool's sound (drawn blue)
+  (live.tiv ||= []).push([live.n, Infinity, !!PK]); // frames of the live take that hold this tool's sound (drawn blue)
   micT = ac ? newMicT() : null; // your voice keeps being analysed on its own while the reference sound plays
   if (!f0in) vClick = { f1, f2, t: now, hold: true }; dirty = true;
   if (f0in) return;
@@ -2554,7 +2573,7 @@ $('vw').addEventListener('pointerdown', e => { const p = vwFormants(e); if (!p.i
   if (PK && PK.held && VS) { // 고정: the held note keeps sounding at its pitch and glides to the vowel pressed here
     VWH = true;
     if (VS.st.kind === 'vowel') vowelHoldMove(p.f1, p.f2);
-    else { const pk = PK; vowelHoldStart(p.f1, p.f2, mf(pk.m), 'vowel'); PK = pk; lastVowel = { f1: p.f1, f2: p.f2 }; vClick = { f1: p.f1, f2: p.f2, t: performance.now(), hold: true }; setTimeout(drawPiano, 0); }
+    else { const pk = PK; vowelHoldStart(p.f1, p.f2, mf(pk.m), 'vowel'); PK = pk; { const L = live && live.tiv && live.tiv[live.tiv.length - 1]; if (L) L[2] = true; } lastVowel = { f1: p.f1, f2: p.f2 }; vClick = { f1: p.f1, f2: p.f2, t: performance.now(), hold: true }; setTimeout(drawPiano, 0); }
     return;
   }
   vowelHoldStart(p.f1, p.f2, S.vwLink ? mf(pnLastM()) : undefined); if (S.vwLink) { vClick = { f1: p.f1, f2: p.f2, t: performance.now(), hold: true }; status(`모음 소리: 피아노 마지막 음 ${nm(pnLastM()).a}에 고정해서 소리 내요.`); } });

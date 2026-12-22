@@ -219,6 +219,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
 #hz{min-height:23px}
 #posT{display:inline-block;min-width:5.2em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #frzBtn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
+#sgCard .xT{color:#3d8bff}#sgCard .xR{color:#22c55e}
 </style>
 </head>
 <body>
@@ -226,7 +227,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 18:31</span>
+  <span id="ver">버전 2026-12-22 18:54</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -254,7 +255,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
     <label class="sl" title="0이면 멈춤, 음높이는 그대로예요. 두 번 누르면 1배로 돌아가요">배속 <input id="rate" type="range" min="0" max="3" step="0.05" aria-label="재생 속도"><input id="rateN" type="number" min="0" max="3" step="0.05" aria-label="재생 속도 숫자"><span>배</span></label>
     <label class="sl"><input type="checkbox" id="loop">반복</label><label class="sl" title="녹음·파일을 재생할 때의 소리 크기예요. 피아노·모음 차트 같은 기능 소리 크기는 바로 옆 막대로 따로 조절해요. 분석 화면 값은 바뀌지 않아요"><span style="color:#1aa865">●</span> 녹음 소리 크기 <input id="recVol" type="range" min="0" max="150" step="5" style="width:90px;accent-color:#1aa865" aria-label="녹음 재생 소리 크기"> <b id="recVolV"></b></label><label class="sl" title="멈춘 화면을 재생할 때 들리는 소리 크기예요. 분석 화면 값은 바뀌지 않아요"><span style="color:#1aa865">●</span> 멈춘 화면 재생 크기 <input id="liveVol" type="range" min="0" max="150" step="5" style="width:90px;accent-color:#1aa865" aria-label="실시간 재생 소리 크기"> <b id="liveVolV"></b></label><label class="sl" title="피아노·모음 차트·성도 막대·음정 그래프 소리의 크기예요. 분석 화면에 보이는 값은 바뀌지 않아요"><span style="color:var(--harm)">●</span> 기능 소리 크기 <input id="toolVol" type="range" min="0" max="150" step="5" style="width:90px;accent-color:var(--harm)" aria-label="기능 칸 소리 크기"> <b id="toolVolV"></b></label>
     <button id="origBtn" hidden>원음 파일 저장</button>
-    <button id="dlBtn">WAV 저장</button>
+    <button id="dlBtn">WAV 저장</button><button id="exBtn" title="지금 화면의 녹음(비교 구간을 정했으면 그 구간)을 0.05초 간격 숫자 표(CSV), 요약(TXT), 칸별 그림(PNG)으로 묶어 ZIP 하나로 저장해요">분석 내보내기</button>
   </div>
   <div id="recDone" hidden>
     <span id="recDoneT"></span>
@@ -272,9 +273,10 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <main>
     <section class="card" id="sgCard">
       <h2>스펙트로그램 · 음정선</h2>
+      <div class="srcLeg"><span class="xL">● 지금 마이크(내 목소리)</span><span class="xT">● 기능 칸(피아노·모음 차트·성도 막대·음정 그래프)</span><span class="xR">● 재생(녹음·파일·멈춘 화면)</span></div>
       <div id="sgScroll"><div id="sgInner"><canvas id="sg"></canvas></div></div>
       <div class="sgbar">
-        <span class="key"><i style="background:linear-gradient(90deg,#ff8a00 33%,#4fc3ff 33% 66%,#2ee08a 66%)"></i>음정(내 목소리·기능 칸·녹음)</span>
+        <span class="key"><i style="background:linear-gradient(90deg,#ff8a00 33%,#3d8bff 33% 66%,#22c55e 66%)"></i>음정선</span>
         <span class="key"><i style="background:#ff8cbe"></i>F1</span>
         <span class="key"><i style="background:#c4b5fd"></i>F2</span>
         <span class="key"><i style="background:#fff"></i>F3</span>
@@ -301,9 +303,10 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
       </div>
       <p id="hiNote" style="visibility:hidden">높은 음이라 배음 사이가 넓어서 포먼트 값이 배음 쪽으로 끌려갈 수 있어요. 이럴 땐 스펙트럼에서 어느 배음이 솟아 있는지를 함께 보세요.</p>
     </section>
-    <section class="card" id="pitchCard"><h2>음정 그래프</h2><canvas id="pg"></canvas></section>
+    <section class="card" id="pitchCard"><h2>음정 그래프</h2><div class="srcLeg"><span class="xL">● 지금 마이크(내 목소리)</span><span class="xT">● 기능 칸(피아노·모음 차트·성도 막대·음정 그래프)</span><span class="xR">● 재생(녹음·파일·멈춘 화면)</span></div><canvas id="pg"></canvas></section>
     <section class="card" id="specCard">
       <h2>스펙트럼 · 배음과 포먼트</h2>
+      <div class="srcLeg"><span class="xL">● 지금 마이크(내 목소리)</span><span class="xT">● 기능 칸(피아노·모음 차트·성도 막대·음정 그래프)</span><span class="xR">● 재생(녹음·파일·멈춘 화면)</span></div>
       <canvas id="sp"></canvas>
       <div id="spBar" title="막대를 끌면 보는 범위가 옆으로 움직이고, 양쪽 끝을 끌면 넓어지거나 좁아져요"><div id="spThumb"><i class="l"></i><i class="r"></i></div></div>
       <div class="spbar">
@@ -1348,9 +1351,9 @@ function srcLine(g, T, a, b, xy, cols, w) {
   if (cur !== null) g.stroke();
 }
 // your voice during the stretches where a tool sounded (its own mic take), drawn over frames a..b of the live take
-function voiceLine(g, T, a, b, xy, w) {
+function voiceLine(g, T, a, b, xy, w, col) {
   if (!T.tiv) return;
-  g.strokeStyle = ORG; g.lineWidth = w; g.lineJoin = 'round';
+  g.strokeStyle = col || ORG; g.lineWidth = w; g.lineJoin = 'round';
   for (const [p, q, , M] of T.tiv) {
     if (!M) continue; const s = Math.max(a, p), e = Math.min(b, q, p + M.n); if (e <= s) continue;
     g.beginPath(); let pen = false;
@@ -1452,10 +1455,17 @@ function drawSG() {
     const col = ['rgba(255,140,190,.9)', 'rgba(196,181,253,.9)', 'rgba(255,255,255,.85)', 'rgba(170,170,170,.7)']; // F1 pink, F2 lilac (as on the tract), F3 white, F4 grey: none of them a source colour
     for (let k = 0; k < 4; k++) { g.fillStyle = col[k]; g.beginPath(); for (let i = a; i < b; i++) { const f = T.Fs[i * 4 + k]; if (f > 0 && f < S.fmax) g.rect(X(i) - 1.2, Y(f) - 1.2, 2.4, 2.4); } g.fill(); }
   }
-  // pitch trace
-  srcLine(g, T, a, b, i => { const f = fz(T, i); return f > 0 ? [X(i), Y(f)] : null; }, { live: ORG, tool: '#4fc3ff', rec: '#2ee08a' }, 2.4); // on the dark picture: lighter blue and green
-  if (T.toolT) { const P = T.toolT; srcLine(g, P, a, Math.min(b, P.n), i => { if (frameSrc(P, i) !== 'tool') return null; const f = fz(P, i); return f > 0 ? [X(i), Y(f)] : null; }, { live: ORG, tool: '#4fc3ff', rec: '#2ee08a' }, 2.4); }
-  voiceLine(g, T, a, b, (i, f) => [X(i), Y(f)], 2.4); // your voice while a tool sounded
+  // pitch lines: thick and saturated, each over a dark outline so all three stand out on the picture
+  const SGC = { live: '#ff8a00', tool: '#3d8bff', rec: '#22c55e' }, OUT = { live: 'rgba(0,0,0,.9)', tool: 'rgba(0,0,0,.9)', rec: 'rgba(0,0,0,.9)' };
+  const pass = (cols, w) => {
+    srcLine(g, T, a, b, i => { const f = fz(T, i); return f > 0 ? [X(i), Y(f)] : null; }, cols, w);
+    if (T.toolT) { const P = T.toolT; srcLine(g, P, a, Math.min(b, P.n), i => { if (frameSrc(P, i) !== 'tool') return null; const f = fz(P, i); return f > 0 ? [X(i), Y(f)] : null; }, cols, w); }
+    voiceLine(g, T, a, b, (i, f) => [X(i), Y(f)], w, cols.live); // your voice while a tool sounded
+    // your voice from the mic now, beside a recording or a frozen screen: it ends at the playback position, as on the pitch graph
+    if (view !== 'live' && DU && duetOn()) { const LV = duT(), ax = X(flowing() ? playPos : T.cur), n = Math.min(LV.n, Math.ceil(vis)); g.strokeStyle = cols.live; g.lineWidth = w; g.beginPath(); let pen = false;
+      for (let j = LV.n - n; j < LV.n; j++) { const f = fz(LV, j), x = ax - (LV.n - 1 - j) * S.zoom; if (f > 0 && x >= 0) { const y = Y(f); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } else pen = false; } g.stroke(); }
+  };
+  pass(OUT, 7); pass(SGC, 4);
   // cursor
   if (!flowing()) { const x = X(T.cur); g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); }
   // axis labels
@@ -1515,7 +1525,7 @@ function drawPitch() {
     g.stroke();
     if (DU.f0 > 0) { const m = midiOf(DU.f0), y = Math.max(8, Math.min(H - 8, Y(m))), x = Math.max(44, Math.min(W - 8, ax)), n = nm(Math.round(m)), c = Math.round((m - Math.round(m)) * 100);
       g.fillStyle = ORG; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = css('--panel'); g.lineWidth = 2; g.stroke();
-      const t = `나 ${n.a} ${c > 0 ? '+' : ''}${c}`; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
+      const t = `${n.a} ${c > 0 ? '+' : ''}${c}`; g.font = '700 13px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
       const bx = Math.max(40, Math.min(W - tw - 16, x - tw - 20)), by = Math.min(H - 24, y + 10);
       g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + 12, 22, 6) : g.rect(bx, by, tw + 12, 22); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, bx + 6, by + 11); }
   }
@@ -1795,7 +1805,7 @@ function drawSpec(det) {
       g.font = '700 12px Inter, sans-serif'; g.textBaseline = 'top'; let lastR = -1e9, row = 0;
       srcF.forEach((Fk, k) => {
         if (!(Fk > 0) || Fk > mxF || Fk < lo) return;
-        const j = Math.round((Fk - 60) / 10), x = X(Fk), y = Y((e[j] !== undefined ? ev(j) : eMax) + off), t = `${src.live && !split ? (src.tag || '나 ') : ''}F${k + 1} ${Math.round(Fk)}`, tw = g.measureText(t).width;
+        const j = Math.round((Fk - 60) / 10), x = X(Fk), y = Y((e[j] !== undefined ? ev(j) : eMax) + off), t = `F${k + 1} ${Math.round(Fk)}`, tw = g.measureText(t).width;
         const lx = Math.max(pad, Math.min(W - tw - 2, x - tw / 2)); row = lx < lastR + 4 ? row + 1 : 0; lastR = lx + tw;
         const ly = below ? aB - 30 - row * 14 : y0 + 2 + row * 14;
         g.strokeStyle = fcol; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.moveTo(x, below ? ly : ly + 14); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1;
@@ -1816,7 +1826,7 @@ function drawSpec(det) {
         else { g.fillStyle = hcol; g.fill(); if (!src.live || split) { g.strokeStyle = bg; g.lineWidth = 1.5; g.stroke(); } }
         if (k < 4 && (!src.live || split)) { g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; g.fillStyle = hcol; g.globalAlpha = weak ? 0.7 : 1; g.fillText(k === 0 ? `H1 ${noteOf(src.f0).a}` : 'H' + (k + 1), x - 8, y - 7); g.globalAlpha = 1; }
         else if (k === 0) { // an overlaid sound (your voice, a tool) names its own pitch too, left of its H1 so it clears the other labels
-          const t = `${src.tag || '나 '}H1 ${noteOf(src.f0).a}`; g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width, lx = Math.max(pad + 2, x - 12 - tw), ly = Math.min(aB - 16, y + 6);
+          const t = `H1 ${noteOf(src.f0).a}`; g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width, lx = Math.max(pad + 2, x - 12 - tw), ly = Math.min(aB - 16, y + 6);
           g.fillStyle = bg; g.globalAlpha = 0.85; g.fillRect(lx - 3, ly - 1, tw + 6, 16); g.globalAlpha = 1; g.fillStyle = hcol; g.textBaseline = 'top'; g.fillText(t, lx, ly); g.textBaseline = 'bottom'; } });
       // the strongest harmonic, held on the same one unless another is clearly (1.5 dB) louder so it doesn't flicker
       const SH = src.sk ? STRONG[src.sk] : src.live ? STRONG.live : STRONG.file, vis = src.hs.map((d, k) => { const f = (k + 1) * src.f0; return f > hi || f < lo || d < bot ? -1e9 : d; });
@@ -1827,7 +1837,7 @@ function drawSpec(det) {
         const k = SH.k, f = (k + 1) * src.f0, d = src.hs[k], x = X(f), y = Y(d), scol = oc, dx = src.sk === 'tool' ? -5 : src.live ? 5 : 0; // the strongest harmonic in its own sound's colour, the thickest bar; nudged apart if two sounds share a harmonic
         g.fillStyle = scol; g.globalAlpha = 0.9; g.fillRect(x + dx - 3.5, y, 7, aB + 4 - y); g.globalAlpha = 1;
         g.beginPath(); g.arc(x, y, 8, 0, 7); g.strokeStyle = bg; g.lineWidth = 5; g.stroke(); g.strokeStyle = scol; g.lineWidth = 3; g.stroke();
-        const t = `${src.live && !split ? (src.tag || '나 ') : ''}가장 강함 H${k + 1} · ${Math.round(f)}Hz · ${Math.round(d)}dB`;
+        const t = `가장 강함 H${k + 1} · ${Math.round(f)}Hz · ${Math.round(d)}dB`;
         g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; const tw = g.measureText(t).width;
         const right = x + 14 + tw + 8 < W, lx = right ? x + 14 : Math.max(pad + 2, x - 14 - tw), ly = src.live && !split ? y + 10 : Math.max(aT + 2, y - 9); // beside the ring, clear of the pitch tag and labels above
         g.fillStyle = scol; g.beginPath(); g.roundRect ? g.roundRect(lx - 4, ly - 2, tw + 8, 18, 5) : g.rect(lx - 4, ly - 2, tw + 8, 18); g.fill();
@@ -1843,7 +1853,7 @@ function drawSpec(det) {
     if (toolSrc) { const keep = { ...ST }; panel(toolSrc, 0, mid, ST, { grid: false }); Object.assign(ST, keep); }
     g.fillStyle = line; g.fillRect(pad, mid, w, 1);
     emphL = panel(liveSrc, mid, H, ST2, { grid: true });
-    g.font = '700 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; g.fillStyle = MC; g.fillText(MS === 'rec' ? (view === 'freeze' ? '위: 멈춘 화면 재생' : '위: 녹음 재생') : MS === 'tool' ? '위: 기능 칸 소리' : '위: 기준 소리', pad + 6, mid - 18); g.fillStyle = ORG; g.fillText('아래: 지금 내 목소리', pad + 6, mid + 4);
+    // which colour is which is in the fixed legend above the plot, so the bands carry no words
   } else {
     emph = panel(fileSrc, 0, H, ST, { grid: true });
     if (toolSrc) { const keep = { ...ST }; panel(toolSrc, 0, H, ST, { grid: false }); Object.assign(ST, keep); }
@@ -1853,11 +1863,11 @@ function drawSpec(det) {
     }
   }
   if (!emph) EM = null;
-  if (toolSrc) { const t = '파랑: 기능 칸 소리(피아노·모음 차트·성도 막대)'; g.font = '600 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText(t).width, tx = pad + 4, ty = H - 60; g.fillStyle = bg; g.globalAlpha = 0.85; g.fillRect(tx - 4, ty - 2, tw + 8, 17); g.globalAlpha = 1; g.fillStyle = hc; g.fillText(t, tx, ty); }
+  // (the tool overlay is named in the legend above the plot)
   if (liveSrc) { // a short comparison line: your voice minus the file
     const a = fileSrc.F, b = liveSrc.F, df = k => a[k] > 0 && b[k] > 0 ? `F${k + 1} ${b[k] - a[k] >= 0 ? '+' : '−'}${Math.abs(Math.round(b[k] - a[k]))}` : null;
     const parts = [df(0), df(1)].filter(Boolean), rw = view === 'live' ? '기준 소리' : view === 'freeze' ? '멈춘 화면' : '파일', t = split ? (parts.length ? `내 목소리 − ${rw}: ${parts.join(' · ')} Hz` : '') : `주황: 지금 내 목소리${parts.length ? ` · ${rw}보다 ${parts.join(' · ')} Hz` : ''}`;
-    if (t) { g.font = '600 12px Inter, "Noto Sans KR", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText(t).width; const tx = Math.max(pad + 4, W - tw - 14), ty = H - 42; g.fillStyle = bg; g.globalAlpha = 0.85; g.fillRect(tx - 4, ty - 2, tw + 8, 17); g.globalAlpha = 1; g.fillStyle = ORG; g.fillText(t, tx, ty); } // bottom right, clear of the labels at the top
+    void t; // the comparison stays in DU.cmp; nothing is written on the plot
     DU.cmp = parts;
   }
   void emphL;
@@ -2291,6 +2301,81 @@ $('markBtn').onclick = markVowel;
 $('clearDots').onclick = () => { dots = []; ls.set('dots', dots); dirty = true; };
 let dlApi = null;
 if (window.claude?.use) window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => {});
+// ---------- 분석 내보내기: one row every 0.05 s, one column per value the panels show, a summary and pictures, in one ZIP ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zipStore(files) { // files: [{ name, data: Uint8Array }], stored without compression
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
+  for (const f of files) {
+    const nm = enc.encode(f.name), c = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, c, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true);
+    ch.setUint32(16, c, true); ch.setUint32(20, f.data.length, true); ch.setUint32(24, f.data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + f.data.length;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+let EXP = false;
+async function exportAnalysis() {
+  const T = take(), tS = performance.now(); if (!T || !T.n || EXP) { if (!T || !T.n) status('내보낼 소리가 없어요. 녹음하거나 파일을 열어 주세요.'); return; }
+  EXP = true; $('exBtn').disabled = true;
+  try {
+    const a = Math.max(0, T.r0 || 0), b = Math.min(T.n, T.r1 && T.r1 < T.n ? T.r1 : T.n), t0 = T.t0 || 0, NMS = { live: '마이크', tool: '기능 칸', rec: '재생' };
+    const KIND = { hard: '성문 탁', soft: '균형', breath: '바람 먼저' }, num = (v, d = 1) => v === null || v === undefined || !isFinite(v) ? '' : (+v).toFixed(d);
+    const head = ['시간 time_s', '소리 source', '음정 f0_Hz', '음이름 note', '센트 cents', '크기 level_dBFS', 'H1 dBFS', 'H2 dBFS', 'H3 dBFS', 'H4 dBFS', 'H1–H2 dB', 'CPPS dB', 'F1 Hz', 'F2 Hz', 'F3 Hz', 'F4 Hz', '가까운 모음 vowel', '2–4 kHz 에너지 dB', '고음역 강조 위치 kHz', '가장 강한 배음 strongest_H', '압력 여유 press_dB', '소리 시작 onset', '숨 먼저 pre_ms', '올라오는 시간 rise_ms', '이어진 길이 sustain_s', '음정 흔들림 pitch_sd_cents', '크기 흔들림 level_sd_dB'];
+    const rows = [], keepEM = EM, step = 0.05, mxF = Math.min(S.fmax, opt().Fc - 10);
+    // onsets: where voicing starts after a pause
+    const on = new Map(); for (let k = Math.max(a, 3); k < b; k++) if (T.f0[k] > 0 && !(T.f0[k - 1] > 0) && !(T.f0[k - 2] > 0) && !(T.f0[k - 3] > 0)) { const o = vcOnset(T, k); if (o) on.set(Math.round(k / FR / step), o); }
+    EM = null; let last = performance.now();
+    for (let t = a / FR; t < b / FR; t += step) {
+      const i = Math.min(b - 1, Math.round(t * FR)); if (!(T.f0[i] > 0)) continue;
+      const d = detail(T, i, false); if (!(d.f0 > 0)) continue;
+      const m = midiOf(d.f0), n = nm(Math.round(m)), H = d.H, hs = d.hs;
+      let sh = null; { let bv = -1e9; hs.forEach((v, k) => { const f = (k + 1) * d.f0; if (f <= 5000 && v > bv) { bv = v; sh = k + 1; } }); }
+      const h12 = hs.length > 1 && isFinite(hs[0]) && isFinite(hs[1]) ? hs[0] - hs[1] : null;
+      const em = d.env ? pickEmph(d.env, mxF) : null;
+      const base = T.gn && S.pBase ? pBaseAt(m) : null, press = base === null ? null : pLevel(T, i, d) - base;
+      const o = on.get(Math.round(i / FR / step)), su = vcSustain(T, i);
+      rows.push([num(t + t0, 2), NMS[frameSrc(T, i)], num(d.f0), n.a, Math.round((m - Math.round(m)) * 100), num(d.rms), num(H[0]), num(H[1]), num(H[2]), num(H[3]), num(h12), num(vcCpp(T, i)),
+        ...[0, 1, 2, 3].map(k => d.F[k] > 0 ? num(d.F[k], 0) : ''), d.F[0] > 0 && d.F[1] > 0 ? nearVowel(d.F[0], d.F[1]) : '', num(d.band), em ? num(em / 1000, 2) : '', sh ?? '', num(press),
+        o ? KIND[o.kind] : '', o ? Math.max(0, Math.round(o.pre)) : '', o ? Math.max(0, Math.round(o.rise)) : '', su ? num(su.dur, 2) : '', su && su.pSd !== null ? num(su.pSd, 0) : '', su && su.rSd !== null ? num(su.rSd) : '']);
+      if (performance.now() - last > 40) { status(`분석 내보내기 준비 중… ${Math.round(100 * (t * FR - a) / Math.max(1, b - a))}%`); await new Promise(r => setTimeout(r)); last = performance.now(); }
+    }
+    EM = keepEM;
+    const ver = ($('ver').textContent || '').replace('버전 ', ''), rng = `${fmtT(a / FR + t0)}–${fmtT(b / FR + t0)}`;
+    const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v;
+    const csv = '\ufeff' + [`# 소리결 분석 내보내기,${q(T.name)},구간 ${rng},버전 ${ver},0.05초 간격 · 소리 난 순간만`, head.map(q).join(','), ...rows.map(r => r.map(q).join(','))].join('\r\n') + '\r\n';
+    // summary
+    const col = k => rows.map(r => parseFloat(r[k])).filter(isFinite), mean = v => v.length ? v.reduce((p, q2) => p + q2, 0) / v.length : NaN;
+    const line = (lab, k, u, d = 1) => { const v = col(k); return v.length ? `${lab}: 평균 ${mean(v).toFixed(d)}${u} · 최소 ${Math.min(...v).toFixed(d)}${u} · 최대 ${Math.max(...v).toFixed(d)}${u}` : `${lab}: –`; };
+    const h12v = col(10), cents = col(4).map(Math.abs), share = f => h12v.length ? Math.round(100 * h12v.filter(f).length / h12v.length) : 0;
+    const vib = DSP.vibrato(Array.from(T.f0.slice(a, b)), FR), f0v = col(2);
+    const txt = ['소리결 분석 요약', `파일: ${T.name}`, `구간: ${rng} (소리 난 시간 ${(rows.length * step).toFixed(1)}초)`, `버전: ${ver}`, '',
+      f0v.length ? `음정: 가운데 ${noteOf([...f0v].sort((x, y) => x - y)[f0v.length >> 1]).a}, 가장 낮은 ${noteOf(Math.min(...f0v)).a}, 가장 높은 ${noteOf(Math.max(...f0v)).a}` : '음정: –',
+      cents.length ? `음정 정확도 (가장 가까운 음 기준): 평균 ${mean(cents).toFixed(0)}센트 벗어남 · ±10센트 안 ${Math.round(100 * cents.filter(c => c <= 10).length / cents.length)}% · ±25센트 안 ${Math.round(100 * cents.filter(c => c <= 25).length / cents.length)}%` : '',
+      vib && vib.rate ? `비브라토: 초당 ${vib.rate.toFixed(1)}번, 폭 ±${Math.round(vib.ext || vib.extent || 0)}센트 (가장 긴 음 기준)` : '비브라토: –',
+      line('크기', 5, ' dBFS'), line('H1–H2', 10, ' dB'), `H1–H2 비율: 누름(0 dB 미만) ${share(v => v < 0)}% · 균형 ${share(v => v >= 0 && v <= 8)}% · 바람 섞임(8 dB 초과) ${share(v => v > 8)}%`,
+      line('CPPS', 11, ' dB'), line('F1', 12, ' Hz', 0), line('F2', 13, ' Hz', 0), line('2–4 kHz 에너지', 17, ' dB'), line('압력 여유', 20, ' dB'), '',
+      'CSV는 0.05초마다 한 줄, 소리가 난 순간만 있어요. 빈 칸은 그 순간 잴 수 없었던 값이에요(압력 여유는 실시간·멈춘 화면에서 기준을 잡았을 때만).',
+      '그림은 내보낼 때 화면에 보이던 그대로예요.'].join('\r\n');
+    const enc = new TextEncoder(), files = [{ name: 'analysis.csv', data: enc.encode(csv) }, { name: 'summary.txt', data: enc.encode('\ufeff' + txt) }];
+    for (const [id, nmF] of [['sp', 'spectrum'], ['sg', 'spectrogram'], ['pg', 'pitch'], ['vw', 'vowel_chart'], ['vt', 'tract']]) {
+      const c = $(id); if (!c || c.closest('section').hidden || !c.width) continue;
+      const bl = await new Promise(r => c.toBlob(r, 'image/png')); if (bl) files.push({ name: nmF + '.png', data: new Uint8Array(await bl.arrayBuffer()) });
+    }
+    const base = T.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_');
+    window.__exp = { ms: Math.round(performance.now() - tS), rows: rows.length, csv: csv.length };
+    await saveBlob(zipStore(files), `${base}_분석.zip`);
+  } catch (e) { status('분석 내보내기에 실패했어요: ' + (e && e.message || e)); }
+  finally { EXP = false; $('exBtn').disabled = false; }
+}
+$('exBtn').onclick = exportAnalysis;
 $('dlBtn').onclick = () => { const T = take(); if (T && view !== 'live') saveTake(T, 'wav'); };
 new ResizeObserver(() => { sizeInner(); dirty = true; drawLtas(); }).observe(document.body);
 // ---------- 7-point filter (graphic EQ) ----------

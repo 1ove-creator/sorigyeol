@@ -76,7 +76,7 @@ section.card{background:var(--panel);border-radius:14px;padding:12px;border:1px 
 #vowelCard{grid-area:vowel}#vw{width:100%;height:300px;display:block}
 #pn{width:100%;height:150px;display:block;touch-action:none;cursor:pointer;border-radius:6px}
 .vcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px}.vcB{min-height:96px}.vcL{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}.vcV{font:700 22px/1.25 "Space Grotesk",Inter,sans-serif;height:30px;white-space:nowrap}.vcV small{font:500 12px Inter,"Noto Sans KR",sans-serif;color:var(--mute)}.vcS{font-size:12px;color:var(--mute);height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vcBar{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;height:20px;border-radius:6px;overflow:hidden;font-size:11px;margin:4px 0}.vcBar span{display:flex;align-items:center;justify-content:center;color:var(--ink)}.vcBar span:nth-child(1){background:rgba(224,69,123,.22)}.vcBar span:nth-child(2){background:rgba(26,168,101,.25)}.vcBar span:nth-child(3){background:rgba(120,140,170,.25)}.vcBar2 span:nth-child(1){background:rgba(120,140,170,.25)}.vcBar2 span:nth-child(3){background:rgba(26,168,101,.25)}.vcBar2 span:nth-child(2){background:rgba(224,154,0,.2)}.vcBar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);border-radius:2px;display:none}.vcBar i.mkL{background:#ff8a00;width:5px}.vcBar i.mkT{background:var(--harm)}.vcBar i.mkR{background:#1aa865}.vcX{display:flex;gap:10px;height:16px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}.xL{color:#ff8a00}.xT{color:var(--harm)}.xR{color:#1aa865}.srcLeg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-weight:600;margin:0 0 8px}
+.vcBar{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;height:20px;border-radius:6px;overflow:hidden;font-size:11px;margin:4px 0}.vcBar span{display:flex;align-items:center;justify-content:center;color:var(--ink)}.vcBar span:nth-child(1){background:rgba(224,69,123,.22)}.vcBar span:nth-child(2){background:rgba(26,168,101,.25)}.vcBar span:nth-child(3){background:rgba(120,140,170,.25)}.vcBar2 span:nth-child(1){background:rgba(120,140,170,.25)}.vcBar2 span:nth-child(3){background:rgba(26,168,101,.25)}.vcBar2 span:nth-child(2){background:rgba(224,154,0,.2)}.vcBar3 span:nth-child(1){background:rgba(120,140,170,.25)}.vcBar3 span:nth-child(2){background:rgba(26,168,101,.25)}.vcBar3 span:nth-child(3){background:rgba(224,69,123,.22)}.vcCal{font:600 12px/20px Inter,"Noto Sans KR",sans-serif;height:24px;min-height:0;padding:1px 8px;margin-left:6px;vertical-align:middle;border-radius:6px}.vcCal.on{background:#ff8a00;border-color:#ff8a00;color:#fff}.vcBar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);border-radius:2px;display:none}.vcBar i.mkL{background:#ff8a00;width:5px}.vcBar i.mkT{background:var(--harm)}.vcBar i.mkR{background:#1aa865}.vcX{display:flex;gap:10px;height:16px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}.xL{color:#ff8a00}.xT{color:var(--harm)}.xR{color:#1aa865}.srcLeg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-weight:600;margin:0 0 8px}
 .vcChips{display:flex;gap:6px;margin:6px 0 4px;height:28px}.vcChips span{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--mute)}.vcChips span.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
 #vt{width:100%;height:300px;display:block}.vtWrap{position:relative}.vtG{position:absolute;touch-action:none;cursor:ns-resize;display:none}
 .tractList{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.5;color:var(--ink)}.tractList li{margin:2px 0}.tractList b{margin-right:4px}.tractList{list-style:none;padding-left:0}.tF1{color:var(--acc2)}.tF2{color:var(--f2)}.tLp{color:#8a5cf6}
@@ -214,7 +214,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 16:55</span>
+  <span id="ver">버전 2026-12-22 17:12</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -339,6 +339,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
       <div class="srcLeg"><span class="xL">● 실시간(내 목소리)</span><span class="xT">● 기능 칸(모음 차트·성도 막대·음정 그래프)</span><span class="xR">● 녹음 재생</span></div>
       <div class="vcGrid">
         <div class="vcB"><div class="vcL">H1–H2 <span id="vcHi" class="vcI"></span></div><div class="vcV" id="vcHv">–</div><div class="vcBar"><span>누름</span><span>균형</span><span>바람 섞임</span><i id="vcHm_rec" class="mkR"></i><i id="vcHm_tool" class="mkT"></i><i id="vcHm_live" class="mkL"></i></div><div class="vcX"><span id="vcHx_live" class="xL"></span><span id="vcHx_tool" class="xT"></span><span id="vcHx_rec" class="xR"></span></div><div class="vcS" id="vcHs">소리를 내면 보여요</div></div>
+        <div class="vcB"><div class="vcL">압력 여유 <span id="vcPi" class="vcI"></span></div><div class="vcV"><span id="vcPv">–</span> <button id="vcPcal" type="button" class="vcCal">기준 잡기</button></div><div class="vcBar vcBar3"><span>가벼움</span><span>평소</span><span>밀어붙임</span><i id="vcPm_live" class="mkL"></i></div><div class="vcS" id="vcPs">‘기준 잡기’를 누르고 편한 소리로 여러 음을 불러 주세요</div></div>
         <div class="vcB"><div class="vcL">CPPS (배음 또렷함) <span id="vcCi" class="vcI"></span></div><div class="vcV" id="vcCv">–</div><div class="vcBar vcBar2"><span>흐림</span><span>보통</span><span>또렷</span><i id="vcCm_rec" class="mkR"></i><i id="vcCm_tool" class="mkT"></i><i id="vcCm_live" class="mkL"></i></div><div class="vcX"><span id="vcCx_live" class="xL"></span><span id="vcCx_tool" class="xT"></span><span id="vcCx_rec" class="xR"></span></div><div class="vcS" id="vcCs">소리를 내면 보여요</div></div>
         <div class="vcB"><div class="vcL">소리 시작 <span id="vcOi" class="vcI"></span></div><div class="vcChips"><span id="vcO1">성문 탁</span><span id="vcO2">균형</span><span id="vcO3">바람 먼저</span></div><div class="vcS" id="vcOs">쉬었다가 소리를 내면 보여요</div></div>
         <div class="vcB"><div class="vcL">길게 끄는 음 <span id="vcSi" class="vcI"></span></div><div class="vcV"><span id="vcSv">–</span> <small id="vcSb"></small></div><div class="vcS">음정 흔들림 <b id="vcSp">–</b> · 크기 흔들림 <b id="vcSr">–</b></div></div>
@@ -739,7 +740,7 @@ const REF = {
 // easing that moves the same amount per second whatever the redraw rate (tau in ms); FT.dt is the time since the last panel redraw
 const FT = { dt: 16 };
 function ease(tau) { return 1 - Math.exp(-FT.dt / tau); }
-const SDEF = { axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2, sens: 3, micAuto: true, micGain: 0, trHold: null, freeLay: false, pnLink: false, vwLink: false, pnLast: null, vwPick: null, pnHold: false, vq: 0, toolVol: 1, playKey: 'KeyP', recVol: 1, liveVol: 1 };
+const SDEF = { axis: 'log', fmax: 5000, wide: false, range: 70, zoom: 3, sex: 'm', showF: true, nr: true, smooth: true, autoSave: true, rate: 1, flow: true, spLo: null, spHi: null, eqOn: true, eq: null, duet: true, spSm: 35, nn: 'ko', noteAx: true, recKey: 'KeyR', snap: true, floorLine: false, duetSp: 'over', pnSound: 'piano', pnShift: 0, fmEmph: true, sfBand: true, trEx: 2, sens: 3, micAuto: true, micGain: 0, trHold: null, freeLay: false, pnLink: false, vwLink: false, pnLast: null, vwPick: null, pnHold: false, vq: 0, toolVol: 1, playKey: 'KeyP', recVol: 1, liveVol: 1, pBase: null };
 const S = Object.assign({}, SDEF, ls.get('set', {}));
 const EQF = [150, 300, 600, 1200, 2400, 3300, 4800];
 if (!Array.isArray(S.eq) || S.eq.length !== 7) S.eq = EQF.map(f => ({ f, g: 0 }));
@@ -953,6 +954,7 @@ function pump(T) {
   while (T.n * HOP + 1100 <= T.len) {
     if (T.n >= T.cap) { if (T === live) first -= shiftLive(); else break; }
     DSP.frame(T, T.n, T === live && VS && VS.st.f0 > 0 ? { ...o, known: VS.st.f0 } : o); // a tool sounding: use its own pitch
+    if (T === live || T === micT) (T.gn ||= new Float32Array(T.cap))[T.n] = MG.g; // the mic boost at this frame, so loudness can be compared without it
     if (T === live) noiseStep(T, T.n);
     if (capN && capN.T === T) capStep(T, T.n);
     T.n++; did++;
@@ -992,7 +994,7 @@ function shiftLive() {
   T.x.copyWithin(0, keepS, T.len); T.len -= keepS; T.x.fill(0, T.len);
   if (T.v) { T.v.copyWithin(0, keepS, T.vlen); T.vlen = Math.max(0, T.vlen - keepS); T.v.fill(0, T.vlen); }
   const sh = (a, k) => { a.copyWithin(0, keepF * k, T.n * k); };
-  sh(T.f0, 1); sh(T.ap, 1); sh(T.rms, 1); sh(T.band, 1); sh(T.h, 4); sh(T.F, 4); sh(T.Fs, 4); sh(T.spec, NB);
+  if (T.gn) sh(T.gn, 1); sh(T.f0, 1); sh(T.ap, 1); sh(T.rms, 1); sh(T.band, 1); sh(T.h, 4); sh(T.F, 4); sh(T.Fs, 4); sh(T.spec, NB);
   T.n -= keepF; T.t0 = (T.t0 || 0) + keepS / SR; T.ec.clear();
   if (T.tiv) T.tiv = T.tiv.map(([p, q, k]) => [p - keepF, q - keepF, k]).filter(([, q]) => q > 0);
   liveClock.n -= keepF;
@@ -1256,6 +1258,7 @@ function snapLive(L = live) {
   const d = new Date(), p = v => String(v).padStart(2, '0');
   Object.assign(T, { name: `멈춘 화면 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`, x: L.x.slice(0, Math.min(L.len, (n + 4) * HOP)), top: L.top, r0: 0, r1: n, cur: Math.max(0, n - 1), url: null,
     Fs: L.Fs.slice(0, n * 4), noise: L.noise ? { ...L.noise, nf: Float32Array.from(L.noise.nf), P: Float64Array.from(L.noise.P) } : mkNoise(), ec: new Map(), painted: n, t0: 0 });
+  if (L.gn) T.gn = L.gn.slice(0, n);
   if (L.tiv) T.tiv = L.tiv.map(([p, q, k]) => [p, Math.min(q, n), k]);
   T.len = T.x.length; T.cap = n; if (L.v) T.px = L.v.slice(0, T.len); // what playback and saving use: your voice
   T.img = document.createElement('canvas'); T.img.width = Math.max(1, n); T.img.height = IH; if (L.img && n) T.img.getContext('2d').drawImage(L.img, 0, 0, n, IH, 0, 0, n, IH);
@@ -2806,6 +2809,56 @@ function vcSustain(T, i) { // the current or last held note: how long, and how s
   return { dur, live: e === i || i - e < 3, pSd: c.length > 5 ? sd(c) : null, rSd: r.length > 5 ? sd(r) : null };
 }
 const VCS = { live: { h12: null, cpp: null, key: '' }, tool: { h12: null, cpp: null, key: '' }, rec: { h12: null, cpp: null, key: '' } };
+// ---------- 압력 여유: how much louder than your own comfortable sound at the same pitch ----------
+// Loudness rises about 8–9 dB each time the push from below (subglottal pressure) doubles, and the least push a note needs
+// rises with pitch. So: sing comfortably once across your range (the baseline), and any note sung much louder than that
+// baseline at the same pitch is using more push than it needs. An indirect estimate from the mic, not a pressure reading.
+let PCAL = null; // { t0, pts: [[midi, dB]] } while the baseline is being taken
+const pLevel = (T, i, d) => d.rms - (T.gn ? T.gn[i] || 0 : 0);
+function pBaseAt(m) {
+  const B = S.pBase; if (!B || !B.bins) return null;
+  const ks = Object.keys(B.bins).map(Number); if (!ks.length) return null;
+  const near = ks.filter(k => Math.abs(k - m) <= 2);
+  if (near.length) { let w = 0, v = 0; for (const k of near) { const ww = 1 / (1 + Math.abs(k - m)); w += ww; v += ww * B.bins[k]; } return v / w; }
+  if (ks.length < 2) return B.bins[ks[0]];
+  const mx = ks.reduce((a, b) => a + b, 0) / ks.length, my = ks.reduce((a, k) => a + B.bins[k], 0) / ks.length;
+  let num = 0, den = 0; for (const k of ks) { num += (k - mx) * (B.bins[k] - my); den += (k - mx) ** 2; }
+  const sl = Math.max(0, Math.min(1.5, den ? num / den : 0.5)); return my + sl * (m - mx); // beyond what you sang, follow the slope of your own range
+}
+function pCalToggle() {
+  if (!PCAL) { if (!ac) { $('vcPs').textContent = '먼저 마이크를 켜 주세요'; return; } PCAL = { t0: performance.now(), pts: [] }; $('vcPcal').textContent = '기준 저장'; $('vcPcal').classList.add('on'); return; }
+  const by = {}; for (const [m, v] of PCAL.pts) (by[Math.round(m)] ||= []).push(v);
+  const bins = {}; for (const k in by) if (by[k].length >= 5) bins[k] = +med(by[k]).toFixed(1);
+  PCAL = null; $('vcPcal').classList.remove('on');
+  if (Object.keys(bins).length) { S.pBase = { bins, at: Date.now() }; saveSet(); }
+  $('vcPcal').textContent = S.pBase ? '다시 잡기' : '기준 잡기';
+}
+$('vcPcal').onclick = pCalToggle; if (S.pBase) $('vcPcal').textContent = '다시 잡기';
+const PS = { ex: null };
+function drawPress(SRC) {
+  const set = (id, t) => { const el = $(id); if (el.textContent !== t) el.textContent = t; };
+  const sr = SRC.live, d = sr && sr.det, ok = d && d.f0 > 0 && isFinite(d.rms);
+  if (PCAL) {
+    if (ok && view === 'live') PCAL.pts.push([midiOf(d.f0), pLevel(sr.T, sr.i, d)]);
+    const ms = new Set(PCAL.pts.map(p => Math.round(p[0]))), left = Math.max(0, 25 - (performance.now() - PCAL.t0) / 1000);
+    set('vcPs', `기준 잡는 중: 편한 크기로 낮은 음부터 높은 음까지 · 지금 ${ms.size}개 음 · 끝나면 ‘기준 저장’`);
+    if (!left) pCalToggle();
+  }
+  const base = ok ? pBaseAt(midiOf(d.f0)) : null;
+  if (base === null) { PS.ex = null; }
+  else { const ex = pLevel(sr.T, sr.i, d) - base; PS.ex = PS.ex === null || !flowing() ? ex : PS.ex + (ex - PS.ex) * ease(200); }
+  const mk = $('vcPm_live'), u = PS.ex === null ? null : (PS.ex + 6) / 18, v = u === null ? 'none' : `calc(${Math.max(0, Math.min(1, u))} * (100% - 4px))`;
+  if (mk.dataset.v !== v) { mk.dataset.v = v; if (u === null) mk.style.display = 'none'; else { mk.style.display = 'block'; mk.style.left = v; } }
+  set('vcPv', PS.ex === null ? '–' : `${PS.ex > 0 ? '+' : ''}${PS.ex.toFixed(1)} dB`);
+  if (PCAL) return;
+  const h12 = VCS.live.h12, cpp = VCS.live.cpp;
+  set('vcPs', !S.pBase ? '‘기준 잡기’를 누르고 편한 소리로 여러 음을 불러 주세요'
+    : PS.ex === null ? '실시간 내 목소리를 내면 보여요'
+    : PS.ex > 6 && h12 !== null && h12 < 2 ? '크고 눌림: 아래에서 미는 힘(하압)이 큰 쪽이에요'
+    : PS.ex > 6 ? '평소보다 크게 내고 있어요'
+    : PS.ex < 4 && cpp !== null && cpp < 6 ? '크지 않은데 흐려요: 위를 조이는(상압) 쪽일 수 있어요'
+    : PS.ex < -4 ? '평소보다 가볍게 내고 있어요' : '평소 범위예요');
+}
 function drawVC(SRC) {
   if ($('vcCard').hidden) return;
   const main = SRC.live || SRC.rec || SRC.tool, T = main ? main.T : null, det = main ? main.det : null;
@@ -2823,6 +2876,7 @@ function drawVC(SRC) {
     mark('vcHm_' + key, st.h12 === null ? null : (st.h12 + 8) / 24); mark('vcCm_' + key, st.cpp === null ? null : st.cpp / 20);
     set('vcHx_' + key, st.h12 === null ? '' : `${NM[key]} ${st.h12 > 0 ? '+' : ''}${st.h12.toFixed(1)}`); set('vcCx_' + key, st.cpp === null ? '' : `${NM[key]} ${st.cpp.toFixed(1)}`);
   }
+  drawPress(SRC);
   const P = VCS[SRC.live ? 'live' : SRC.rec ? 'rec' : 'tool']; VC.h12 = P.h12; VC.cpp = P.cpp;
   set('vcHv', VC.h12 === null ? '–' : `${VC.h12 > 0 ? '+' : ''}${VC.h12.toFixed(1)} dB`);
   set('vcHs', VC.h12 === null ? '소리를 내면 보여요' : VC.h12 < 0 ? '누르는 쪽 (닫힘 강함)' : VC.h12 > 8 ? '바람 섞인 쪽 (닫힘 약함)' : '균형 잡힌 닫힘');
@@ -3196,6 +3250,7 @@ const INFO = [
   ['sens', '작게 부르거나 마이크에서 떨어져 불러도 음정을 잡게 하려면 높이세요. 높일수록 더 작고 바람 섞인 소리도 음정으로 잡지만, 시끄러운 방에서는 잡음을 음정으로 잘못 잡을 수 있어요. 기본은 3이에요.'],
   ['mgAuto', '마이크 소리를 분석 전에 키워요. 자동이면 최근 가장 큰 소리가 알맞은 크기가 되도록 최대 30 dB까지 천천히 키우고, 소리가 커지면 바로 줄여요. 끄면 아래 슬라이더 값만큼 고정으로 키워요. 녹음 파일에도 같이 적용돼요. 마이크 버튼 옆 막대가 지금 들어오는 크기이고, 막대 안의 세로 줄을 넘으면(초록) 음정을 잡아요.'],
   ['vcHi', 'H1–H2: 첫째 배음(H1)이 둘째(H2)보다 몇 dB 큰지예요. 성대가 짧게 닫히고 오래 열려 있을수록(바람 섞임) 커지고, 꽉 누를수록 0이나 음수로 내려가요. 보통 0~8 dB를 균형으로 봐요. 고음이나 F1이 H1·H2 가까이 오면(아 계열 고음) 포먼트 때문에 값이 흔들려 덜 믿을 만해요.'],
+  ['vcPi', '같은 음을 내 편한 소리(기준)보다 얼마나 크게 내는지예요. 크게 낼수록 성대 아래에서 미는 힘이 더 들어가요(미는 힘이 두 배면 약 8~9 dB 커져요). 마이크로 짐작한 값이라 압력을 직접 잰 건 아니에요. 기준을 잡을 때와 같은 마이크, 같은 거리, 같은 마이크 키움 설정에서만 맞아요. 실시간 내 목소리만 보여요.'],
   ['vcCi', 'CPPS: 소리 스펙트럼의 규칙(배음 줄)이 잡음보다 얼마나 또렷한지를 켑스트럼 봉우리 높이로 잰 값이에요. 숨이 새거나 성대가 고르게 떨리지 않으면 낮아져요. 2018년 미국 언어청각협회(ASHA) 권고 검사 항목이에요. 이 분석기의 숫자는 Praat 값과 크기가 다를 수 있어서, 같은 마이크·같은 거리에서 내 소리끼리 비교하는 데 쓰세요.'],
   ['vcOi', '소리 시작: 쉬었다가 소리를 낼 때 크기가 올라오는 속도와, 음정이 생기기 전에 숨소리가 먼저 나는지를 봐요. 성문 탁(아주 빨리 올라옴), 균형(부드럽게 올라옴), 바람 먼저(음 전에 숨소리 70ms 넘게)로 나눠요. 마지막 시작이 계속 표시돼요.'],
   ['vcSi', '길게 끄는 음: 지금 소리 낸 길이(한 숨), 이번에 켠 뒤 가장 긴 길이, 마지막 1초 동안의 음정 흔들림(비브라토 포함)과 크기 흔들림이에요. 숨 지지가 고르면 크기 흔들림이 작아요. 숨 자체(배·갈비뼈 움직임)는 마이크로 볼 수 없어요. 가장 정확한 성대 접촉 측정은 목에 붙이는 EGG 장비예요.'],

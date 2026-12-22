@@ -207,6 +207,18 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
 }
 @media(max-width:600px){table{font-size:13px}.seg button{padding:0 9px}}
 #mob[hidden]{display:none}#mob:not([hidden]) + #ver{margin-left:0}#mob{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:12px;font-size:13px}#mob a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}#qrBtn{padding:2px 8px;font-size:12px;min-height:0}#qrPop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);text-align:center}#qrPop svg{display:block;width:160px;height:160px}#qrPop small{display:block;color:#555;font-size:11px;margin-top:4px}
+
+/* values that change never move anything else: every changing number or word has a fixed width */
+label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
+#recVolV,#liveVolV,#toolVolV,#mgainV,#sensV,#spSmV,#trExV{min-width:3.6em;text-align:right}
+#pnLinkV{min-width:5.2em}#vwLinkV{min-width:3.6em}#pnLastV{min-width:2.8em}
+#spRng{min-width:8.6em}
+#tpos{min-width:8.8em;text-align:center}
+#frzBtn{min-width:184px}#playBtn{min-width:94px}
+#vcPv{min-width:4.7em}
+#hz{min-height:23px}
+#posT{display:inline-block;min-width:5.2em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#frzBtn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
 </style>
 </head>
 <body>
@@ -214,7 +226,7 @@ main.hasBig section:not(.isBig) .big{font-size:clamp(48px,6vw,72px)}
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 17:42</span>
+  <span id="ver">버전 2026-12-22 18:17</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -1197,7 +1209,7 @@ function recStop() {
 }
 
 let lastRec = null, seeking = false;
-const fmtT = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), sec = t - m * 60; return `${m}:${sec < 10 ? '0' : ''}${sec.toFixed(1)}`; };
+const fmtT = t => { t = Math.round(Math.max(0, t || 0) * 10) / 10; const m = Math.floor(t / 60), sec = t - m * 60, ss = sec.toFixed(1); return `${m}:${ss.length < 4 ? '0' : ''}${ss}`; }; // rounded first, so 9.96 s reads 0:10.0
 const extOf = b => /mp4|m4a|aac/.test(b.type) ? 'm4a' : /ogg/.test(b.type) ? 'ogg' : 'webm';
 // ---------- recording folder (Chrome File System Access): pick once, later recordings are written straight into it ----------
 let saveDir = null, saveDirOK = false;

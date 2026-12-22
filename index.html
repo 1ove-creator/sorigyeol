@@ -104,6 +104,7 @@ footer ul{padding-left:18px;margin:6px 0 14px}
 #vw{cursor:pointer;touch-action:none}#pg{cursor:ns-resize;touch-action:none}
 main.hasBig section:not(.isBig) .spbar,main.hasBig section:not(.isBig) .eqhead .hint,main.hasBig section:not(.isBig) .spbar .hint{display:none}
 main.hasBig section:not(.isBig) #eq{height:110px}
+#prac{display:inline-flex;align-items:center;gap:8px;width:min(430px,100%);height:30px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:15px;overflow:hidden;white-space:nowrap;align-self:center}#prac b{flex:none;font-size:12px;font-weight:700;color:var(--mute)}#pracT{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;outline:none;cursor:text;color:var(--ink)}#pracT:focus{text-overflow:clip}#prac i{flex:none;font-style:normal;font-size:12px;color:var(--mute)}
 #ver{font-size:13px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
 kbd{font:600 11px Inter,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.7}
 #frzBtn{border-width:2px;min-width:11.5em}
@@ -226,8 +227,9 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
 <header>
   <h1>소리결</h1>
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
+  <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 20:52</span>
+  <span id="ver">버전 2026-12-22 21:01</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -354,10 +356,10 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
       <div class="srcLeg"><span class="xL">● 지금 마이크(내 목소리)</span><span class="xT">● 기능 칸(피아노·모음 차트·성도 막대·음정 그래프)</span><span class="xR">● 재생(녹음·파일·멈춘 화면)</span></div>
       <div class="vcGrid">
         <div class="vcB"><div class="vcL">H1–H2 <span id="vcHi" class="vcI"></span></div><div class="vcV" id="vcHv">–</div><div class="vcBar"><span>누름</span><span>균형</span><span>바람 섞임</span><i id="vcHm_rec" class="mkR"></i><i id="vcHm_tool" class="mkT"></i><i id="vcHm_live" class="mkL"></i></div><div class="vcX"><span id="vcHx_live" class="xL"></span><span id="vcHx_tool" class="xT"></span><span id="vcHx_rec" class="xR"></span></div><div class="vcS" id="vcHs">소리를 내면 보여요</div></div>
-        <div class="vcB"><div class="vcL">압력 여유 <span id="vcPi" class="vcI"></span></div><div class="vcV"><span id="vcPv">–</span> <button id="vcPcal" type="button" class="vcCal">기준 잡기</button></div><div class="vcBar vcBar3"><span>가벼움</span><span>평소</span><span>밀어붙임</span><i id="vcPm_live" class="mkL"></i></div><div class="vcS" id="vcPs">‘기준 잡기’를 누르고 편한 소리로 여러 음을 불러 주세요</div></div>
         <div class="vcB"><div class="vcL">CPPS (배음 또렷함) <span id="vcCi" class="vcI"></span></div><div class="vcV" id="vcCv">–</div><div class="vcBar vcBar2"><span>흐림</span><span>보통</span><span>또렷</span><i id="vcCm_rec" class="mkR"></i><i id="vcCm_tool" class="mkT"></i><i id="vcCm_live" class="mkL"></i></div><div class="vcX"><span id="vcCx_live" class="xL"></span><span id="vcCx_tool" class="xT"></span><span id="vcCx_rec" class="xR"></span></div><div class="vcS" id="vcCs">소리를 내면 보여요</div></div>
         <div class="vcB"><div class="vcL">소리 시작 <span id="vcOi" class="vcI"></span></div><div class="vcChips"><span id="vcO1">성문 탁</span><span id="vcO2">균형</span><span id="vcO3">바람 먼저</span></div><div class="vcS" id="vcOs">쉬었다가 소리를 내면 보여요</div></div>
         <div class="vcB"><div class="vcL">길게 끄는 음 <span id="vcSi" class="vcI"></span></div><div class="vcV"><span id="vcSv">–</span> <small id="vcSb"></small></div><div class="vcS">음정 흔들림 <b id="vcSp">–</b> · 크기 흔들림 <b id="vcSr">–</b></div></div>
+        <div class="vcB"><div class="vcL">압력 여유 <span id="vcPi" class="vcI"></span></div><div class="vcV"><span id="vcPv">–</span> <button id="vcPcal" type="button" class="vcCal">기준 잡기</button></div><div class="vcBar vcBar3"><span>가벼움</span><span>평소</span><span>밀어붙임</span><i id="vcPm_live" class="mkL"></i></div><div class="vcS" id="vcPs">‘기준 잡기’를 누르고 편한 소리로 여러 음을 불러 주세요</div></div>
       </div>
       <p class="note">마이크로 짐작한 값이에요. 고음일수록 덜 정확하고, 가장 정확한 성대 접촉 측정은 목에 붙이는 EGG 장비예요.</p>
     </section>
@@ -1108,17 +1110,15 @@ async function micOn() {
     const src = ac.createMediaStreamSource(stream);
     let node = src;
     if (Math.abs(ac.sampleRate - SR) > 1) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = 0.7; src.connect(lp); const lp2 = ac.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 9500; lp2.Q.value = 0.7; lp.connect(lp2); node = lp2; }
-    proc = ac.createScriptProcessor(ac.sampleRate > 30000 ? 1024 : 512, 1, 1); // ~1 analysis frame per callback, so the screen moves evenly
-    node.connect(proc); const g = ac.createGain(); g.gain.value = 0; proc.connect(g); g.connect(ac.destination);
     const ratio = ac.sampleRate / SR; rsState = { pos: 0, prev: 0 };
     if (!live || !live.n) { live = newTake('실시간', SR * 70, Math.floor(SR * 60 / HOP)); live.t0 = 0; live.noise = mkNoise(); } // turning the mic back on carries on after what is there; nothing is wiped
-    proc.onaudioprocess = e => {
-      let inp = e.inputBuffer.getChannelData(0);
+    const onChunk = raw => {
+      let inp = raw;
       if (ratio !== 1) {
         const out = []; let p = rsState.pos;
         while (p < inp.length - 1) { const k = Math.floor(p), fr = p - k; out.push((k < 0 ? rsState.prev : inp[k]) * (1 - fr) + inp[k + 1] * fr); p += ratio; }
         rsState.pos = p - inp.length; rsState.prev = inp[inp.length - 1]; inp = Float32Array.from(out);
-      } else inp = Float32Array.from(inp);
+      }
       micBoost(inp);
       if (!VS) { append(live, inp); pump(live); } // while the vowel chart, piano or pitch graph sounds, that sound is analysed instead of the mic
       else if (micT) { if (micT.n >= micT.cap - 2) micT = newMicT(); append(micT, inp); pump(micT); } // ...and your voice goes to its own take, drawn over it in orange
@@ -1126,6 +1126,22 @@ async function micOn() {
       if (rec) { append(rec, inp); pump(rec); if (rec.n >= rec.cap) recStop(); }
       if (view === 'live' || duetOn()) dirty = true; // a frozen screen stays still while the mic keeps listening
     };
+    // capture on the audio thread (AudioWorklet): its chunks wait in a queue while the page is busy drawing, so none is lost.
+    // The older ScriptProcessor runs on the page's own thread and drops or garbles chunks whenever drawing stalls it,
+    // which is what made a replayed live voice click and pop. It stays only as a fallback.
+    const sink = ac.createGain(); sink.gain.value = 0; sink.connect(ac.destination);
+    let wk = false;
+    try {
+      if (ac.audioWorklet) {
+        const src = `class CapProc extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(512); this.n = 0; }
+  process(inputs) { const c = inputs[0] && inputs[0][0]; if (c) for (let i = 0; i < c.length; i++) { this.b[this.n++] = c[i]; if (this.n === 512) { this.port.postMessage(this.b, [this.b.buffer]); this.b = new Float32Array(512); this.n = 0; } } return true; } }
+registerProcessor('cap-proc', CapProc);`;
+        await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
+        proc = new AudioWorkletNode(ac, 'cap-proc', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
+        proc.port.onmessage = e => onChunk(e.data); node.connect(proc); proc.connect(sink); wk = true;
+      }
+    } catch { wk = false; }
+    if (!wk) { proc = ac.createScriptProcessor(ac.sampleRate > 30000 ? 1024 : 512, 1, 1); proc.onaudioprocess = e => onChunk(Float32Array.from(e.inputBuffer.getChannelData(0))); node.connect(proc); proc.connect(sink); }
     $('micBtn').textContent = '마이크 끄기'; $('micBtn').classList.add('on'); $('recBtn').disabled = false;
     setView('live'); status('마이크가 켜졌어요. 소리를 내면 바로 보여요.');
     listDevices();
@@ -1143,8 +1159,8 @@ function micBoost(x) {
     const tgt = Math.max(0, Math.min(30, -12 - MG.pk));
     MG.g = tgt < MG.g ? tgt : Math.min(tgt, MG.g + 6 * dt); // rises 6 dB a second, drops at once so nothing clips
   } else MG.g = Math.max(0, Math.min(30, S.micGain || 0));
-  const k = 10 ** (MG.g / 20);
-  if (k !== 1) for (let i = 0; i < x.length; i++) x[i] = Math.max(-1, Math.min(1, x[i] * k));
+  const k = 10 ** (MG.g / 20), k0 = MG.k ?? k; MG.k = k; // glide from the last chunk's gain to this one's across the chunk: a sudden step would click
+  if (k !== 1 || k0 !== 1) for (let i = 0, n = x.length; i < n; i++) { const kk = k0 + (k - k0) * (i + 1) / n; x[i] = Math.max(-1, Math.min(1, x[i] * kk)); }
   MG.lvl = dB + MG.g;
 }
 function drawLevel() {
@@ -1157,7 +1173,7 @@ function drawLevel() {
 }
 function micOff() {
   if (rec) recStop();
-  try { proc && (proc.onaudioprocess = null); stream?.getTracks().forEach(t => t.stop()); ac?.close(); } catch {}
+  try { if (proc) { proc.onaudioprocess = null; if (proc.port) proc.port.onmessage = null; proc.disconnect(); } stream?.getTracks().forEach(t => t.stop()); ac?.close(); } catch {}
   ac = stream = proc = null;
   $('micBtn').textContent = '마이크 켜기'; $('micBtn').classList.remove('on'); $('recBtn').disabled = true;
   status('마이크를 껐어요. 실시간 화면(최근 60초)은 그대로 있어요. 스페이스바로 멈춰 보고 재생·내보내기를 할 수 있고, 다시 켜면 그 뒤에 이어져요.');
@@ -2333,7 +2349,7 @@ document.addEventListener('keydown', e => {
   saveSet(); keyWait = false; keyUI(); status(`${what} 단축키를 ${keyName(e.code)}로 바꿨어요.`);
 }, true);
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input[type=text],input[type=number],select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest('input[type=text],input[type=number],select,textarea,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === S.recKey && !e.repeat) {
     e.preventDefault();
     if (!ac || !live) { status(`마이크를 먼저 켜야 녹음돼요. 켠 뒤 ${keyName(S.recKey)}를 누르면 녹음이 시작돼요.`); return; }
@@ -3486,6 +3502,13 @@ requestAnimationFrame(frameLoop);
 if (/github\.io$/.test(location.hostname)) $('mob').hidden = true;
 $('qrBtn').onclick = e => { e.stopPropagation(); const p = $('qrPop'); p.hidden = !p.hidden; $('qrBtn').setAttribute('aria-expanded', !p.hidden); };
 addEventListener('pointerdown', e => { if (!e.target.closest('.ctools')) document.querySelectorAll('.cardInfo').forEach(b => { if (!b.hidden) { b.hidden = true; b.parentNode.querySelector('.ctools button[aria-expanded]')?.setAttribute('aria-expanded', 'false'); } }); if (!$('qrPop').hidden && !e.target.closest('#mob')) { $('qrPop').hidden = true; $('qrBtn').setAttribute('aria-expanded', false); } });
+
+// ---------- the practice sentence at the top: fixed size, edited in place, kept in this browser ----------
+{ const el = $('pracT'), DEF = '오늘 밤 노을 아래 너를 불러', K = 'sorigyeol.prac';
+  el.textContent = localStorage.getItem(K) || DEF;
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); el.blur(); } });
+  el.addEventListener('blur', () => { const t = el.textContent.replace(/\s+/g, ' ').trim(); el.textContent = t || DEF; localStorage.setItem(K, el.textContent); el.scrollLeft = 0; });
+}
 
 }
 </script>

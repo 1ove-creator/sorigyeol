@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-22 21:01</span>
+  <span id="ver">버전 2026-12-23 19:11</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -2268,8 +2268,10 @@ function playFrom(slot, from) {
   if (audio.src !== T.url) audio.src = T.url;
   if (from != null) T.cur = from; if (T.cur >= T.n - 2) T.cur = 0;
   if (!(S.rate > 0)) { status('배속이 0이라 멈춰 있어요. 배속을 올리면 재생돼요.'); return; }
-  audio.playbackRate = rateOK(S.rate); audio.preservesPitch = true; ensureOut();
-  audio.currentTime = T.cur / FR; audio.play().catch(() => status('재생할 수 없어요.'));
+  audio.playbackRate = rateOK(S.rate); audio.preservesPitch = true; const ctx = ensureOut();
+  audio.currentTime = T.cur / FR;
+  const go = () => audio.play().catch(() => { status('재생할 수 없어요.'); outIdle(); });
+  if (ctx && ctx.state !== 'running') outWake().then(go); else go(); // wait until the output is open again, so the first syllable isn't lost
 }
 function togglePlay() {
   if (view === 'live') { if (lastRec && slots[lastRec]) playFrom(lastRec, 0); return; }
@@ -2363,8 +2365,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft' && view !== 'live') { e.preventDefault(); const T = take(); if (T) seekTo(T.cur - 2 * FR); }
   else if (e.key === 'ArrowRight' && view !== 'live') { e.preventDefault(); const T = take(); if (T) seekTo(T.cur + 2 * FR); }
 });
-audio.onplay = () => { $('playBtn').textContent = '일시정지'; };
-audio.onpause = audio.onended = () => { renderTabs(); };
+audio.onplay = () => { $('playBtn').textContent = '일시정지'; outWake(); };
+audio.onpause = audio.onended = () => { renderTabs(); outIdle(); };
 $('rangeVis').onclick = () => { const T = take(); if (!T || view === 'live') return; const [s0, vis] = windowOf(T); T.r0 = Math.max(0, Math.floor(s0)); T.r1 = Math.min(T.n, Math.ceil(s0 + vis)); computeStats(T); renderCompare(); dirty = true; status(`${view}의 비교 구간을 ${(T.r0 / FR).toFixed(1)}–${(T.r1 / FR).toFixed(1)}초로 정했어요.`); };
 $('rangeAll').onclick = () => { const T = take(); if (!T || view === 'live') return; T.r0 = 0; T.r1 = T.n; computeStats(T); renderCompare(); dirty = true; status(`${view}의 비교 구간을 전체로 되돌렸어요.`); };
 $('markBtn').onclick = markVowel;
@@ -2460,8 +2462,18 @@ function eqResp(freqs) { // dB of the whole filter at each frequency, exactly as
 }
 let pac = null, pIn = null, RG = null;
 const rgGain = () => view === 'freeze' ? (S.liveVol ?? 1) : (S.recVol ?? 1);
+// The speaker output is open only while the app is actually making a sound (playback, piano, vowel chart, tract bars,
+// pitch graph). A phone treats an open output as "this app is playing", and then lowers or re-routes other apps' sound
+// even when nothing is heard. So the output is suspended about a second after the last sound ends and resumed when the next starts.
+// A sound started while it is suspended waits for the resume (nothing is played into a closed output), so its start is never cut.
+const OUTN = new Set(); let outT = null;
+const outBusy = () => OUTN.size > 0 || !!VS || !audio.paused;
+function outWake() { clearTimeout(outT); outT = null; return pac && pac.state === 'suspended' ? pac.resume().catch(() => {}) : Promise.resolve(); }
+function outIdle(ms = 1200) { clearTimeout(outT); outT = setTimeout(() => { outT = null; if (pac && pac.state === 'running' && !outBusy()) pac.suspend().catch(() => {}); }, ms); }
+function outHold(k) { OUTN.add(k); outWake(); }
+function outDone(k) { if (OUTN.delete(k)) outIdle(); }
 function ensureOut() {
-  if (pac) { pac.resume?.(); return pac; }
+  if (pac) { outWake(); outIdle(); return pac; } // the sound that follows holds it open; if none does, it closes again
   try {
     pac = new AudioContext();
     pIn = pac.createGain();
@@ -2471,6 +2483,7 @@ function ensureOut() {
     RG = pac.createGain(); RG.gain.value = rgGain(); RG.connect(pIn); // playback volume: a recording (A/B) or a frozen live screen (your voice), each with its own slider
     pac.createMediaElementSource(audio).connect(RG);
     vsLoadWorklet(pac);
+    outIdle();
   } catch { pac = null; pIn = null; eqNodes = null; }
   return pac;
 }
@@ -2625,7 +2638,7 @@ function playVowel(f1, f2) {
   const now = performance.now();
   const f0 = S.sex === 'f' ? 220 : 130.8;
   const data = vowelBuffer(ctx, f1, f2, f0), buf = ctx.createBuffer(1, data.length, ctx.sampleRate); buf.copyToChannel(data, 0);
-  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(toolOut(ctx)); src.start();
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(toolOut(ctx)); outHold(src); src.onended = () => outDone(src); src.start();
   vClick = { f1, f2, t: now }; dirty = true; setTimeout(() => { dirty = true; }, 2100);
   status(`모음 소리: F1 ${Math.round(f1)} Hz, F2 ${Math.round(f2)} Hz, 음높이 ${noteOf(f0).a} (${Math.round(f0)} Hz)${S.eqOn && S.eq.some(p => p.g) ? ', 필터 적용' : ''}.`);
 }
@@ -2702,9 +2715,10 @@ registerProcessor('vs-proc', VSProc);`;
   const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
   vsWorklet = ctx.audioWorklet.addModule(url).then(() => { vsWorklet = true; }, () => { vsWorklet = false; });
 }
-// set up the sound output (and load the reference-sound worklet) on the first touch or click anywhere, so it is ready before a key or the vowel chart is pressed
+// set up the sound output (and load the reference-sound worklet) on the first touch or click anywhere, so it is ready before a key or the vowel chart is pressed;
+// if no sound follows, the output is suspended again about a second later (see outIdle)
 addEventListener('pointerdown', () => ensureOut(), { capture: true, once: true });
-window.__aud = () => ({ ctx: pac, inp: pIn, wk: vsWorklet, tg: TG && TG.gain.value, rg: RG && RG.gain.value, view }); // for automated checks
+window.__aud = () => ({ ctx: pac, state: pac && pac.state, busy: outBusy(), held: OUTN.size, inp: pIn, wk: vsWorklet, tg: TG && TG.gain.value, rg: RG && RG.gain.value, view }); // for automated checks
 // one volume for every tool sound (piano, vowel chart, tract bars, pitch graph); the analysis reads the sound before this, so it doesn't change what is measured
 let TG = null;
 function toolOut(ctx) { if (!TG || TG.context !== ctx) { TG = ctx.createGain(); TG.connect(pIn); } TG.gain.value = S.toolVol ?? 1; return TG; }
@@ -2728,15 +2742,16 @@ function vowelHoldStart(f1, f2, f0in, kind, lip) {
   let node, port = null;
   if (vsWorklet === true) {
     node = new AudioWorkletNode(ctx, 'vs-proc', { numberOfInputs: 0, outputChannelCount: [1] }); port = node.port;
-    port.onmessage = e => { const m = e.data; if (m.done) { try { node.disconnect(); } catch { } return; } st.f0 = m.f0; st.f1 = m.f1; st.f2 = m.f2; st.s1 = m.s1; st.gain = m.gain; st.blocks = m.blocks; feed(m.data); };
+    port.onmessage = e => { const m = e.data; if (m.done) { try { node.disconnect(); } catch { } outDone(node); return; } st.f0 = m.f0; st.f1 = m.f1; st.f2 = m.f2; st.s1 = m.s1; st.gain = m.gain; st.blocks = m.blocks; feed(m.data); };
     port.postMessage({ start: st });
   } else {
     node = ctx.createScriptProcessor(2048, 1, 1);
     node.onaudioprocess = e => {
       const out = e.outputBuffer.getChannelData(0); vsBlock(st, out, ctx.sampleRate); st.blocks++; feed(out);
-      if (st.gt === 0 && st.gain <= 0) { node.onaudioprocess = null; try { node.disconnect(); } catch { } }
+      if (st.gt === 0 && st.gain <= 0) { node.onaudioprocess = null; try { node.disconnect(); } catch { } outDone(node); }
     };
   }
+  outHold(node); // open until this sound has faded out
   node.connect(toolOut(ctx));
   if (!live) { live = newTake('실시간', SR * 70, Math.floor(SR * 60 / HOP)); live.t0 = 0; live.noise = mkNoise(); renderTabs(); }
   // the recording on screen (A/B) or a frozen screen stays as it is: the tool sound is its own source

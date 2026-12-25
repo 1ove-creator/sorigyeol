@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-25 14:18</span>
+  <span id="ver">버전 2026-12-25 14:22</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -972,7 +972,7 @@ function pump(T) {
   while (T.n * HOP + 1100 <= T.len) {
     if (T.n >= T.cap) { if (T === live) first -= shiftLive(); else break; }
     DSP.frame(T, T.n, T === live && VS && VS.st.f0 > 0 ? { ...o, known: VS.st.f0 } : o); // a tool sounding: use its own pitch
-    if (T === live && VS && VS.st.kind !== 'piano' && VS.st.s1 > 0 && VS.st.f2 > 0) { T.F[T.n * 4] = VS.st.s1; T.F[T.n * 4 + 1] = VS.st.f2; } // …and its own F1/F2: on high notes LPC would land on a harmonic
+    if (T === live && VS && VS.st.kind !== 'piano' && VS.st.s1 > 0 && VS.st.f2 > 0) { T.F[T.n * 4] = VS.st.s1; T.F[T.n * 4 + 1] = VS.st.s2 || VS.st.f2; } // …and its own F1/F2: on high notes LPC would land on a harmonic
     if (T === live || T === micT) (T.gn ||= new Float32Array(T.cap))[T.n] = MG.g; // the mic boost at this frame, so loudness can be compared without it
     if (T === live) noiseStep(T, T.n);
     if (capN && capN.T === T) capStep(T, T.n);
@@ -2681,11 +2681,16 @@ function vsBlock(st, out, sr) {
   for (let i = 0; i < n; i++) {
     st.f1 += (st.t1 - st.f1) * gl; st.f2 += (st.t2 - st.f2) * gl; if (st.tf0) st.f0 += (st.tf0 - st.f0) * gl; st.pa = (st.pa || 0) + ((st.qa || 0) - (st.pa || 0)) * gl; st.pl = (st.pl || 0) + ((st.ql || 0) - (st.pl || 0)) * gl;
     if ((st.cc = (st.cc || 0) + 1) >= 16 || !st.csOk) {
-      st.cc = 0; st.csOk = true; const lf = (r, q, v) => v >= 0 ? 1 + q * v : 1 + r * v, b2 = st.f2 / (lf(0.12, 0.04, st.pa) * lf(0.07, 0.03, st.pl)), f3 = Math.max(b2 + 450, (2500 + (b2 - 1000) * 0.25) * vt) * lf(0.14, 0.05, st.pa) * lf(0.09, 0.04, st.pl), f4 = f3 + 900 * vt;
+      st.cc = 0; st.csOk = true;
       // on high notes singers keep F1 above the sung pitch so the vowel doesn't collapse into a thin hoot
       const ft = VQ[2] > 0.9 ? 1.9 : 1.45, F1 = VQ[2] > 0 && st.f1 < st.f0 * ft ? Math.min(st.f0 * ft, 1150 * vt) : st.f1, sf = VQ[2]; st.s1 = F1; // chest: F1 rides up to the 2nd harmonic (belt-like); mix: just above the pitch
+      // F1 is the lowest resonance by definition, so it can never pass F2. Opening the jaw to raise F1 also brings the tongue
+      // forward from the back of the mouth, so F2 rises with it (우 → 오 → 어 → 아): keep F2 at least 1.35 × F1, about the
+      // F1:F2 spacing of an open 아/어 (male 아 ≈ 730 : 1090 Hz). Front vowels (이, 에) already sit far above that and stay put.
+      const F2 = Math.max(st.f2, F1 * 1.35); st.s2 = F2;
+      const lf = (r, q, v) => v >= 0 ? 1 + q * v : 1 + r * v, b2 = F2 / (lf(0.12, 0.04, st.pa) * lf(0.07, 0.03, st.pl)), f3 = Math.max(b2 + 450, (2500 + (b2 - 1000) * 0.25) * vt) * lf(0.14, 0.05, st.pa) * lf(0.09, 0.04, st.pl), f4 = f3 + 900 * vt;
       const g3 = f3 + ((2800 * vt) - f3) * sf, g4 = Math.max(g3 + 220 * vt, f4 + ((3050 * vt) - f4) * sf);
-      co(F1, (60 + F1 * 0.06) * VQ[1], st.cs[1]); co(st.f2, (70 + st.f2 * 0.04) * VQ[1], st.cs[2]); co(g3, 110 * (1 - 0.5 * sf), st.cs[3]); co(g4, 180 * (1 - 0.6 * sf), st.cs[4]);
+      co(F1, (60 + F1 * 0.06) * VQ[1], st.cs[1]); co(F2, (70 + F2 * 0.04) * VQ[1], st.cs[2]); co(g3, 110 * (1 - 0.5 * sf), st.cs[3]); co(g4, 180 * (1 - 0.6 * sf), st.cs[4]);
       st.ga = 1 - Math.exp(-2 * Math.PI * VQ[0] * st.f0 / sr);
     }
     st.t += T; const vib = 1 + 0.012 * Math.sin(2 * Math.PI * 5.2 * st.t) * Math.min(1, st.t / 0.3);
@@ -2711,7 +2716,7 @@ class VSProc extends AudioWorkletProcessor {
   process(_, outs) {
     const out = outs[0][0], st = this.st; if (!st) { out.fill(0); return true; }
     vsBlock(st, out, sampleRate); st.blocks++;
-    for (let i = 0; i < out.length; i++) { this.buf[this.bn++] = out[i]; if (this.bn === this.buf.length) { this.port.postMessage({ data: this.buf, f0: st.f0, f1: st.f1, f2: st.f2, s1: st.s1, gain: st.gain, blocks: st.blocks }, [this.buf.buffer]); this.buf = new Float32Array(1024); this.bn = 0; } }
+    for (let i = 0; i < out.length; i++) { this.buf[this.bn++] = out[i]; if (this.bn === this.buf.length) { this.port.postMessage({ data: this.buf, f0: st.f0, f1: st.f1, f2: st.f2, s1: st.s1, s2: st.s2, gain: st.gain, blocks: st.blocks }, [this.buf.buffer]); this.buf = new Float32Array(1024); this.bn = 0; } }
     if (st.gt === 0 && st.gain <= 0) { this.port.postMessage({ done: true }); return false; }
     return true;
   }
@@ -2751,7 +2756,7 @@ function vowelHoldStart(f1, f2, f0in, kind, lip) {
     let node;
     if (vsWorklet === true) {
       node = new AudioWorkletNode(ctx, 'vs-proc', { numberOfInputs: 0, outputChannelCount: [1] }); V.port = node.port;
-      V.port.onmessage = e => { const m = e.data; if (m.done) { try { node.disconnect(); } catch { } outDone(st); return; } st.f0 = m.f0; st.f1 = m.f1; st.f2 = m.f2; st.s1 = m.s1; st.gain = m.gain; st.blocks = m.blocks; feed(m.data); };
+      V.port.onmessage = e => { const m = e.data; if (m.done) { try { node.disconnect(); } catch { } outDone(st); return; } st.f0 = m.f0; st.f1 = m.f1; st.f2 = m.f2; st.s1 = m.s1; st.s2 = m.s2; st.gain = m.gain; st.blocks = m.blocks; feed(m.data); };
       V.port.postMessage({ start: st });
     } else {
       node = ctx.createScriptProcessor(2048, 1, 1);

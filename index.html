@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-23 19:18</span>
+  <span id="ver">버전 2026-12-25 13:57</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -3289,13 +3289,19 @@ function snapX(k, x, w) {
   let best = x, bd = 1e9; for (const v of c) if (v >= 0 && v <= GC - w && Math.abs(v - x) < bd) { bd = Math.abs(v - x); best = v; }
   return best;
 }
-function snapEdges(k) { // after a width change: the moved edges meet the nearest edge of another panel (or the window edge) within 3 columns
-  if (S.freeLay) return;
-  const g = gOf(), me = g[k], edges = [0, GC]; for (const n of visNow) if (n !== k && g[n]) edges.push(g[n].x, g[n].x + g[n].w);
-  const near = v => { let b = v, bd = 3.5; for (const e of edges) if (Math.abs(e - v) < bd) { bd = Math.abs(e - v); b = e; } return b; };
-  const L = near(me.x), R = near(me.x + me.w); if (R - L >= 5) { me.x = L; me.w = R - L; }
+// 딱 맞게: while an edge is dragged it is pulled onto the nearest edge of another panel (or the window edge) within 1 column.
+// The edge the drag started from is not a target, and panels moving along with this one are left out: an earlier version
+// snapped only on release, within 3 columns, and the nearest edge was usually the starting one, so the size jumped back.
+function snapLive(d, v, start) {
+  if (S.freeLay) return v;
+  const g = gOf(), skip = new Set([d.k, ...d.nb.map(a => a[0]), ...d.nbL.map(a => a[0])]), edges = [0, GC];
+  for (const n of visNow) if (!skip.has(n) && g[n]) edges.push(g[n].x, g[n].x + g[n].w);
+  let b = v, bd = 1.01; for (const e of edges) if (e !== start && Math.abs(e - v) < bd) { bd = Math.abs(e - v); b = e; }
+  return b;
 }
-let rszDrag = null;
+let rszDrag = null, rszLast = -1e9;
+// a double-click on a grip resets that size, but two quick drags in a row also make a double-click: ignore it right after a real drag
+const dblOK = () => performance.now() - rszLast > 800;
 function rszStart(e, k, how) {
   // on a touch screen the thin edge strips are left to scrolling: a finger brushing a panel's edge while scrolling used to resize it
   // (the top edge then kept an empty gap above the panel). The two corner handles still resize by touch.
@@ -3312,6 +3318,7 @@ function rszStart(e, k, how) {
 }
 function rszMove(e) {
   const d = rszDrag; if (!d) return;
+  if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 3) d.moved = true;
   if (d.how === 'nw' || d.how === 'n') {
     // top edge: it follows the pointer and the bottom edge stays put; it can't rise above the panel over it
     const c = gOf()[d.k]; let shift = e.clientY - d.y0;
@@ -3325,14 +3332,14 @@ function rszMove(e) {
   if (d.how !== 's') {
     const dx = e.clientX - d.x0;
     if (!freeOK()) { // stacked: pulling an edge sideways makes room to place panels side by side
-      if (Math.abs(dx) > 40) { LY.cols = 2; status('패널을 나란히 놓는 자유 배치로 바꿨어요. 설정 "화면 배치"에서 다시 바꿀 수 있어요.'); layout(); const g0 = gOf(); d.w0 = g0[d.k].w; d.x0 = e.clientX; d.U = (mainEl.clientWidth + GAP) / GC; const me = LP[d.k]; d.nb = me ? visNow.filter(n => n !== d.k && LP[n] && LP[n].x >= me.x + me.w && LP[n].y < me.y + me.h && me.y < LP[n].y + LP[n].h).map(n => [n, g0[n].x]) : []; }
+      if (Math.abs(dx) > 40) { LY.cols = 2; status('패널을 나란히 놓는 자유 배치로 바꿨어요. 설정 "화면 배치"에서 다시 바꿀 수 있어요.'); layout(); const g0 = gOf(); d.w0 = g0[d.k].w; d.gx0 = g0[d.k].x; d.x0 = e.clientX; d.U = (mainEl.clientWidth + GAP) / GC; const me = LP[d.k]; d.nb = me ? visNow.filter(n => n !== d.k && LP[n] && LP[n].x >= me.x + me.w && LP[n].y < me.y + me.h && me.y < LP[n].y + LP[n].h).map(n => [n, g0[n].x]) : []; }
     } else if (d.how === 'w' || d.how === 'nw') { // left edge: the right edge stays put
-      const g = gOf(), c = g[d.k], x1 = Math.max(0, Math.min(d.gx0 + d.w0 - 5, Math.round(d.gx0 + dx / d.U)));
+      const g = gOf(), c = g[d.k], x1 = Math.max(0, Math.min(d.gx0 + d.w0 - 5, snapLive(d, Math.round(d.gx0 + dx / d.U), d.gx0)));
       c.x = x1; c.w = d.w0 + (d.gx0 - x1);
       // neighbours on the left keep their size; they only step aside when this panel grows into them
       for (const [n, x0] of d.nbL) { const gapU = d.gx0 - (x0 + g[n].w); g[n].x = Math.max(0, Math.min(x0, x1 - gapU - g[n].w)); }
     } else {
-      const g = gOf(), c = g[d.k], w1 = Math.max(5, Math.min(GC - c.x, Math.round(d.w0 + dx / d.U))), dw = w1 - d.w0;
+      const g = gOf(), c = g[d.k], w1 = Math.max(5, Math.min(GC - c.x, snapLive(d, c.x + Math.round(d.w0 + dx / d.U), d.gx0 + d.w0) - c.x)), dw = w1 - d.w0;
       // neighbours on the right keep their size; they only step aside when this panel grows into them
       c.w = w1; for (const [n, x0] of d.nb) g[n].x = Math.max(0, Math.min(GC - g[n].w, Math.max(x0, c.x + w1 + (x0 - (c.x + d.w0)))));
       void dw;
@@ -3342,7 +3349,8 @@ function rszMove(e) {
 }
 function rszEnd() {
   if (!rszDrag) return; const d0 = rszDrag; rszDrag = null;
-  if (d0.how !== 's' && d0.how !== 'n' && freeOK()) { snapEdges(d0.k); layout(); }
+  if (d0.how !== 's' && d0.how !== 'n' && freeOK()) layout(); // the size seen at release is the size kept (snapping already happened during the drag)
+  if (d0.moved) rszLast = performance.now();
   document.body.classList.remove('rszNW', 'rszNS', 'rszEW');
   ls.set('layout', LY); drawLtas(); drawEQ(); relayout(); sizeInner(); dirty = true;
 }
@@ -3419,14 +3427,14 @@ for (const [k, id, name] of PANELS) {
   const gc = document.createElement('div'); gc.className = 'rszC'; gc.title = '끌어서 너비·높이 조절';
   const ge = document.createElement('div'); ge.className = 'rszE'; ge.title = '끌어서 너비 조절 (이웃 패널은 크기 그대로 따라 옮겨가요)';
   g.onpointerdown = e => rszStart(e, k, 's'); gc.onpointerdown = e => rszStart(e, k, 'c'); ge.onpointerdown = e => rszStart(e, k, 'e');
-  g.ondblclick = gc.ondblclick = () => { delete (LY.big ? LY.hb : LY.h)[k]; layout(); };
-  ge.ondblclick = () => { const d = gOf()[k], def = LY.big ? null : DEF_G[k]; if (def) { d.w = def.w; layout(); } };
+  g.ondblclick = gc.ondblclick = () => { if (!dblOK()) return; delete (LY.big ? LY.hb : LY.h)[k]; layout(); };
+  ge.ondblclick = () => { if (!dblOK()) return; const d = gOf()[k], def = LY.big ? null : DEF_G[k]; if (def) { d.w = def.w; layout(); } };
   const gnw = document.createElement('div'); gnw.className = 'rszNWc'; gnw.title = '끌어서 너비·높이 조절 (왼쪽 위)';
   const gw = document.createElement('div'); gw.className = 'rszW'; gw.title = '끌어서 너비 조절 (왼쪽 가장자리)';
   const gn = document.createElement('div'); gn.className = 'rszN'; gn.title = '끌어서 높이 조절 (위쪽 가장자리, 아래쪽은 그대로)';
-  gn.onpointerdown = e => rszStart(e, k, 'n'); gn.ondblclick = () => { delete gOf()[k].dy; layout(); };
+  gn.onpointerdown = e => rszStart(e, k, 'n'); gn.ondblclick = () => { if (!dblOK()) return; delete gOf()[k].dy; layout(); };
   gnw.onpointerdown = e => rszStart(e, k, 'nw'); gw.onpointerdown = e => rszStart(e, k, 'w');
-  gnw.ondblclick = () => { delete (LY.big ? LY.hb : LY.h)[k]; layout(); };
+  gnw.ondblclick = () => { if (!dblOK()) return; delete (LY.big ? LY.hb : LY.h)[k]; layout(); };
   el.append(g, gc, ge, gnw, gw, gn);
   const lb = document.createElement('label'); lb.innerHTML = `<input type="checkbox" id="pk_${k}">${name}`; $('pick').append(lb);
   lb.querySelector('input').onchange = e => { LY.hide = LY.hide.filter(x => x !== k); if (!e.target.checked) LY.hide.push(k); layout(); };

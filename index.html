@@ -127,7 +127,7 @@ main.hasBig section:not(.isBig) #spBar{display:none}
 #setPanel .seg{flex-wrap:wrap}#setPanel .seg button{white-space:nowrap;padding:0 9px;font-size:13.5px}
 #setPanel .infoB{min-height:28px;min-width:28px;padding:0 6px;border-width:1px;font-size:15px;line-height:1;border-radius:14px;vertical-align:middle;margin-left:2px}
 #setPanel .infoB[aria-expanded=true]{background:var(--ink);color:var(--bg)}
-#setPanel .infoTxt{flex-basis:100%;width:100%;margin:2px 0 6px;font-size:13px;line-height:1.5;color:var(--mute);background:var(--panel);border-radius:8px;padding:6px 9px}
+.infoTxt{position:absolute;z-index:60;box-sizing:border-box;margin:0;font-size:13px;line-height:1.5;color:var(--ink);background:var(--panel);border:1px solid var(--line,rgba(127,127,127,.35));border-radius:8px;padding:7px 10px;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:normal}.infoTxt[hidden]{display:none}
 #setPanel{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:40;padding:12px 14px 30px}
 #setPanel[hidden]{display:none}
 #setPanel .sphead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-12px;background:var(--bg);padding:6px 0;z-index:1}
@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-25 15:09</span>
+  <span id="ver">버전 2026-12-25 15:15</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -3668,13 +3668,28 @@ const INFO = [
   ['dsOver', '스펙트럼에서 내 목소리를 파일 위에 겹쳐 볼지, 위 칸(파일)과 아래 칸(내 목소리)으로 나눠 볼지 골라요.'],
   ['eqOn', '7개 점으로 특정 Hz를 키우거나 줄여서 들어요. 녹음 재생 소리와 모음 소리에만 걸리고 녹음 파일은 그대로예요.'],
 ];
+// ⓘ text: a box laid over the page, to the right of its button (below it when there's no room at the right); nothing else moves
+const INFOS = new Set();
+function infoPlace(b, t) {
+  const r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, gap = 6;
+  let w = Math.min(380, vw - r.right - gap - 8), left = r.right + gap, top = r.top;
+  if (w < 220) { w = Math.min(380, vw - 16); left = Math.max(8, Math.min(r.left, vw - w - 8)); top = r.bottom + 4; }
+  t.style.width = w + 'px'; t.style.left = (left + scrollX) + 'px'; t.style.top = (top + scrollY) + 'px';
+}
+function infoOpen(b, t) { t.hidden = false; infoPlace(b, t); b.setAttribute('aria-expanded', 'true'); INFOS.add([b, t]); }
+function infoClose(b, t) { t.hidden = true; b.setAttribute('aria-expanded', 'false'); for (const x of INFOS) if (x[1] === t) INFOS.delete(x); }
+document.addEventListener('pointerdown', () => { for (const [b, t] of [...INFOS]) infoClose(b, t); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const [b, t] of [...INFOS]) infoClose(b, t); });
+addEventListener('resize', () => { for (const [b, t] of INFOS) infoPlace(b, t); });
+document.addEventListener('scroll', () => { for (const [b, t] of INFOS) infoPlace(b, t); }, true); // the settings panel scrolls on its own: the box follows its ⓘ
 for (const [id, text] of INFO) {
   const el = $(id); if (!el) continue;
   const host = el.closest('.seg') || el.closest('label.sl') || el;
   const b = document.createElement('button'); b.className = 'infoB'; b.type = 'button'; b.textContent = 'ⓘ'; b.title = text; b.setAttribute('aria-label', '설명 보기'); b.setAttribute('aria-expanded', 'false');
   const t = document.createElement('p'); t.className = 'infoTxt'; t.hidden = true; t.textContent = text;
-  b.onclick = () => { t.hidden = !t.hidden; b.setAttribute('aria-expanded', !t.hidden); };
-  host.after(b, t);
+  b.onclick = e => { e.stopPropagation(); if (t.hidden) infoOpen(b, t); else infoClose(b, t); };
+  t.addEventListener('pointerdown', e => e.stopPropagation());
+  host.after(b); document.body.append(t); // the text floats over the page beside its ⓘ, so opening it moves nothing
 }
 $('lyReset').onclick = resetSizes;
 $('colA').onclick = () => { delete LY.cols; layout(); };

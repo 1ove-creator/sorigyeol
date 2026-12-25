@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-25 13:57</span>
+  <span id="ver">버전 2026-12-25 14:18</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -2350,6 +2350,13 @@ document.addEventListener('keydown', e => {
   if (keyWait === 'rec') S.recKey = e.code; else S.playKey = e.code;
   saveSet(); keyWait = false; keyUI(); status(`${what} 단축키를 ${keyName(e.code)}로 바꿨어요.`);
 }, true);
+// Space is 화면 멈춤 wherever the focus is, except a box you type in: a focused button, list, slider, piano or chart doesn't take it
+const typing = t => !!(t && t.closest && t.closest('input:not([type]),input[type=text],input[type=number],input[type=search],textarea,[contenteditable]:not([contenteditable=false])'));
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || keyWait || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); e.stopPropagation(); if (!e.repeat) freezeToggle();
+}, true);
+document.addEventListener('keyup', e => { if (e.code === 'Space' && !keyWait && !typing(e.target)) e.preventDefault(); }, true); // a focused button would otherwise click on key-up and undo the 멈춤
 document.addEventListener('keydown', e => {
   if (e.target.closest('input[type=text],input[type=number],select,textarea,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === S.recKey && !e.repeat) {
@@ -2359,9 +2366,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.code === (S.playKey || 'KeyP') && !e.repeat) { e.preventDefault(); playKeyAct(); return; }
   if (e.target.matches('input[type=range]') && e.target.id !== 'seek') return;
-  if (e.code === 'Space') { // Space is always 화면 멈춤 (on a recording it pauses it and freezes your live voice beside it); playing has its own key
-    e.preventDefault(); freezeToggle();
-  }
+  if (e.code === 'Space') return; // handled above (on a recording it pauses it and freezes your live voice beside it); playing has its own key
   else if (e.key === 'ArrowLeft' && view !== 'live') { e.preventDefault(); const T = take(); if (T) seekTo(T.cur - 2 * FR); }
   else if (e.key === 'ArrowRight' && view !== 'live') { e.preventDefault(); const T = take(); if (T) seekTo(T.cur + 2 * FR); }
 });
@@ -3292,7 +3297,7 @@ function snapX(k, x, w) {
 // 딱 맞게: while an edge is dragged it is pulled onto the nearest edge of another panel (or the window edge) within 1 column.
 // The edge the drag started from is not a target, and panels moving along with this one are left out: an earlier version
 // snapped only on release, within 3 columns, and the nearest edge was usually the starting one, so the size jumped back.
-function snapLive(d, v, start) {
+function snapDrag(d, v, start) {
   if (S.freeLay) return v;
   const g = gOf(), skip = new Set([d.k, ...d.nb.map(a => a[0]), ...d.nbL.map(a => a[0])]), edges = [0, GC];
   for (const n of visNow) if (!skip.has(n) && g[n]) edges.push(g[n].x, g[n].x + g[n].w);
@@ -3334,12 +3339,12 @@ function rszMove(e) {
     if (!freeOK()) { // stacked: pulling an edge sideways makes room to place panels side by side
       if (Math.abs(dx) > 40) { LY.cols = 2; status('패널을 나란히 놓는 자유 배치로 바꿨어요. 설정 "화면 배치"에서 다시 바꿀 수 있어요.'); layout(); const g0 = gOf(); d.w0 = g0[d.k].w; d.gx0 = g0[d.k].x; d.x0 = e.clientX; d.U = (mainEl.clientWidth + GAP) / GC; const me = LP[d.k]; d.nb = me ? visNow.filter(n => n !== d.k && LP[n] && LP[n].x >= me.x + me.w && LP[n].y < me.y + me.h && me.y < LP[n].y + LP[n].h).map(n => [n, g0[n].x]) : []; }
     } else if (d.how === 'w' || d.how === 'nw') { // left edge: the right edge stays put
-      const g = gOf(), c = g[d.k], x1 = Math.max(0, Math.min(d.gx0 + d.w0 - 5, snapLive(d, Math.round(d.gx0 + dx / d.U), d.gx0)));
+      const g = gOf(), c = g[d.k], x1 = Math.max(0, Math.min(d.gx0 + d.w0 - 5, snapDrag(d, Math.round(d.gx0 + dx / d.U), d.gx0)));
       c.x = x1; c.w = d.w0 + (d.gx0 - x1);
       // neighbours on the left keep their size; they only step aside when this panel grows into them
       for (const [n, x0] of d.nbL) { const gapU = d.gx0 - (x0 + g[n].w); g[n].x = Math.max(0, Math.min(x0, x1 - gapU - g[n].w)); }
     } else {
-      const g = gOf(), c = g[d.k], w1 = Math.max(5, Math.min(GC - c.x, snapLive(d, c.x + Math.round(d.w0 + dx / d.U), d.gx0 + d.w0) - c.x)), dw = w1 - d.w0;
+      const g = gOf(), c = g[d.k], w1 = Math.max(5, Math.min(GC - c.x, snapDrag(d, c.x + Math.round(d.w0 + dx / d.U), d.gx0 + d.w0) - c.x)), dw = w1 - d.w0;
       // neighbours on the right keep their size; they only step aside when this panel grows into them
       c.w = w1; for (const [n, x0] of d.nb) g[n].x = Math.max(0, Math.min(GC - g[n].w, Math.max(x0, c.x + w1 + (x0 - (c.x + d.w0)))));
       void dw;

@@ -46,7 +46,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#1aa865}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
 #micNote{background:var(--panel);border-left:4px solid var(--acc2);padding:10px 12px;font-size:14px;margin:6px 0}
 main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"sg" "read" "pitch" "spec" "vowel" "cmp"}
-section.card{background:var(--panel);border-radius:14px;padding:12px;border:1px solid var(--line)}
+section.card{background:var(--panel);border-radius:14px;padding:12px;border:1px solid var(--line)}body.frz{background:light-dark(#fdeef3,#24101a)}body.frz .card{background:light-dark(#fff6f9,#170a10)}
 #sgCard{grid-area:sg;background:#000;color:#eee;border-color:#000}
 #sgCard h2{color:#fff}
 #sgScroll{overflow-x:auto;height:clamp(260px,46vh,560px);border-radius:8px;background:#000;scrollbar-color:#555 #000}
@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-25 15:30</span>
+  <span id="ver">버전 2026-12-25 15:50</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -1439,7 +1439,7 @@ function renderTabs() {
   const b = (id, T, label) => { const el = $(id); el.classList.toggle('sel', view === id.slice(3)); el.querySelector('small').textContent = T ? (T === live ? '' : T.name) : label; };
   b('tabA', slots.A, '비어 있음'); b('tabB', slots.B, '비어 있음');
   $('tabLive').classList.toggle('sel', view === 'live' || view === 'freeze'); $('tabLive').hidden = !live;
-  $('frzBtn').innerHTML = view === 'freeze' || LFZ ? '▶ 다시 실시간 <kbd>Space</kbd>' : '⏸ 화면 멈춤 <kbd>Space</kbd>'; $('frzBtn').classList.toggle('on', view === 'freeze' || !!LFZ);
+  $('frzBtn').innerHTML = view === 'freeze' || LFZ ? '▶ 다시 실시간 <kbd>Space</kbd>' : '⏸ 화면 멈춤 <kbd>Space</kbd>'; $('frzBtn').classList.toggle('on', view === 'freeze' || !!LFZ); document.body.classList.toggle('frz', view === 'freeze' || !!LFZ); // frozen: the page turns pale pink (colour only, nothing moves)
   $('frzBanner').hidden = true; // only the button shows the frozen state, so the page never shifts
   $('tabLive').querySelector('small').textContent = view === 'freeze' ? '멈춤' : '';
   $('saveTo').textContent = saveTo;

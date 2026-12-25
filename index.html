@@ -229,7 +229,7 @@ label.sl b[id$="V"],#spRng,#tpos,#vcPv,#mgainV{display:inline-block;font-variant
   <p>목소리의 음정, 배음, 포먼트를 소리 내는 그대로 봅니다.</p>
   <span id="prac" title="속삭임 연습 문장이에요. 눌러서 바꿀 수 있고, 이 브라우저에 저장돼요"><b>속삭임 연습</b><span id="pracT" contenteditable="plaintext-only" spellcheck="false" aria-label="속삭임 연습 문장"></span><i>✎</i></span>
   <span id="mob"><a id="mobLink" href="https://1ove-creator.github.io/sorigyeol/" target="_blank" rel="noopener" title="폰 브라우저용 주소예요. 폰에서 열면 마이크로 바로 쓸 수 있어요">📱 폰에서 열기</a><button id="qrBtn" type="button" title="폰 카메라로 찍으면 같은 주소가 열려요" aria-expanded="false">QR</button><span id="qrPop" hidden><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#111" d="M2 2.5h7m6 0h1m1 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m4 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h8m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h7m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m-28 1h2m2 0h2m4 0h2m4 0h1m4 0h3m1 0h1m2 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h3m-26 1h3m1 0h1m3 0h1m1 0h2m2 0h1m9 0h1m-27 1h1m2 0h1m1 0h5m2 0h1m3 0h1m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h3m2 0h1m2 0h1m-27 1h2m1 0h3m1 0h1m1 0h2m9 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h5m1 0h1m1 0h2m-28 1h1m1 0h2m2 0h3m2 0h1m3 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h3m1 0h1m3 0h2m3 0h2m1 0h1m1 0h2m3 0h2m-28 1h1m3 0h1m1 0h3m1 0h4m2 0h1m1 0h4m1 0h2m1 0h1m-28 1h1m1 0h2m1 0h5m4 0h1m2 0h2m1 0h5m-17 1h6m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m7 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h5m2 0h2m2 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m13 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m2 0h3m2 0h1m-29 1h1m5 0h1m4 0h3m2 0h5m4 0h1m1 0h1m-28 1h7m1 0h2m2 0h2m1 0h3m1 0h4m1 0h2m1 0h2"/></g></svg><small>폰 카메라로 찍으면 열려요</small></span></span>
-  <span id="ver">버전 2026-12-25 15:15</span>
+  <span id="ver">버전 2026-12-25 15:20</span>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -2405,7 +2405,7 @@ async function exportAnalysis() {
       const h12 = hs.length > 1 && isFinite(hs[0]) && isFinite(hs[1]) ? hs[0] - hs[1] : null;
       const em = d.env ? pickEmph(d.env, mxF) : null;
       const base = T.gn && S.pBase ? pBaseAt(m) : null, press = base === null ? null : pLevel(T, i, d) - base;
-      const o = on.get(Math.round(i / FR / step)), su = vcSustain(T, i), mxp = h12 === null ? null : mxPos(m, h12, h1a3Of(hs, d.f0), vcCpp(T, i), pLevel(T, i, d));
+      const o = on.get(Math.round(i / FR / step)), su = vcSustain(T, i), mxp = h12 === null ? null : mxPos(m, h12, h1a3Of(hs, d.f0), vcCpp(T, i), pLevel(T, i, d), d.band);
       const tool = frameSrc(T, i) === 'tool', fi = tool ? { conf: 1, zone: null } : f1Info(d.F[0], d.f0, hs), F1ok = d.F[0] > 0 && fi.conf >= 0.4; // a tool's own formants are known
       rows.push([num(t + t0, 2), NMS[frameSrc(T, i)], num(d.f0), n.a.replace(/#/g, '♯'), Math.round((m - Math.round(m)) * 100), num(d.rms), num(H[0]), num(H[1]), num(H[2]), num(H[3]), num(h12), num(vcCpp(T, i)),
         F1ok ? num(d.F[0], 0) : '', ...[1, 2, 3].map(k => d.F[k] > 0 ? num(d.F[k], 0) : ''), F1ok && d.F[1] > 0 ? nearVowel(d.F[0], d.F[1]) : '', num(d.band), em ? num(em / 1000, 2) : '', sh ?? '', num(press),
@@ -2448,8 +2448,8 @@ async function exportAnalysis() {
       `F1 신뢰도 F1_conf | 0~1 | F1 숫자를 얼마나 믿을 수 있는지. 250~1000 Hz 안에 배음이 몇 개 있는지로 정해요(5개 이상 1 · 4개 0.8 · 3개 0.6 · 2개 0.35 · 1개 0.15). LPC F1이 배음 자리(정수배 ±10%)에 딱 붙어 있으면 0.6을 곱해요. 0.4 아래면 F1 Hz 열은 빈 칸이에요. 기능 칸 소리는 1.`,
       `F1 위치 추정 F1_zone | 글자와 Hz 범위 | 신뢰도가 0.65 아래이고 음정이 250 Hz 이상일 때 H1–H2로 F1이 어디쯤인지 적어요. 공명이 가까운 배음을 키우는 원리라: H1–H2 ≤ −8 dB면 'H2 근처'(f0의 1.7~2.3배) · −8~+8 dB면 'H1과 H2 사이'(1.2~1.7배) · +8 dB 이상이면 'H1 근처나 아래'(250 Hz~1.3배). 정확한 숫자가 아니라 범위예요. 성대를 세게 누르면 H1–H2가 몇 dB 낮아지고 숨이 섞이면 높아져서 경계 근처 값은 한 칸 옆일 수 있어요.`,
       `H1–A3 dB | dB | 닫히는 속도. 첫째 배음(H1) 세기에서 2~3.5 kHz 사이 가장 센 배음 세기를 뺀 값(Hanson 1997의 A3 자리 · 포먼트 보정 없음 · 잡음 줄이기를 거친 스펙트럼). 성대가 매 주기 빨리 탁 닫힐수록 위 배음이 살아서 작아져요: 대략 25 이상 천천히 닫힘(가벼운 가성 쪽) · 10 아래 빠르게 닫힘. 꽉 누르거나 크게 낼 때와 트왱(2~4 kHz가 커짐)으로도 작아지니 H1–H2·크기·압력 여유와 같이 보세요. 두께(H1–H2)와 크기가 그대로인데 이 값만 내려가면 닫힘만 는 거예요.`,
-      `가성↔말소리 위치 mix_pos | 0~100 | 사용자가 앱에서 잡은 두 기준 사이 위치. 0 = 내 강한 가성 · 100 = 내 말하는 “아”. 같은 음의 두 기준(반음별 중간값 · 기준에 없는 음은 가까운 음에서 이어 그린 추정)에 대해 H1–H2(가중 0.45)·H1–A3(0.4)·CPPS(0.15)가 각각 어디쯤인지를 평균한 값이에요(두 기준 차이가 H1–H2·H1–A3 3 dB · CPPS 1.5 dB보다 작은 값은 빼요). 0 아래와 100 위는 0과 100으로 잘라요. 크기는 안 써요. 믹스를 증명하는 값이 아니라 내 두 기준 사이 어디냐예요.${S.mxRef && S.mxRef.f && S.mxRef.s ? ` 이 내보내기 때 가성 기준 ${mxRange('f')} · 말소리 기준 ${mxRange('s')}.` : ' 이 내보내기 때는 두 기준이 다 있지 않아서 빈 칸이에요.'}`,
-      `누름 pressed | 글자 | ‘누름’이면 그 순간 크기(마이크 증폭을 뺀 크기)가 그 위치의 기준 크기보다 6 dB 넘게 크거나 H1–H2가 그 음의 두 기준 중 낮은 쪽(보통 말소리)보다 3 dB 넘게 낮았다는 뜻(누른 소리가 믹스로 잘못 읽히지 않게 따로 표시). 빈 칸이면 아님이나 기준 없음.`,
+      `가성↔말소리 위치 mix_pos | 0~100 | 사용자가 앱에서 잡은 두 기준 사이 위치. 0 = 내 강한 가성 · 100 = 내 말하는 “아”. 같은 음의 두 기준(반음별 중간값 · ±2반음 안을 가중 평균 · 그 밖은 가장 가까운 잡은 음의 값)을 잇는 선에 지금 값을 투영한 자리예요. 각 값은 보통 흔들리는 폭으로 나눠서 써요(H1–H2 3 dB · H1–A3 4 dB · CPPS 1.5 dB · 2–4 kHz 4 dB · 가중 1 · 0.8 · 0.5 · 0.6). 두 기준이 같은 값은 거의 안 쓰이고 많이 다른 값이 크게 쓰여요. 모든 값이 합쳐 흔들림 폭 안에서 겹치면 빈 칸. 0 아래와 100 위는 0과 100으로 잘라요. 크기는 안 써요. 믹스를 증명하는 값이 아니라 내 두 기준 사이 어디냐예요.${S.mxRef && S.mxRef.f && S.mxRef.s ? ` 이 내보내기 때 가성 기준 ${mxRange('f')} · 말소리 기준 ${mxRange('s')}.` : ' 이 내보내기 때는 두 기준이 다 있지 않아서 빈 칸이에요.'}`,
+      `누름 pressed | 글자 | ‘누름’이면 그 순간 크기(마이크 증폭을 뺀 크기)가 그 위치의 기준 크기보다 6 dB 넘게 크거나 H1–H2가 그 음의 두 기준 중 낮은 쪽(보통 말소리)보다 5 dB 넘게 낮았다는 뜻(크기 비교는 두 기준을 다 ±2반음 안에서 잡은 음에서만)(누른 소리가 믹스로 잘못 읽히지 않게 따로 표시). 빈 칸이면 아님이나 기준 없음.`,
       `설명 끝. 다음 줄이 열 이름이에요.`];
     if (notes.some(l => l.includes(','))) throw new Error('note with a comma');
     const nh = v => String(v).replace(/#/g, '♯'); // no '#' anywhere in the data, so readers that skip '#' comments lose nothing
@@ -3101,63 +3101,86 @@ const MXK = { f: '가성', s: '말소리' };
 let MXC = null; // { kind, t0, pts: [[midi, h, a, c, l]], seen } while a reference is being taken from the mic
 const MXS = { live: { lv: null, p: null, prs: false }, tool: { lv: null, p: null, prs: false }, rec: { lv: null, p: null, prs: false } };
 function mxBins(pts, need) {
-  const by = {}; for (const p of pts) if (p.slice(1).every(v => v !== null && isFinite(v))) (by[Math.round(p[0])] ||= []).push(p);
-  const bins = {}; for (const k in by) if (by[k].length >= need) bins[k] = { h: +med(by[k].map(p => p[1])).toFixed(1), a: +med(by[k].map(p => p[2])).toFixed(1), c: +med(by[k].map(p => p[3])).toFixed(1), l: +med(by[k].map(p => p[4])).toFixed(1), n: by[k].length };
+  const by = {}; for (const p of pts) if (p.slice(1, 5).every(v => v !== null && isFinite(v))) (by[Math.round(p[0])] ||= []).push(p);
+  const bins = {}; for (const k in by) if (by[k].length >= need) { const q = by[k], bb = q.map(p => p[5]).filter(v => v !== null && v !== undefined && isFinite(v)); bins[k] = { h: +med(q.map(p => p[1])).toFixed(1), a: +med(q.map(p => p[2])).toFixed(1), c: +med(q.map(p => p[3])).toFixed(1), l: +med(q.map(p => p[4])).toFixed(1), n: q.length }; if (bb.length >= need) bins[k].b = +med(bb).toFixed(1); }
   return bins;
 }
-function mxRefAt(kind, m) { // that reference at MIDI m: ±2 semitones weighted, else a straight line through what you sang
+function mxRefAt(kind, m) { // that reference at MIDI m: ±2 semitones weighted; beyond what you sang, the nearest sung note's values (loudness follows your slope)
   const R = S.mxRef && S.mxRef[kind]; if (!R || !R.bins) return null;
   const ks = Object.keys(R.bins).map(Number); if (!ks.length) return null;
-  const near = ks.filter(k => Math.abs(k - m) <= 2), out = { est: !near.length };
-  for (const q of ['h', 'a', 'c', 'l']) {
-    if (near.length) { let w = 0, v = 0; for (const k of near) { const ww = 1 / (1 + Math.abs(k - m)); w += ww; v += ww * R.bins[k][q]; } out[q] = v / w; continue; }
-    if (ks.length < 2) { out[q] = R.bins[ks[0]][q]; continue; }
-    if (kind === 'f' && q !== 'l') { const k0 = m > Math.max(...ks) ? Math.max(...ks) : Math.min(...ks); out[q] = R.bins[k0][q]; continue; } // falsetto: hold its nearest sung value (it's taken where it's used, 라4~도5)
+  const near = ks.filter(k => Math.abs(k - m) <= 2), out = { est: !near.length, far: near.length ? 0 : Math.min(...ks.map(k => Math.abs(k - m))) };
+  // H1–A3 shifts with pitch even when the folds do the same thing: the 2–3.5 kHz harmonic is a lower-numbered (stronger) one on a
+  // higher note, about 1 dB per semitone for a source falling 12 dB per octave (your 12/25 falsetto: 도5 21 → 레4 28, 0.7 per semitone).
+  // So a reference's H1–A3 is moved 0.8 dB per semitone toward this note; the other values are held as sung.
+  const val = (k, q) => q === 'a' ? R.bins[k][q] - 0.8 * Math.max(-12, Math.min(12, m - k)) : R.bins[k][q];
+  for (const q of ['h', 'a', 'c', 'b', 'l']) {
+    const has = k => R.bins[k][q] !== undefined && isFinite(R.bins[k][q]);
+    if (near.length) { let w = 0, v = 0; for (const k of near) if (has(k)) { const ww = 1 / (1 + Math.abs(k - m)); w += ww; v += ww * val(k, q); } out[q] = w ? v / w : null; continue; }
+    if (q !== 'l' || ks.length < 2) { const k0 = ks.reduce((a, k) => Math.abs(k - m) < Math.abs(a - m) ? k : a, ks[0]); out[q] = has(k0) ? val(k0, q) : null; continue; }
     const mx = ks.reduce((a, b) => a + b, 0) / ks.length, my = ks.reduce((a, k) => a + R.bins[k][q], 0) / ks.length;
     let nu = 0, de = 0; for (const k of ks) { nu += (k - mx) * (R.bins[k][q] - my); de += (k - mx) ** 2; }
     const lim = q === 'l' ? [0, 1.5] : [-2, 2], sl = Math.max(lim[0], Math.min(lim[1], de ? nu / de : 0));
     const k0 = m > Math.max(...ks) ? Math.max(...ks) : Math.min(...ks); // continue from the nearest sung note's value along the slope
-    out[q] = R.bins[k0][q] + sl * Math.max(-5, Math.min(5, m - k0)); // the slope carries at most 5 semitones, then holds
+    out[q] = R.bins[k0][q] + sl * Math.max(-5, Math.min(5, m - k0)); // loudness: the slope carries at most 5 semitones, then holds
   }
   return out;
 }
-function mxPos(m, h, a, c, l) { // → { p (0 falsetto … 1 speech, may run past), prs, why, est } or null
+// The place is the projection onto the line from falsetto to speech, each value divided by how much it normally wobbles
+// (H1–H2 3 dB, H1–A3 4 dB, CPPS 1.5 dB, 2–4 kHz 4 dB). So a value the two references share barely counts and one that
+// separates them counts a lot, with no cut-off; only when all of them together are within one wobble do the two overlap.
+const MXQ = [['h', 3, 1, 'H1–H2'], ['a', 4, 0.8, 'H1–A3'], ['c', 1.5, 0.5, 'CPPS'], ['b', 4, 0.6, '2–4 kHz']];
+function mxPos(m, h, a, c, l, bd) { // → { p (0 falsetto … 1 speech, may run past), prs, why, est, sep } or null
   const F = mxRefAt('f', m), Sp = mxRefAt('s', m); if (!F || !Sp || h === null) return null;
-  let w = 0, v = 0;
-  const add = (x, f, s, ww, thr) => { if (x === null || !isFinite(x) || Math.abs(s - f) < thr) return; w += ww; v += ww * (x - f) / (s - f); };
-  if (F.h - Sp.h >= 3) add(h, F.h, Sp.h, 0.45, 3); if (F.a - Sp.a >= 3) add(a, F.a, Sp.a, 0.4, 3); add(c, F.c, Sp.c, 0.15, 1.5); // falsetto must be the lighter / slower-closing end, or that value can't place this note
-  if (!w) return { p: null, prs: false, est: F.est || Sp.est, why: '' };
-  const p = v / w, refL = F.l + Math.max(0, Math.min(1, p)) * (Sp.l - F.l);
-  const loud = l !== null && isFinite(l) && l - refL > 6, thick = h < Math.min(Sp.h, F.h) - 3;
-  return { p, prs: loud || thick, why: loud && thick ? '크고 두꺼움' : loud ? `기준보다 ${(l - refL).toFixed(0)}dB 큼` : thick ? '말소리보다 두꺼움' : '', est: F.est || Sp.est, sEst: Sp.est, fEst: F.est };
+  const x = { h, a, c, b: bd }; let ud = 0, dd = 0; const gaps = [];
+  for (const [q, sg, w] of MXQ) {
+    if (x[q] === null || x[q] === undefined || !isFinite(x[q]) || F[q] === null || Sp[q] === null || F[q] === undefined || Sp[q] === undefined) continue;
+    const d = (Sp[q] - F[q]) / sg, u = (x[q] - F[q]) / sg; ud += w * u * d; dd += w * d * d; gaps.push([q, Sp[q] - F[q]]);
+  }
+  const est = F.est || Sp.est, base = { m: Math.round(m), est, sEst: Sp.est, fEst: F.est, fFar: F.far, sFar: Sp.far, gaps, sep: Math.sqrt(dd) };
+  if (dd < 0.6) return Object.assign(base, { p: null, prs: false, why: '' });
+  const p = ud / dd, refL = F.l + Math.max(0, Math.min(1, p)) * (Sp.l - F.l);
+  const loud = !F.est && !Sp.est && l !== null && isFinite(l) && l - refL > 6, thick = h < Math.min(Sp.h, F.h) - 5; // loudness only where both were sung within 2 semitones
+  return Object.assign(base, { p, prs: loud || thick, why: loud && thick ? '크고 두꺼움' : loud ? `기준보다 ${(l - refL).toFixed(0)}dB 큼` : thick ? '말소리보다 두꺼움' : '' });
 }
+const mxCommon = () => { const f = S.mxRef && S.mxRef.f, sp = S.mxRef && S.mxRef.s; if (!f || !sp) return false; const a = Object.keys(f.bins).map(Number), b = Object.keys(sp.bins).map(Number); return a.some(x => b.some(y => Math.abs(x - y) <= 2)); };
 const mxRange = kind => { const R = S.mxRef && S.mxRef[kind]; if (!R || !R.bins) return ''; const ks = Object.keys(R.bins).map(Number); if (!ks.length) return ''; const lo = Math.min(...ks), hi = Math.max(...ks); return (nm(lo).a + (hi > lo ? '–' + nm(hi).a : '')).replace(/#/g, '♯'); };
 function mxSave(kind, bins, from) {
   if (!Object.keys(bins).length) return false;
-  S.mxRef = Object.assign({}, S.mxRef, { [kind]: { bins, at: Date.now(), from } }); saveSet(); return true;
+  const old = S.mxRef && S.mxRef[kind] ? S.mxRef[kind].bins : {}; // add to what you already took: notes sung again are replaced, the rest stay
+  S.mxRef = Object.assign({}, S.mxRef, { [kind]: { bins: Object.assign({}, old, bins), at: Date.now(), from } }); saveSet(); return true;
 }
 function mxBtnUI() {
   for (const k of ['f', 's']) {
     const b = $(k === 'f' ? 'mxCalF' : 'mxCalS'), cap = MXC && MXC.kind === k;
-    const t = cap ? '저장' : (S.mxRef && S.mxRef[k] ? MXK[k] + ' 다시' : MXK[k] + ' 잡기');
+    const t = cap ? '저장' : (S.mxRef && S.mxRef[k] ? MXK[k] + ' 추가' : MXK[k] + ' 잡기');
     if (b.textContent !== t) b.textContent = t; b.classList.toggle('on', !!cap); b.disabled = !!MXC && !cap;
   }
   const inf = $('mxInfo'); if (inf) { const t = ['f', 's'].map(k => `${MXK[k]} 기준: ${S.mxRef && S.mxRef[k] ? mxRange(k) + ' · ' + (S.mxRef[k].from || '') : '없음'}`).join(' / '); if (inf.textContent !== t) inf.textContent = t; }
 }
 let MXF = false;
-async function mxFromTake(kind, T) { // a recording or the frozen screen: use its compare range (보이는 구간만 비교로 좁힐 수 있어요)
+function mxSpan(T) { // the stretch sung without a break at the playhead (gaps under ~0.1 s bridged); else the compare range
+  const c = Math.max(0, Math.min(T.n - 1, Math.round(T.cur || 0))), v = k => k >= 0 && k < T.n && T.f0[k] > 0, gap = Math.round(0.1 * FR);
+  let c0 = c; for (let k = 0; k <= gap && !v(c0); k++) { if (v(c - k)) { c0 = c - k; break; } if (v(c + k)) { c0 = c + k; break; } }
+  if (v(c0)) {
+    let a = c0, b = c0; const run = (x, dir) => { for (let k = 1; k <= gap; k++) if (v(x + dir * k)) return x + dir * k; return null; };
+    for (let nx; (nx = run(a, -1)) !== null;) a = nx; for (let nx; (nx = run(b, 1)) !== null;) b = nx;
+    if ((b - a) / FR >= 0.3) return [a, b + 1, true];
+  }
+  return [Math.max(0, T.r0 || 0), Math.min(T.n, T.r1 && T.r1 < T.n ? T.r1 : T.n), false];
+}
+async function mxFromTake(kind, T) { // a recording or the frozen screen: the stretch at the playhead (or the compare range)
   if (MXF) return; MXF = true;
   try {
-    const a = Math.max(0, T.r0 || 0), b = Math.min(T.n, T.r1 && T.r1 < T.n ? T.r1 : T.n), pts = [], keepEM = EM; EM = null; let last = performance.now();
+    const [a, b, atCur] = mxSpan(T), pts = [], keepEM = EM; EM = null; let last = performance.now();
     for (let t = a / FR; t < b / FR; t += 0.05) {
       const i = Math.min(b - 1, Math.round(t * FR)); if (!(T.f0[i] > 0)) continue;
       const d = detail(T, i, false); if (!(d.f0 > 0) || !d.hs || d.hs.length < 2) continue;
-      pts.push([midiOf(d.f0), d.hs[0] - d.hs[1], h1a3Of(d.hs, d.f0), vcCpp(T, i), pLevel(T, i, d)]);
+      pts.push([midiOf(d.f0), d.hs[0] - d.hs[1], h1a3Of(d.hs, d.f0), vcCpp(T, i), pLevel(T, i, d), d.band]);
       if (performance.now() - last > 40) { status(`${MXK[kind]} 기준 계산 중… ${Math.round(100 * (t * FR - a) / Math.max(1, b - a))}%`); await new Promise(r => setTimeout(r)); last = performance.now(); }
     }
     EM = keepEM;
     const bins = mxBins(pts, 3), ok = mxSave(kind, bins, view === 'freeze' ? '멈춘 화면' : (T.name || '녹음'));
-    status(ok ? `${MXK[kind]} 기준을 ${T.name || '이 소리'}의 ${(a / FR).toFixed(1)}–${(b / FR).toFixed(1)}초에서 잡았어요 (${mxRange(kind)}, ${Object.keys(bins).length}개 음).` : `${MXK[kind]} 기준을 못 잡았어요: 한 음을 0.15초 넘게 이어 낸 곳이 없어요.`);
+    status(ok ? `${MXK[kind]} 기준을 ${T.name || '이 소리'}의 ${atCur ? '재생 위치에 이어 낸 소리 ' : ''}${(a / FR).toFixed(1)}–${(b / FR).toFixed(1)}초에서 더했어요 (${Object.keys(bins).map(k => nm(+k).a).join('·').replace(/#/g, '♯')} · 지금 기준 ${mxRange(kind)}).` : `${MXK[kind]} 기준을 못 잡았어요: 한 음을 0.15초 넘게 이어 낸 곳이 없어요.`);
   } finally { MXF = false; mxBtnUI(); dirty = true; }
 }
 function mxCalClick(kind) {
@@ -3180,17 +3203,18 @@ function drawMix(SRC) {
   const NM = { live: '마이크', tool: '기능', rec: '재생' }, k = ease(150);
   if (MXC) {
     const sr = SRC.live, d = sr && sr.det;
-    if (view === 'live' && d && d.f0 > 0 && d.hs && d.hs.length > 1) { const kk = `${sr.T.name}|${sr.i}`; if (kk !== MXC.seen) { MXC.seen = kk; MXC.pts.push([midiOf(d.f0), d.hs[0] - d.hs[1], h1a3Of(d.hs, d.f0), VCS.live.cpp, pLevel(sr.T, sr.i, d)]); } }
+    if (view === 'live' && d && d.f0 > 0 && d.hs && d.hs.length > 1) { const kk = `${sr.T.name}|${sr.i}`; if (kk !== MXC.seen) { MXC.seen = kk; MXC.pts.push([midiOf(d.f0), d.hs[0] - d.hs[1], h1a3Of(d.hs, d.f0), VCS.live.cpp, pLevel(sr.T, sr.i, d), d.band]); } }
     const ms = new Set(MXC.pts.map(p => Math.round(p[0]))), left = Math.max(0, 30 - (performance.now() - MXC.t0) / 1000);
-    set('mxS', MXC.kind === 'f' ? `가성 잡는 중: 강한 가성으로 라4~도5를 편한 크기로 · ${ms.size}개 음 · ‘저장’` : `말소리 잡는 중: 말하듯 “아”로 도4~솔4 · ${ms.size}개 음 · ‘저장’`);
+    set('mxS', MXC.kind === 'f' ? `가성 잡는 중: 연습할 음들(예: 레4~도5)을 강한 가성·편한 크기로 · ${ms.size}개 음 · ‘저장’` : `말소리 잡는 중: 말하듯 “아”로 연습할 음들(예: 도4~솔4) · ${ms.size}개 음 · ‘저장’`);
     if (!left) mxCalClick(MXC.kind);
   }
   for (const key of ['live', 'tool', 'rec']) {
     const sr = SRC[key], st = MXS[key], vc = VCS[key], d = sr && sr.det;
-    if (!sr || !(d && d.f0 > 0) || vc.h12 === null) { st.lv = null; st.p = null; st.prs = false; st.r = null; }
+    if (!sr || !(d && d.f0 > 0) || vc.h12 === null) { st.lv = null; st.bd = null; st.p = null; st.prs = false; st.r = null; }
     else {
       const l = pLevel(sr.T, sr.i, d); if (isFinite(l)) st.lv = st.lv === null || !flowing() ? l : st.lv + (l - st.lv) * k;
-      st.r = mxPos(midiOf(d.f0), vc.h12, vc.a3, vc.cpp, st.lv); st.p = st.r ? st.r.p : null; st.prs = !!(st.r && st.r.prs);
+      if (isFinite(d.band)) st.bd = st.bd === null || st.bd === undefined || !flowing() ? d.band : st.bd + (d.band - st.bd) * k;
+      st.r = mxPos(midiOf(d.f0), vc.h12, vc.a3, vc.cpp, st.lv, st.bd); st.p = st.r ? st.r.p : null; st.prs = !!(st.r && st.r.prs);
     }
     const el = $('mxM_' + key), u = st.p === null ? null : st.p, v = u === null ? 'none' : `calc(${Math.max(0, Math.min(1, u))} * (100% - 4px))`;
     if (el.dataset.v !== v) { el.dataset.v = v; if (u === null) el.style.display = 'none'; else { el.style.display = 'block'; el.style.left = v; } }
@@ -3204,9 +3228,9 @@ function drawMix(SRC) {
   set('mxS', !hasF && !hasS ? '‘가성 잡기’와 ‘말소리 잡기’로 내 기준 두 개를 잡아 주세요'
     : !hasF ? '‘가성 잡기’로 강한 가성 기준도 잡아 주세요'
     : !hasS ? '‘말소리 잡기’로 말하는 “아” 기준도 잡아 주세요'
-    : !r ? '소리를 내면 보여요'
-    : P.p === null ? '이 음에선 두 기준이 거의 같아서 못 갈라요'
-    : (P.prs ? `누름 (${r.why})` : P.p < 0.25 ? '가성 쪽' : P.p < 0.75 ? '가운데: 믹스 후보' : '말소리(진성) 쪽') + (r.sEst && r.fEst ? ' · 두 기준 모두 추정' : r.sEst ? ' · 말소리 기준은 추정' : r.fEst ? ' · 가성 기준은 추정' : ''));
+    : !r ? (mxCommon() ? `가성 기준 ${mxRange('f')} · 말소리 기준 ${mxRange('s')} · 소리를 내면 보여요` : `가성 ${mxRange('f')} · 말소리 ${mxRange('s')}: 같은 음이 없어요 · 연습할 음에서 둘 다 ‘추가’로 잡아 주세요`)
+    : P.p === null ? `${nm(r.m).a.replace(/#/g, '♯')}에서 두 기준이 겹쳐요 (${r.gaps.slice(0, 2).map(([q, g]) => `${MXQ.find(x => x[0] === q)[3]} 차 ${g > 0 ? '+' : ''}${g.toFixed(0)}`).join(' · ')}) · 이 음에서 두 기준을 ‘추가’로 다시 잡아 주세요`
+    : (P.prs ? `누름 (${r.why})` : P.p < 0.25 ? '가성 쪽' : P.p < 0.75 ? '가운데: 믹스 후보' : '말소리(진성) 쪽') + (r.sEst && r.fEst ? ' · 두 기준 다 이 음에서 안 잡음: ‘추가’로 잡으면 정확해요' : r.sEst ? ` · 말소리 기준은 ${r.sFar}음 떨어진 값 (이 음에서 ‘말소리 추가’)` : r.fEst ? ` · 가성 기준은 ${r.fFar}음 떨어진 값 (이 음에서 ‘가성 추가’)` : ''));
 }
 // with both references, the other bars in 성대 닫힘 are judged against them too: two ticks show your falsetto (dotted) and
 // your speaking voice (solid) at this pitch, and the line under each bar compares with them instead of fixed numbers
@@ -3646,7 +3670,7 @@ const INFO = [
   ['vcHi', 'H1–H2: 첫째 배음(H1)이 둘째(H2)보다 몇 dB 큰지예요. 성대가 짧게 닫히고 오래 열려 있을수록(바람 섞임) 커지고, 꽉 누를수록 0이나 음수로 내려가요. 보통 0~8 dB를 균형으로 봐요. 고음이나 F1이 H1·H2 가까이 오면(아 계열 고음) 포먼트 때문에 값이 흔들려 덜 믿을 만해요.'],
   ['vcPi', '같은 음을 내 편한 소리(기준)보다 얼마나 크게 내는지예요. 크게 낼수록 성대 아래에서 미는 힘이 더 들어가요(미는 힘이 두 배면 약 8~9 dB 커져요). 마이크로 짐작한 값이라 압력을 직접 잰 건 아니에요. 기준을 잡을 때와 같은 마이크, 같은 거리, 같은 마이크 키움 설정에서만 맞아요. 실시간 내 목소리만 보여요.'],
   ['vcCi', 'CPPS: 소리 스펙트럼의 규칙(배음 줄)이 잡음보다 얼마나 또렷한지를 켑스트럼 봉우리 높이로 잰 값이에요. 숨이 새거나 성대가 고르게 떨리지 않으면 낮아져요. 2018년 미국 언어청각협회(ASHA) 권고 검사 항목이에요. 이 분석기의 숫자는 Praat 값과 크기가 다를 수 있어서, 같은 마이크·같은 거리에서 내 소리끼리 비교하는 데 쓰세요.'],
-  ['mxI', '가성 ↔ 말소리 위치: 내 강한 가성(0)과 내 말하는 “아”(100) 사이에서 지금 소리가 어디쯤인지예요. 같은 음에서 두 기준의 H1–H2(두께)와 H1–A3(닫히는 속도)를 주로, CPPS를 조금 섞어서 정해요. 가운데(25~75)면 믹스 후보예요. 크기는 위치에 안 쓰고 ‘누름’ 판정에만 써요: 그 자리 기준보다 6 dB 넘게 크거나, H1–H2가 내 말소리(두 기준 중 낮은 쪽)보다 3 dB 넘게 낮으면(더 두꺼우면) 누름으로 따로 표시해서, 누른 소리가 믹스로 찍히지 않게 해요. 잡는 법: 마이크를 켜고 ‘가성 잡기’를 누른 뒤 강한 가성으로 라4~도5를 편한 크기로 몇 음 길게 내고 ‘저장’, ‘말소리 잡기’를 누르고 말하듯 “아”로 도4~솔4를 내고 ‘저장’(30초가 지나면 저절로 저장). 녹음·파일을 보고 있을 때 누르면 그 소리의 비교 구간에서 바로 잡아요(‘보이는 구간만 비교’로 좁힐 수 있어요). 기준에 없는 음은 가까운 음에서 이어 그린 추정값이고, 말소리는 보통 솔4 위를 편하게 못 내니 그 위는 추정이에요(칸 아래 글에 ‘추정’). 두 기준이 다 있으면 위 H1–H2·H1–A3·CPPS 막대에도 그 음의 내 가성(점선)·내 말소리(실선) 자리가 나오고, 칸 아래 글도 그 기준과 비교해서 말해요. 이건 내 가성과 내 말소리 사이 어디냐를 보여 주는 거지 믹스를 증명하진 못해요. 같은 마이크·거리·마이크 키움 설정에서 잡은 기준끼리만 맞아요. 기준 지우기는 ⚙ 성대 닫힘에 있어요.'],
+  ['mxI', '가성 ↔ 말소리 위치: 내 강한 가성(0)과 내 말하는 “아”(100) 사이에서 지금 소리가 어디쯤인지예요. 같은 음에서 두 기준을 잇는 선 위에 지금 소리의 H1–H2(두께)·H1–A3(닫히는 속도)·CPPS·2~4 kHz를 올려 놓고 어디쯤인지 봐요. 두 기준이 많이 다른 값일수록 크게, 비슷한 값일수록 작게 쳐서, 한 값이 겹쳐도 다른 값으로 갈라요. 가운데(25~75)면 믹스 후보예요. 크기는 위치에 안 쓰고 ‘누름’ 판정에만 써요: 그 자리 기준보다 6 dB 넘게 크거나(두 기준을 다 그 음 ±2반음 안에서 잡았을 때만), H1–H2가 내 말소리(두 기준 중 낮은 쪽)보다 5 dB 넘게 낮으면(더 두꺼우면) 누름으로 따로 표시해서, 누른 소리가 믹스로 찍히지 않게 해요. 잡는 법: 마이크를 켜고 ‘가성 잡기’를 누른 뒤 연습할 음들을 강한 가성·편한 크기로 몇 음 길게 내고 ‘저장’, ‘말소리 잡기’를 누르고 같은 음들을 말하듯 “아”로 내고 ‘저장’(30초가 지나면 저절로 저장). 두 기준을 같은 음에서 잡을수록 정확해요. 한 번 잡은 뒤 버튼은 ‘추가’가 되고, 새로 낸 음만 바뀌고 나머지는 그대로 남아요. 녹음·파일·멈춘 화면을 보고 있을 때 누르면 재생 위치(세로선)가 있는 소리 한 덩어리(쉬지 않고 이어 낸 부분)에서 바로 잡아요. 그래서 같은 음에서 가성 판과 말소리 판을 한 녹음에 내고, 가성 판에 재생 위치를 두고 ‘가성 잡기’, 말소리 판에 두고 ‘말소리 잡기’를 누르면 가장 정확해요. 재생 위치가 쉬는 곳이면 비교 구간 전체를 써요. 기준을 안 잡은 음은 가장 가까운 잡은 음의 값을 쓰고, 칸 아래 글에 몇 음 떨어진 값인지와 ‘추가’로 그 음을 잡으라고 나와요. 두 기준이 그 음에서 정말 겹치면 어느 값이 얼마나 겹치는지 보여 줘요. 두 기준이 다 있으면 위 H1–H2·H1–A3·CPPS 막대에도 그 음의 내 가성(점선)·내 말소리(실선) 자리가 나오고, 칸 아래 글도 그 기준과 비교해서 말해요. 이건 내 가성과 내 말소리 사이 어디냐를 보여 주는 거지 믹스를 증명하진 못해요. 같은 마이크·거리·마이크 키움 설정에서 잡은 기준끼리만 맞아요. 기준 지우기는 ⚙ 성대 닫힘에 있어요.'],
   ['vcAi', 'H1–A3(닫히는 속도): 첫째 배음(H1)이 2~3.5 kHz 근처에서 가장 센 배음보다 몇 dB 큰지예요. 성대가 매 주기 빨리 탁 닫힐수록 공기 흐름이 급하게 끊겨 위 배음이 살아나서 값이 작아져요(Hanson 1997 등 음성과학 지표). 대략 25 이상은 천천히 닫힘(가벼운 가성 쪽), 10 아래는 빠르게 닫힘이에요. 두께(H1–H2)와 크기가 그대로인데 이 값만 내려가면 닫힘만 는 거예요. 다만 꽉 누르거나 크게 낼 때도, 트왱으로 2~4 kHz가 커질 때도 작아지니 꼭 H1–H2·압력 여유와 같이 보세요. 포먼트 보정을 안 한 값이라 같은 모음끼리 비교하세요.'],
   ['vcOi', '소리 시작: 쉬었다가 소리를 낼 때 크기가 올라오는 속도와, 음정이 생기기 전에 숨소리가 먼저 나는지를 봐요. 성문 탁(아주 빨리 올라옴), 균형(부드럽게 올라옴), 바람 먼저(음 전에 숨소리 70ms 넘게)로 나눠요. 마지막 시작이 계속 표시돼요.'],
   ['vcSi', '길게 끄는 음: 지금 소리 낸 길이(한 숨), 이번에 켠 뒤 가장 긴 길이, 마지막 1초 동안의 음정 흔들림(비브라토 포함)과 크기 흔들림이에요. 숨 지지가 고르면 크기 흔들림이 작아요. 숨 자체(배·갈비뼈 움직임)는 마이크로 볼 수 없어요. 가장 정확한 성대 접촉 측정은 목에 붙이는 EGG 장비예요.'],
